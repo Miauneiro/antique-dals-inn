@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a0c0b" />
-  <title>The Antique Dal's Inn — Multiverse AI RPG</title>
+  <meta name="theme-color" content="#090b0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link id="pwa-manifest" rel="manifest" />
+  <title>The Antique Dal's Inn — AI RPG Engine</title>
   <style>
     :root {
       --bg: #090b0a;
@@ -41,53 +44,60 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand-group { display: flex; align-items: center; gap: 5px; }
 
     .worlds-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--emerald);
       font-weight: 800;
-      letter-spacing: 1px;
-      font-size: 13px;
-      padding: 6px 10px;
+      letter-spacing: 0.7px;
+      font-size: 12px;
+      padding: 6px 9px;
       border-radius: 8px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
     }
 
-    .hud-pills {
+    .audio-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 600;
+      justify-content: center;
+      flex-shrink: 0;
     }
+    .audio-btn.on { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-bg); }
+
+    .hud-pills { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
 
     .pill {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 4px 7px;
+      padding: 4px 6px;
       border-radius: 999px;
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
+      white-space: nowrap;
     }
-
     .pill.hp { color: var(--red); }
     .pill.ac { color: var(--blue); }
     .pill.cr { color: var(--gold); }
@@ -102,54 +112,56 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Main Content Area */
-    main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px;
-      scroll-behavior: smooth;
-    }
-
+    /* Main Content */
+    main { flex: 1; overflow-y: auto; padding: 14px; scroll-behavior: smooth; }
     .tab-panel { display: none; max-width: 680px; margin: 0 auto; padding-bottom: 24px; }
     .tab-panel.active { display: block; }
 
     /* Story Feed */
     .scene-header {
-      font-size: 11px;
-      letter-spacing: 1.4px;
+      font-size: 10.5px;
+      letter-spacing: 1.3px;
       text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
     }
 
+    .scene-actions { display: flex; gap: 4px; }
+
     .scene-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-family: Georgia, serif;
     }
 
-    .story-entry {
-      margin-bottom: 18px;
-      line-height: 1.65;
-      font-size: 15px;
-    }
+    .story-entry { margin-bottom: 18px; line-height: 1.65; font-size: 15px; }
+    .story-entry p { margin-bottom: 11px; }
 
-    .story-entry p { margin-bottom: 12px; }
+    .scene-illustration {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
 
     .action-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-left: 3px solid var(--emerald);
       border-radius: 10px;
-      padding: 10px 12px;
-      margin: 14px 0;
+      padding: 9px 12px;
+      margin: 12px 0;
     }
-
     .action-card.fail { border-left-color: var(--red); }
     .action-card.noroll { border-left-color: var(--blue); }
 
@@ -166,55 +178,118 @@
     .badge-roll.fail { color: var(--red); }
     .badge-roll.noroll { color: var(--blue); }
 
+    /* OOC Whisper Card */
+    .ooc-card {
+      background: rgba(192, 132, 252, 0.08);
+      border: 1px dashed var(--purple);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 12px 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .ooc-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--purple);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
     /* Highlighted Entities */
     .hl-hero { color: var(--emerald); font-weight: 600; }
     .hl-npc { color: var(--purple); font-weight: 600; }
     .hl-lore { color: var(--gold); font-weight: 600; }
 
+    /* Active Combat Encounter HUD */
+    .combat-hud {
+      background: linear-gradient(135deg, rgba(248,113,113,0.14), rgba(17,21,19,0.98));
+      border: 1px solid var(--red);
+      border-radius: 11px;
+      padding: 10px 12px;
+      max-width: 680px;
+      margin: 0 auto 8px auto;
+      display: none;
+    }
+    .combat-hud.active { display: block; }
+    .combat-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+    .enemy-bar-track { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+    .enemy-bar-fill { height: 100%; background: var(--red); transition: width 0.3s; }
+    .combat-quick-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* Status Condition Badges */
+    .status-strip {
+      max-width: 680px;
+      margin: 0 auto 6px auto;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .cond-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1px solid rgba(192,132,252,0.35);
+    }
+
+    /* Retry Banner */
+    .retry-banner {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .retry-banner.show { display: flex; }
+
     /* Choices Dock */
     .choices-dock {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 9px 12px;
       flex-shrink: 0;
     }
 
     .dock-toolbar {
       max-width: 680px;
-      margin: 0 auto 8px auto;
+      margin: 0 auto 7px auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
+      gap: 6px;
     }
 
     .mini-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
+      white-space: nowrap;
     }
-
     .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .choices-grid {
-      max-width: 680px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 7px;
-    }
+    .choices-grid { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 6px; }
 
     .choice-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
       text-align: left;
-      padding: 9px 11px;
+      padding: 8px 11px;
       border-radius: 9px;
       cursor: pointer;
       display: flex;
@@ -222,7 +297,6 @@
       gap: 3px;
       transition: border-color 0.15s, transform 0.1s;
     }
-
     .choice-btn:active { transform: scale(0.99); }
     .choice-btn:disabled { opacity: 0.5; pointer-events: none; }
 
@@ -230,13 +304,12 @@
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       display: inline-block;
       width: fit-content;
       padding: 2px 6px;
       border-radius: 4px;
     }
-
     .tag-noroll { background: var(--blue-bg); color: var(--blue); }
     .tag-brute { background: var(--red-bg); color: var(--red); }
     .tag-thief { background: var(--gold-bg); color: var(--gold); }
@@ -246,35 +319,18 @@
     .choice-text { font-size: 13.5px; line-height: 1.35; }
 
     /* Custom Input Row */
-    .custom-row {
-      max-width: 680px;
-      margin: 8px auto 0 auto;
-      display: none;
-      gap: 6px;
-    }
-
+    .custom-row { max-width: 680px; margin: 7px auto 0 auto; display: none; gap: 6px; }
     .custom-row.visible { display: flex; }
-
     .custom-row select, .custom-row input {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 10px;
+      padding: 8px 9px;
       border-radius: 8px;
       font-size: 13px;
     }
-
     .custom-row input { flex: 1; }
-
-    .send-btn {
-      background: var(--emerald);
-      color: #05201c;
-      font-weight: 700;
-      border: none;
-      padding: 0 14px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
+    .send-btn { background: var(--emerald); color: #05201c; font-weight: 700; border: none; padding: 0 13px; border-radius: 8px; cursor: pointer; }
 
     /* Cards & Sheets */
     .card {
@@ -284,23 +340,26 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-
     .card h3 {
-      font-size: 12.5px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 1px;
       color: var(--muted);
       margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .hero-top { display: flex; gap: 12px; align-items: center; }
     .hero-portrait {
-      width: 72px;
-      height: 72px;
+      width: 76px;
+      height: 76px;
       border-radius: 12px;
       border: 1px solid var(--emerald);
       object-fit: cover;
       background: var(--surface-2);
+      flex-shrink: 0;
     }
 
     .bar-wrap { margin-top: 8px; }
@@ -316,14 +375,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--border);
       font-size: 13.5px;
+      gap: 10px;
     }
     .skill-row:last-child { border-bottom: none; }
-    .skill-val { font-weight: 700; color: var(--emerald); min-width: 34px; text-align: right; }
+    .skill-left { display: flex; align-items: center; gap: 8px; min-width: 145px; }
+    .skill-val { font-weight: 700; color: var(--emerald); min-width: 28px; }
     .skill-val.neg { color: var(--red); }
     .skill-val.zero { color: var(--muted); }
+    .skill-xp-wrap { flex: 1; max-width: 110px; display: flex; align-items: center; gap: 6px; }
+    .skill-xp-bar { flex: 1; height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .skill-xp-fill { height: 100%; background: var(--emerald); transition: width 0.3s; }
+    .skill-xp-txt { font-size: 10.5px; color: var(--muted); min-width: 24px; text-align: right; }
 
     .item-row {
       display: flex;
@@ -334,6 +399,44 @@
       gap: 8px;
     }
     .item-row:last-child { border-bottom: none; }
+
+    .quest-badge, .att-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .quest-badge { cursor: pointer; }
+    .qb-active { background: var(--gold-bg); color: var(--gold); }
+    .qb-completed, .att-invested, .att-warming { background: var(--emerald-bg); color: var(--emerald); }
+    .qb-failed, .att-hostile { background: var(--red-bg); color: var(--red); }
+    .att-curious { background: var(--blue-bg); color: var(--blue); }
+    .att-neutral { background: var(--surface-2); color: var(--muted); }
+
+    /* Fog-of-War Explored Map */
+    .map-canvas {
+      background: radial-gradient(circle at center, #131b17 0%, #090b0a 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+    .loc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .loc-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .loc-chip.current { border-color: var(--emerald); color: var(--emerald); font-weight: 700; }
 
     /* Campaign / World Cards */
     .campaign-card {
@@ -348,14 +451,7 @@
     }
     .campaign-card.active-camp { border-color: var(--emerald); }
 
-    .camp-thumb {
-      width: 56px;
-      height: 56px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
+    .camp-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
 
     /* Form Controls */
     .field { margin-bottom: 12px; }
@@ -370,14 +466,10 @@
       font-size: 14px;
       font-family: inherit;
     }
-    .field textarea { resize: vertical; min-height: 72px; }
+    .field textarea { resize: vertical; min-height: 76px; }
 
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-    }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .toggle-row:last-child { border-bottom: none; }
 
     .btn-primary {
       background: var(--emerald);
@@ -390,6 +482,7 @@
       cursor: pointer;
       width: 100%;
     }
+    .btn-primary:disabled { opacity: 0.55; }
 
     .btn-secondary {
       background: var(--surface-2);
@@ -401,12 +494,7 @@
       cursor: pointer;
     }
 
-    .genre-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .genre-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -416,12 +504,7 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .chip.selected {
-      border-color: var(--emerald);
-      color: var(--emerald);
-      background: var(--emerald-bg);
-      font-weight: 600;
-    }
+    .chip.selected { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-bg); font-weight: 600; }
 
     /* Bottom Navigation */
     nav {
@@ -445,7 +528,6 @@
       gap: 3px;
       cursor: pointer;
     }
-
     .nav-btn.active { color: var(--emerald); }
     .nav-icon { font-size: 16px; }
 
@@ -453,7 +535,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 6, 0.88);
+      background: rgba(5, 7, 6, 0.9);
       display: none;
       align-items: center;
       justify-content: center;
@@ -505,9 +587,42 @@
       100% { transform: rotate(360deg) scale(0.95); }
     }
 
+    /* Level-Up Milestone & Death Save Overlays */
+    .lvlup-box {
+      background: linear-gradient(160deg, #13241f 0%, #0d1210 100%);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 0 36px rgba(245, 158, 11, 0.25);
+    }
+    .death-box {
+      background: linear-gradient(160deg, #281214 0%, #0d0a0b 100%);
+      border: 2px solid var(--red);
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(248, 113, 113, 0.28);
+    }
+    .perk-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+    .perk-card.picked { border-color: var(--gold); background: var(--gold-bg); }
+
     .toast {
       position: fixed;
-      top: 58px;
+      top: 56px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--surface-2);
@@ -533,6 +648,12 @@
       <button class="worlds-btn" onclick="openWorldsModal()" title="Switch or Create Campaigns">
         ☰ Dal's Inn
       </button>
+      <button id="ambient-btn" class="audio-btn" onclick="toggleAmbientAudio()" title="Toggle Ambient Soundscape">
+        🔇
+      </button>
+      <button id="tts-btn" class="audio-btn" onclick="toggleTtsNarration()" title="Toggle Voice Narration">
+        🗣️
+      </button>
     </div>
     <div class="hud-pills">
       <div class="pill hp" id="hud-hp">♥ 28/28</div>
@@ -550,8 +671,14 @@
     <!-- TAB 1: STORY -->
     <section id="tab-story" class="tab-panel active">
       <div id="story-feed"></div>
-      <div id="loading-indicator" style="display:none;color:var(--emerald);font-size:13px;padding:10px 0;">
-        ⏳ The AI Game Master is weaving the next turn...
+      <div id="streaming-box" class="story-entry" style="display:none;">
+        <div class="scene-header"><span id="stream-location">WEAVING FATE...</span></div>
+        <div class="scene-title" id="stream-title">...</div>
+        <div id="stream-body" style="color:var(--text);"></div>
+      </div>
+      <div id="retry-banner" class="retry-banner">
+        <span id="retry-msg">Network interrupted—your dice roll is saved.</span>
+        <button class="mini-btn" style="border-color:var(--red);color:var(--red);font-weight:700;" onclick="retryPendingTurn()">↻ Retry Turn</button>
       </div>
     </section>
 
@@ -565,6 +692,11 @@
             <div style="font-size:12.5px;color:var(--emerald);" id="hero-subtitle">Holy Spiritblade · Level 2</div>
             <div style="font-size:11.5px;color:var(--muted);margin-top:3px;" id="hero-bio"></div>
           </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="paint-portrait-btn" class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="generateAiPortrait()">🎨 Paint AI Portrait</button>
+          <button class="mini-btn" onclick="downloadHeroCardPng()">🪪 Share Hero Card</button>
+          <button class="mini-btn" onclick="switchTab('settings')">📷 Photo</button>
         </div>
         <div class="bar-wrap">
           <div class="bar-label"><span>Health (HP)</span><span id="sheet-hp-text">28 / 28</span></div>
@@ -584,11 +716,22 @@
       <div id="skills-container"></div>
     </section>
 
-    <!-- TAB 3: GEAR & SPELLS -->
+    <!-- TAB 3: GEAR, SHOP & SPELLS -->
     <section id="tab-gear" class="tab-panel">
       <div class="card">
-        <h3>Equipped Gear</h3>
+        <h3>
+          <span>Equipped Gear</span>
+          <span style="font-size:11px;color:var(--gold);" id="gear-crowns-label">14 Crowns</span>
+        </h3>
         <div id="equipped-list"></div>
+      </div>
+
+      <div class="card" id="merchant-card" style="display:none;border-color:var(--gold);">
+        <h3>
+          <span id="merchant-title" style="color:var(--gold);">🛒 Local Merchant</span>
+          <button class="mini-btn" onclick="closeMerchant()">Leave Shop</button>
+        </h3>
+        <div id="merchant-list"></div>
       </div>
 
       <div class="card">
@@ -597,13 +740,25 @@
       </div>
 
       <div class="card">
-        <h3>Inventory & Consumables</h3>
+        <h3>Backpack & Consumables</h3>
         <div id="inventory-list"></div>
       </div>
     </section>
 
-    <!-- TAB 4: JOURNAL & WORLD -->
+    <!-- TAB 4: JOURNAL, MAP & WORLD -->
     <section id="tab-journal" class="tab-panel">
+      <div class="card">
+        <h3>
+          <span>World Clock & Explored Map</span>
+          <span style="font-size:11px;color:var(--emerald);" id="world-clock-badge">Day 1 · Morning</span>
+        </h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="world-weather-display">Cold Marsh Mist</div>
+        <div class="map-canvas">
+          <svg id="world-map-svg" width="100%" height="110" viewBox="0 0 420 110"></svg>
+        </div>
+        <div class="loc-chips" id="discovered-locations-list"></div>
+      </div>
+
       <div class="card">
         <h3>World Setting & Lore</h3>
         <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:4px;" id="world-name-display"></div>
@@ -611,17 +766,30 @@
       </div>
 
       <div class="card">
-        <h3>Companion / Party</h3>
+        <h3>
+          <span>Campaign Memory Ledger (Editable)</span>
+          <button class="mini-btn" style="color:var(--emerald);border-color:var(--emerald);" onclick="saveEditedMemory()">Save Notes</button>
+        </h3>
+        <div class="field" style="margin-bottom:0;">
+          <textarea id="memory-ledger-editor" rows="5" style="font-size:12.5px;line-height:1.5;"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Party & Companions</h3>
         <div id="companions-list"></div>
       </div>
 
       <div class="card">
-        <h3>Active Quests & Leads</h3>
+        <h3>
+          <span>Quests & Leads</span>
+          <span style="font-size:10px;color:var(--muted);">Tap badge to cycle status</span>
+        </h3>
         <div id="quests-list"></div>
       </div>
 
       <div class="card">
-        <h3>Known Characters & Factions</h3>
+        <h3>NPC Relationships & Factions</h3>
         <div id="npcs-list"></div>
       </div>
     </section>
@@ -635,20 +803,36 @@
           <input type="password" id="api-key-input" placeholder="AIzaSy..." />
         </div>
         <div class="field">
-          <label>Gemini Model</label>
+          <label>Story GM Model</label>
           <select id="model-select">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Fast & Free Tier)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
             <option value="gemini-3-flash-preview">gemini-3-flash-preview (Latest Flash)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra Fast)</option>
           </select>
         </div>
         <button class="btn-primary" onclick="saveSettings()">Save API Settings</button>
         <p style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.4;">
-          Stored only in your phone's browser localStorage. Get a free key at <strong>aistudio.google.com/apikey</strong>.
+          Stored in IndexedDB + localStorage on your phone. Get a free key at <strong>aistudio.google.com/apikey</strong>.
         </p>
       </div>
 
       <div class="card">
-        <h3>Gameplay Preferences</h3>
+        <h3>Narrator Voice & Gameplay</h3>
+        <div class="field">
+          <label>AI Game Master Persona & Tone</label>
+          <select id="gm-persona-select" onchange="savePersonaAndVoice()">
+            <option value="tavernkeeper">Weathered Tavernkeeper (OGT Grit & Cynical Edge)</option>
+            <option value="heroic">Heroic High Fantasy (Mythic & Dramatic)</option>
+            <option value="eldritch">Eldritch Dread (Unsettling & Atmospheric)</option>
+            <option value="noir">Hardboiled Noir (Sharp, Dry & Wry)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>TTS Narrator Voice</label>
+          <select id="tts-voice-select" onchange="savePersonaAndVoice()">
+            <option value="">System Default Voice</option>
+          </select>
+        </div>
         <div class="toggle-row">
           <div>
             <div style="font-size:14px;font-weight:600;">Show Custom Action Bar</div>
@@ -656,35 +840,72 @@
           </div>
           <input type="checkbox" id="toggle-custom-bar" onchange="toggleCustomBar()" style="width:20px;height:20px;accent-color:var(--emerald);" />
         </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:14px;font-weight:600;">Ambient Web Audio Soundscape</div>
+            <div style="font-size:12px;color:var(--muted);">Procedural tavern hearth, marsh wind, or combat tension</div>
+          </div>
+          <input type="checkbox" id="toggle-ambient-setting" onchange="toggleAmbientAudio(this.checked)" style="width:20px;height:20px;accent-color:var(--emerald);" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:14px;font-weight:600;">Auto-Read Narrative (Voice TTS)</div>
+            <div style="font-size:12px;color:var(--muted);">Speaks new story turns aloud using your selected voice</div>
+          </div>
+          <input type="checkbox" id="toggle-tts-setting" onchange="toggleTtsNarration(this.checked)" style="width:20px;height:20px;accent-color:var(--emerald);" />
+        </div>
       </div>
 
       <div class="card">
         <h3>Current Character Portrait</h3>
         <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
-          Upload a portrait or screenshot for <strong id="portrait-hero-label">Dal</strong> (auto-crops & saves locally).
+          Upload a portrait/screenshot for <strong id="portrait-hero-label">Dal</strong>, or generate one with AI on the Hero tab.
         </p>
         <input type="file" id="portrait-upload" accept="image/*" onchange="handlePortraitUpload(event)" style="font-size:13px;color:var(--text);" />
       </div>
 
       <div class="card">
-        <h3>Campaigns & Backups</h3>
+        <h3>Campaigns, Share Codes & Backups</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-primary" style="margin-bottom:4px;" onclick="openWorldsModal()">+ Manage / Create Campaigns</button>
-          <button class="btn-secondary" onclick="exportSave()">Export Current Save</button>
-          <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Import Save</button>
+          <button class="btn-secondary" style="border-color:var(--emerald);color:var(--emerald);" onclick="copyShareSeed()">📋 Copy Share Seed</button>
+          <button class="btn-secondary" onclick="pasteShareSeed()">📥 Paste Seed</button>
+          <button class="btn-secondary" onclick="exportSave()">Export JSON</button>
+          <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Import JSON</button>
           <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importSave(event)" />
         </div>
       </div>
     </section>
   </main>
 
-  <!-- PREDEFINED CHOICES DOCK -->
+  <!-- PREDEFINED CHOICES & ACTIVE ENCOUNTER DOCK -->
   <div id="choices-dock" class="choices-dock">
-    <div class="dock-toolbar">
-      <span id="round-label">Round 10 · North Fen Road</span>
-      <button id="rewind-btn" class="mini-btn" onclick="rewindTurn()">↶ Rewind</button>
+    <!-- Active Combat Encounter HUD -->
+    <div id="combat-hud" class="combat-hud">
+      <div class="combat-top">
+        <span style="color:var(--red);" id="enemy-name-label">⚔️ Enemy</span>
+        <span id="enemy-hp-label">20 / 20 HP</span>
+      </div>
+      <div class="enemy-bar-track">
+        <div id="enemy-hp-bar" class="enemy-bar-fill" style="width:100%"></div>
+      </div>
+      <div class="combat-quick-bar" id="combat-quick-bar"></div>
     </div>
+
+    <!-- Active Hero Status Conditions -->
+    <div id="status-strip" class="status-strip"></div>
+
+    <div class="dock-toolbar">
+      <span id="round-label">Round 10 · Day 1 Morning</span>
+      <div style="display:flex;gap:5px;">
+        <button id="ooc-whisper-btn" class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="openOocModal()" title="Ask GM or Adjust Rules Out-of-Character">💬 OOC</button>
+        <button id="shop-shortcut-btn" class="mini-btn" style="display:none;border-color:var(--gold);color:var(--gold);" onclick="switchTab('gear')">🛒 Shop</button>
+        <button id="rewind-btn" class="mini-btn" onclick="rewindTurn()">↶ Rewind</button>
+      </div>
+    </div>
+
     <div id="choices-grid" class="choices-grid"></div>
+
     <div id="custom-row" class="custom-row">
       <select id="custom-skill">
         <option value="No Roll">No Roll</option>
@@ -716,6 +937,29 @@
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span>Settings</button>
   </nav>
 
+  <!-- OOC / ASK THE GM MODAL -->
+  <div id="ooc-modal" class="modal-backdrop">
+    <div class="modal-box" style="border-color:var(--purple);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:17px;color:var(--purple);">💬 Whisper GM (Out-of-Character)</h2>
+        <button class="mini-btn" onclick="closeOocModal()">✕ Close</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.45;">
+        Ask lore/rules questions or request direct tweaks (e.g., <em>"Swap +2 from Necromancy to Destruction"</em> or <em>"Summarize what Frida Quenby looks like"</em>) without advancing the story turn.
+      </p>
+      <div class="field">
+        <textarea id="ooc-input" rows="3" placeholder="Type your OOC question or rule adjustment..."></textarea>
+      </div>
+      <button id="ooc-send-btn" class="btn-primary" style="background:var(--purple);color:#170926;" onclick="submitOocQuery()">
+        Send to GM
+      </button>
+      <div id="ooc-reply-box" class="ooc-card" style="display:none;margin-top:12px;">
+        <div class="ooc-label">GM Response</div>
+        <div id="ooc-reply-text"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- CAMPAIGNS & CHARACTER CREATOR MODAL -->
   <div id="worlds-modal" class="modal-backdrop">
     <div class="modal-box">
@@ -730,7 +974,7 @@
 
       <h3 style="font-size:14px;color:var(--gold);margin-bottom:8px;">✨ Create New Character & AI World</h3>
       <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
-        Pick a genre and describe your hero (or leave blank for a surprise)—Gemini will procedurally build your world, skills, starting gear, companion, quests, and Round 1!
+        Pick a genre and describe your hero (or leave blank for a surprise)—Gemini builds your world, skills, starting gear, companion, quests, and Round 1!
       </p>
 
       <div class="genre-chips" id="genre-chips">
@@ -773,8 +1017,114 @@
     </div>
   </div>
 
+  <!-- FULL-SCREEN LEVEL-UP MILESTONE MODAL -->
+  <div id="levelup-modal" class="modal-backdrop">
+    <div class="lvlup-box">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800;">MILESTONE REACHED</div>
+        <h2 style="font-size:22px;color:var(--text);margin:4px 0;" id="lvlup-heading">Level 3 Achieved!</h2>
+        <p style="font-size:12.5px;color:var(--muted);">Choose +1 Skill Rank and a Heroic Boon to forge your path.</p>
+      </div>
+
+      <div class="field">
+        <label style="color:var(--emerald);font-weight:700;">1. Allocate +1 Skill Point</label>
+        <select id="lvlup-skill-select"></select>
+      </div>
+
+      <div class="field">
+        <label style="color:var(--gold);font-weight:700;">2. Choose Heroic Boon</label>
+        <button type="button" class="perk-card picked" id="perk-hp" onclick="selectLevelPerk('hp')">
+          <div style="font-weight:700;color:var(--red);">♥ Iron Constitution (+5 Max HP & Full Heal)</div>
+          <div style="font-size:11.5px;color:var(--muted);">Endure heavier blows in brutal encounters.</div>
+        </button>
+        <button type="button" class="perk-card" id="perk-ac" onclick="selectLevelPerk('ac')">
+          <div style="font-weight:700;color:var(--blue);">🛡 Battle Reflexes (+1 Permanent Base AC)</div>
+          <div style="font-size:11.5px;color:var(--muted);">Harder to strike in close quarters or ambush.</div>
+        </button>
+        <button type="button" class="perk-card" id="perk-power" onclick="selectLevelPerk('power')">
+          <div style="font-weight:700;color:var(--purple);">✨ Soul Resonance (+10% All Ambition Tracks)</div>
+          <div style="font-size:11.5px;color:var(--muted);">Deepen mastery over your inner powers.</div>
+        </button>
+      </div>
+
+      <button class="btn-primary" style="background:var(--gold);color:#1a1102;" onclick="confirmLevelUp()">
+        Confirm Level Up
+      </button>
+    </div>
+  </div>
+
+  <!-- DEATH SAVE & INN RESPAWN MODAL -->
+  <div id="death-modal" class="modal-backdrop">
+    <div class="death-box">
+      <div style="font-size:11px;letter-spacing:2px;color:var(--red);font-weight:800;">0 HP · MORTAL PERIL</div>
+      <h2 style="font-size:22px;color:var(--text);margin:6px 0;" id="death-heading">Dal Has Fallen!</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;" id="death-desc">
+        Darkness closes in around the edges of your vision. Roll a d20 Death Save (DC 12) to cling to consciousness—or be dragged back to safety at a bitter price.
+      </p>
+      <div id="death-roll-result" style="font-size:15px;font-weight:700;margin-bottom:12px;min-height:22px;"></div>
+      <button id="death-roll-btn" class="btn-primary" style="background:var(--red);color:#1f0708;" onclick="rollDeathSave()">
+        🎲 Roll Death Save (DC 12)
+      </button>
+    </div>
+  </div>
+
 <script>
-  const APP_STORAGE_KEY = 'ogt_multiverse_v1';
+  const APP_STORAGE_KEY = 'antique_dals_inn_v6';
+  const IDB_NAME = 'AntiqueDalsInnDB';
+  const IDB_STORE = 'stateStore';
+
+  function idbSave(data) {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => {
+        const tx = req.result.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(data, APP_STORAGE_KEY);
+      };
+    } catch (e) {}
+  }
+
+  function idbLoad() {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => {
+          const tx = req.result.transaction(IDB_STORE, 'readonly');
+          const getReq = tx.objectStore(IDB_STORE).get(APP_STORAGE_KEY);
+          getReq.onsuccess = () => resolve(getReq.result || null);
+          getReq.onerror = () => resolve(null);
+        };
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  (function initManifest() {
+    try {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#090b0a"/><rect x="12" y="12" width="168" height="168" rx="28" fill="#111513" stroke="#2dd4bf" stroke-width="6"/><text x="96" y="112" font-family="Georgia,serif" font-size="64" font-weight="bold" fill="#2dd4bf" text-anchor="middle">DI</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      const manifest = {
+        name: "The Antique Dal's Inn",
+        short_name: "Dal's Inn",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#090b0a",
+        theme_color: "#090b0a",
+        icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+    } catch (e) {}
+  })();
 
   function makeAvatarSvg(label, color1, color2, accent) {
     return "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -799,8 +1149,18 @@
     worldName: "Crosshaven & The Northern Marshes",
     genre: "Gritty Dark Fantasy",
     worldLore: "A bleak, rain-slicked realm where aura, arcane magic, restless spirits, and fading holy grace exist as fractured shards of an ancient Original Power.",
+    worldClock: { day: 1, timeOfDay: "Morning", weather: "Cold Marsh Mist" },
+    currentLocation: "North Fen Road",
+    locations: [
+      { name: "Old Greg's Tavern", note: "Crosshaven common room & cold cellar" },
+      { name: "Crosshaven Square", note: "Reeve's bounty post & drayman wagons" },
+      { name: "North Fen Road", note: "Raised gravel dyke cutting into northern peat marsh" }
+    ],
+    memoryLedger: "• Woke at Old Greg's Tavern in Crosshaven; hauled 8 cider barrels to clear debt and earned breakfast for himself and his large white-and-golden tomcat Crystal.\n• Accepted the Reeve's bounty on herbalist Frida Quenby (20 silver alive / 5 location), wanted for burning Master Hemlock's winter rye and hiding in the flooded cellar of the drowned wheelhouse.\n• Drayman Jasper Ingram warned Dal of blind, calf-sized subterranean bog-crawlers lurking under the peat off the North Fen Road.\n• Bought harsh grain spirits, exited Crosshaven's north gate, and stepped off the dyke into the peat—rolling a Natural 20 to search the reedline.",
     avatar: makeAvatarSvg("DAL", "#133834", "#091514", "#2dd4bf"),
     round: 10,
+    combat: { active: false, enemyName: "", enemyHp: 0, enemyMaxHp: 0 },
+    merchant: null,
     hero: {
       name: "Dal",
       archetype: "Holy Spiritblade",
@@ -810,9 +1170,11 @@
       maxHp: 28,
       xp: 7,
       maxXp: 30,
+      baseAc: 10,
       ac: 12,
       currencyName: "Crowns",
       currency: 14,
+      conditions: [],
       ambitionTitle: "Four-Power Sword Convergence (Original Power)",
       tracks: [
         { key: "aura", label: "Aura Resonance", val: 25, color: "hp" },
@@ -825,12 +1187,13 @@
         Thief: { "Acrobatics": 2, "Sleight Of Hand": -1, "Stealth": -2, "Lockpicking": 0 },
         Magician: { "Destruction": 3, "Regeneration": 2, "Necromancy": 4, "Alteration": 3, "Bloodmancy": 1, "Illusion": 2 },
         "Silver Tongue": { "Deception": -1, "Persuasion": 3, "Performance": -1, "Intimidation": 1, "Seduction": -2, "Bartering": 0 }
-      }
+      },
+      skillXp: { "Bartering": 1 }
     },
     equipped: [
-      { name: "Heirloom Iron Longsword", sub: "One-Handed · 1d6 Damage · Vessel of the 4 Powers", stat: "+2 ATK", color: "var(--gold)" },
-      { name: "Worn Cotton Tunic", sub: "Chest Armor", stat: "+2 AC", color: "var(--blue)" },
-      { name: "Mother's Prayer Beads", sub: "Necklace · Holy Focus", stat: "Equipped", color: "var(--muted)" }
+      { name: "Heirloom Iron Longsword", sub: "One-Handed · 1d6 Damage · Vessel of the 4 Powers", stat: "+2 ATK", acBonus: 0, bonusSkill: "One Handed", bonusVal: 0, color: "var(--gold)" },
+      { name: "Worn Cotton Tunic", sub: "Chest Armor", stat: "+2 AC", acBonus: 2, bonusSkill: "", bonusVal: 0, color: "var(--blue)" },
+      { name: "Mother's Prayer Beads", sub: "Necklace · Holy Focus", stat: "+1 Regen", acBonus: 0, bonusSkill: "Regeneration", bonusVal: 1, color: "var(--muted)" }
     ],
     spells: [
       { name: "Healing Hands", desc: "Fledgling · Restores 1d4 + Regeneration HP", healDice: 4, skillBonus: "Regeneration" }
@@ -844,12 +1207,12 @@
       { name: "Crystal", status: "Invested", desc: "A large, unusually strong and intelligent white-and-golden tomcat with blue eyes. Aristocratic and fastidious—despises swamp mud and filth. Only lets Dal pet him." }
     ],
     quests: [
-      { title: "1. Bounty: Frida Quenby (20 Silver alive / 5 location)", desc: "Wanted for burning Master Hemlock's winter rye. Fled to the flooded cellar of the drowned wheelhouse two leagues up North Fen Road. Bring rope and don't listen to her words." },
-      { title: "2. Saltmarch Outriders (10 Crowns / head)", desc: "Merchant guild bounty for proof of whatever is killing caravan outriders east in the Saltmarch without leaving tracks." }
+      { id: "q_frida", status: "active", title: "Bounty: Frida Quenby (20 Silver alive / 5 location)", desc: "Wanted for burning Master Hemlock's winter rye. Fled to the flooded cellar of the drowned wheelhouse two leagues up North Fen Road. Bring rope and don't listen to her words." },
+      { id: "q_saltmarch", status: "active", title: "Saltmarch Outriders (10 Crowns / head)", desc: "Merchant guild bounty for proof of whatever is killing caravan outriders east in the Saltmarch without leaving tracks." }
     ],
     npcs: [
-      { name: "Jasper Ingram", attitude: "Curious", desc: "Crosshaven drayman; warned of subterranean bog-crawlers." },
-      { name: "Old Greg", attitude: "Warming", desc: "Three-fingered tavernkeeper in Crosshaven." }
+      { name: "Jasper Ingram", attitude: "Curious", trust: 55, desc: "Crosshaven drayman; warned of subterranean bog-crawlers." },
+      { name: "Old Greg", attitude: "Warming", trust: 65, desc: "Three-fingered tavernkeeper in Crosshaven." }
     ],
     highlightTerms: {
       hero: ["Dal", "Crystal", "Natural 20", "Nat 20"],
@@ -860,6 +1223,7 @@
       {
         location: "CROSSHAVEN OUTSKIRTS · MORNING",
         title: "North Fen Road",
+        imageUrl: "",
         action: null,
         narrative: [
           "Now, the massive iron-bound town gates of Crosshaven loom behind Dal, their spiked portcullis casting long shadows across the churned mud. The dry gravel quickly yields to a desolate dyke cutting through the vast expanse of the northern marshes. Pale sunlight struggles through rising vapor, gleaming weakly off stagnant pools choked with dead rushes.",
@@ -877,30 +1241,66 @@
     historySnapshots: []
   };
 
-  let appState = loadAppState();
+  let appState = loadLocalSync();
   let selectedGenre = "Gritty Dark Fantasy";
+  let pendingTurnPayload = null;
+  let selectedLevelPerk = 'hp';
 
-  function loadAppState() {
+  function loadLocalSync() {
     try {
-      const raw = localStorage.getItem(APP_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.campaigns) && parsed.campaigns.length > 0) {
-          return parsed;
+      for (const key of [APP_STORAGE_KEY, 'antique_dals_inn_v5', 'antique_dals_inn_v4', 'antique_dals_inn_v3', 'ogt_multiverse_v1']) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.campaigns) && parsed.campaigns.length > 0) {
+            return normalizeAppState(parsed);
+          }
         }
       }
     } catch (e) {}
+    return normalizeAppState(null);
+  }
+
+  function normalizeAppState(parsed) {
+    if (!parsed || !Array.isArray(parsed.campaigns) || parsed.campaigns.length === 0) {
+      return {
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        gmPersona: 'tavernkeeper',
+        ttsVoiceUri: '',
+        showCustomBar: false,
+        ambientOn: false,
+        ttsOn: false,
+        activeCampaignId: DAL_CAMPAIGN.id,
+        campaigns: [JSON.parse(JSON.stringify(DAL_CAMPAIGN))]
+      };
+    }
     return {
-      apiKey: '',
-      model: 'gemini-2.5-flash',
-      showCustomBar: false,
-      activeCampaignId: DAL_CAMPAIGN.id,
-      campaigns: [JSON.parse(JSON.stringify(DAL_CAMPAIGN))]
+      apiKey: parsed.apiKey || '',
+      model: parsed.model || 'gemini-2.5-flash',
+      gmPersona: parsed.gmPersona || 'tavernkeeper',
+      ttsVoiceUri: parsed.ttsVoiceUri || '',
+      showCustomBar: !!parsed.showCustomBar,
+      ambientOn: !!parsed.ambientOn,
+      ttsOn: !!parsed.ttsOn,
+      activeCampaignId: parsed.activeCampaignId || parsed.campaigns[0].id,
+      campaigns: parsed.campaigns
     };
   }
 
   function saveAppState() {
-    try { localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    idbSave(appState);
+    try {
+      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      try {
+        const lite = JSON.parse(JSON.stringify(appState));
+        lite.campaigns.forEach(c => {
+          (c.entries || []).forEach(ent => { ent.imageUrl = ''; });
+        });
+        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(lite));
+      } catch (e2) {}
+    }
   }
 
   function getActiveCampaign() {
@@ -908,7 +1308,7 @@
   }
 
   function escapeRegex(s) {
-    return s.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   function highlightText(rawText, camp) {
@@ -925,7 +1325,7 @@
     ].filter(Boolean).sort((a, b) => b.length - a.length);
 
     if (allTerms.length === 0) return escaped;
-    const regex = new RegExp(`\b(${allTerms.map(escapeRegex).join('|')})\b`, 'g');
+    const regex = new RegExp(`\\b(${allTerms.map(escapeRegex).join('|')})\\b`, 'g');
 
     return escaped.replace(regex, (match) => {
       if ((ht.hero || []).includes(match)) return `<span class="hl-hero">${match}</span>`;
@@ -934,7 +1334,7 @@
     });
   }
 
-  function getSkillModifier(camp, skillName) {
+  function getBaseSkillModifier(camp, skillName) {
     for (const front of Object.keys(camp.hero.skills)) {
       if (Object.prototype.hasOwnProperty.call(camp.hero.skills[front], skillName)) {
         return camp.hero.skills[front][skillName];
@@ -943,9 +1343,105 @@
     return 0;
   }
 
+  function getGearSkillBonus(camp, skillName) {
+    let bonus = 0;
+    (camp.equipped || []).forEach(eq => {
+      if (eq.bonusSkill && eq.bonusSkill.toLowerCase() === skillName.toLowerCase()) {
+        bonus += Number(eq.bonusVal || 0);
+      }
+    });
+    return bonus;
+  }
+
+  function getTotalSkillModifier(camp, skillName) {
+    return getBaseSkillModifier(camp, skillName) + getGearSkillBonus(camp, skillName);
+  }
+
+  function recalculateAc(camp) {
+    let totalAc = Number(camp.hero.baseAc || 10);
+    (camp.equipped || []).forEach(eq => {
+      totalAc += Number(eq.acBonus || 0);
+    });
+    camp.hero.ac = totalAc;
+  }
+
+  function getSkillXpReq(baseVal) {
+    return Math.max(2, (Math.abs(baseVal) + 2) * 2);
+  }
+
+  function awardSkillXp(camp, skillName, amount) {
+    if (!skillName || skillName === 'No Roll') return;
+    camp.hero.skillXp = camp.hero.skillXp || {};
+    for (const front of Object.keys(camp.hero.skills)) {
+      if (Object.prototype.hasOwnProperty.call(camp.hero.skills[front], skillName)) {
+        const curBase = camp.hero.skills[front][skillName];
+        const req = getSkillXpReq(curBase);
+        const nextXp = (camp.hero.skillXp[skillName] || 0) + amount;
+        if (nextXp >= req) {
+          camp.hero.skills[front][skillName] = curBase + 1;
+          camp.hero.skillXp[skillName] = nextXp - req;
+          showToast(`✨ Skill Rank Up! ${skillName} is now +${curBase + 1}!`);
+        } else {
+          camp.hero.skillXp[skillName] = nextXp;
+        }
+        return;
+      }
+    }
+  }
+
+  function renderWorldMap(camp) {
+    const svg = document.getElementById('world-map-svg');
+    const locs = camp.locations && camp.locations.length > 0
+      ? camp.locations
+      : [{ name: camp.currentLocation || camp.worldName, note: 'Starting area' }];
+    const curLoc = (camp.currentLocation || locs[locs.length - 1].name).toLowerCase();
+
+    const visibleLocs = locs.slice(-5);
+    const width = 420;
+    const step = visibleLocs.length > 1 ? (width - 80) / (visibleLocs.length - 1) : 0;
+
+    let lines = '';
+    let nodes = '';
+    visibleLocs.forEach((loc, i) => {
+      const cx = visibleLocs.length === 1 ? width / 2 : 40 + i * step;
+      const cy = i % 2 === 0 ? 46 : 66;
+      if (i > 0) {
+        const prevX = 40 + (i - 1) * step;
+        const prevY = (i - 1) % 2 === 0 ? 46 : 66;
+        lines += `<line x1="${prevX}" y1="${prevY}" x2="${cx}" y2="${cy}" stroke="#2dd4bf" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="4 3" />`;
+      }
+      const isCur = loc.name.toLowerCase() === curLoc || i === visibleLocs.length - 1;
+      const fill = isCur ? '#2dd4bf' : '#181e1b';
+      const stroke = isCur ? '#f59e0b' : '#2dd4bf';
+      const label = loc.name.length > 16 ? loc.name.slice(0, 15) + '…' : loc.name;
+      nodes += `
+        <circle cx="${cx}" cy="${cy}" r="${isCur ? 8 : 6}" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+        <text x="${cx}" y="${cy + 20}" font-family="sans-serif" font-size="10" fill="${isCur ? '#2dd4bf' : '#8b9a92'}" text-anchor="middle">${label}</text>
+      `;
+    });
+    svg.innerHTML = lines + nodes;
+
+    document.getElementById('discovered-locations-list').innerHTML = locs.map((l, idx) => {
+      const isCur = l.name.toLowerCase() === curLoc || idx === locs.length - 1;
+      return `
+        <div class="loc-chip ${isCur ? 'current' : ''}">
+          <span>${isCur ? '📍' : '🧭'} ${l.name}</span>
+          ${!isCur ? `<button class="mini-btn" style="padding:2px 6px;font-size:10px;" onclick="quickTravelTo('${l.name.replace(/'/g, "\\'")}')">Travel</button>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  function quickTravelTo(locName) {
+    switchTab('story');
+    prepareAndExecuteTurn(`Travel back along known paths toward ${locName}.`, 'No Roll', 'No Roll', 0, null);
+  }
+
   function renderAll() {
     const camp = getActiveCampaign();
     const h = camp.hero;
+    h.skillXp = h.skillXp || {};
+    h.conditions = h.conditions || [];
+    camp.worldClock = camp.worldClock || { day: 1, timeOfDay: "Morning", weather: "Clear" };
 
     // HUD & Avatars
     document.getElementById('hud-hp').textContent = `♥ ${h.hp}/${h.maxHp}`;
@@ -953,6 +1449,12 @@
     document.getElementById('hud-cr').textContent = `🪙 ${h.currency}`;
     document.getElementById('header-avatar').src = camp.avatar;
     document.getElementById('sheet-avatar').src = camp.avatar;
+
+    // Audio Buttons
+    const ambBtn = document.getElementById('ambient-btn');
+    ambBtn.textContent = appState.ambientOn ? '🔊' : '🔇';
+    ambBtn.classList.toggle('on', !!appState.ambientOn);
+    document.getElementById('tts-btn').classList.toggle('on', !!appState.ttsOn);
 
     // Hero Sheet
     document.getElementById('hero-name').textContent = h.name;
@@ -978,29 +1480,68 @@
       ambCard.style.display = 'none';
     }
 
-    // Skills
+    // Skills with XP Progress Bars
     const skillsDiv = document.getElementById('skills-container');
     skillsDiv.innerHTML = '';
     for (const [front, skills] of Object.entries(h.skills)) {
       let rows = '';
-      for (const [name, mod] of Object.entries(skills)) {
-        const cls = mod > 0 ? 'skill-val' : mod < 0 ? 'skill-val neg' : 'skill-val zero';
-        const sign = mod > 0 ? `+${mod}` : `${mod}`;
-        rows += `<div class="skill-row"><span>${name}</span><span class="${cls}">${sign}</span></div>`;
+      for (const [name, baseMod] of Object.entries(skills)) {
+        const gearBonus = getGearSkillBonus(camp, name);
+        const totalMod = baseMod + gearBonus;
+        const cls = totalMod > 0 ? 'skill-val' : totalMod < 0 ? 'skill-val neg' : 'skill-val zero';
+        const sign = totalMod > 0 ? `+${totalMod}` : `${totalMod}`;
+        const bonusNote = gearBonus !== 0 ? `<span style="font-size:10px;color:var(--gold);">(${gearBonus > 0 ? '+' : ''}${gearBonus})</span>` : '';
+        const curXp = h.skillXp[name] || 0;
+        const reqXp = getSkillXpReq(baseMod);
+        const pct = Math.min(100, Math.round((curXp / reqXp) * 100));
+
+        rows += `
+          <div class="skill-row">
+            <div class="skill-left">
+              <span class="${cls}">${sign}</span>
+              <span>${name} ${bonusNote}</span>
+            </div>
+            <div class="skill-xp-wrap">
+              <div class="skill-xp-bar"><div class="skill-xp-fill" style="width:${pct}%"></div></div>
+              <span class="skill-xp-txt">${curXp}/${reqXp}</span>
+            </div>
+          </div>`;
       }
       skillsDiv.innerHTML += `<div class="card"><h3>${front}</h3>${rows}</div>`;
     }
 
-    // Gear & Spells
-    document.getElementById('equipped-list').innerHTML = (camp.equipped || []).map(eq => `
-      <div class="item-row">
-        <div>
-          <div style="font-weight:600;color:${eq.color || 'var(--text)'};">${eq.name}</div>
-          <div style="font-size:12px;color:var(--muted);">${eq.sub}</div>
+    // Gear, Merchant & Spells
+    document.getElementById('gear-crowns-label').textContent = `${h.currency} ${h.currencyName || 'Crowns'}`;
+    document.getElementById('equipped-list').innerHTML = (camp.equipped || []).length > 0
+      ? camp.equipped.map((eq, i) => `
+          <div class="item-row">
+            <div>
+              <div style="font-weight:600;color:${eq.color || 'var(--text)'};">${eq.name}</div>
+              <div style="font-size:12px;color:var(--muted);">${eq.sub} · <span style="color:var(--emerald);">${eq.stat}</span></div>
+            </div>
+            <button class="mini-btn" onclick="unequipGear(${i})">Unequip</button>
+          </div>`).join('')
+      : `<div style="font-size:13px;color:var(--muted);">Nothing equipped.</div>`;
+
+    const merchCard = document.getElementById('merchant-card');
+    const shopShortcut = document.getElementById('shop-shortcut-btn');
+    if (camp.merchant && Array.isArray(camp.merchant.items) && camp.merchant.items.length > 0) {
+      merchCard.style.display = 'block';
+      shopShortcut.style.display = 'inline-block';
+      document.getElementById('merchant-title').textContent = `🛒 ${camp.merchant.shopName || 'Merchant'}`;
+      document.getElementById('merchant-list').innerHTML = camp.merchant.items.map((mi, idx) => `
+        <div class="item-row">
+          <div>
+            <div style="font-weight:600;color:var(--gold);">${mi.name}</div>
+            <div style="font-size:12px;color:var(--muted);">${mi.desc}</div>
+          </div>
+          <button class="mini-btn" style="border-color:var(--gold);color:var(--gold);" onclick="buyMerchantItem(${idx})">Buy (${mi.price})</button>
         </div>
-        <span style="font-size:12px;color:var(--emerald);font-weight:700;">${eq.stat}</span>
-      </div>
-    `).join('');
+      `).join('');
+    } else {
+      merchCard.style.display = 'none';
+      shopShortcut.style.display = 'none';
+    }
 
     document.getElementById('spells-list').innerHTML = (camp.spells || []).length > 0
       ? camp.spells.map((sp, i) => `
@@ -1017,22 +1558,33 @@
     invDiv.innerHTML = '';
     (camp.inventory || []).forEach((item, idx) => {
       if (item.qty <= 0) return;
-      const btn = item.healPct > 0
-        ? `<button class="mini-btn" onclick="useConsumable(${idx})">Use</button>`
-        : `<span style="font-size:12px;color:var(--muted);">Item</span>`;
+      let actionBtns = '';
+      if (item.healPct > 0) {
+        actionBtns += `<button class="mini-btn" style="border-color:var(--emerald);color:var(--emerald);" onclick="useConsumable(${idx})">Use</button>`;
+      }
+      if (item.equipStat) {
+        actionBtns += `<button class="mini-btn" style="border-color:var(--gold);color:var(--gold);" onclick="equipFromInventory(${idx})">Equip</button>`;
+      }
+      actionBtns += `<button class="mini-btn" style="color:var(--muted);" onclick="dropItem(${idx})" title="Drop">✕</button>`;
+
       invDiv.innerHTML += `
         <div class="item-row">
           <div>
             <div style="font-weight:600;">${item.name} ${item.qty > 1 ? `(x${item.qty})` : ''}</div>
             <div style="font-size:12px;color:var(--muted);">${item.desc}</div>
           </div>
-          ${btn}
+          <div style="display:flex;gap:5px;">${actionBtns}</div>
         </div>`;
     });
 
-    // Journal & World
+    // Journal, Map & World
+    document.getElementById('world-clock-badge').textContent = `Day ${camp.worldClock.day} · ${camp.worldClock.timeOfDay}`;
+    document.getElementById('world-weather-display').textContent = `Weather: ${camp.worldClock.weather} · Current: ${camp.currentLocation || camp.worldName}`;
+    renderWorldMap(camp);
+
     document.getElementById('world-name-display').textContent = `${camp.worldName} (${camp.genre})`;
     document.getElementById('world-lore-display').textContent = camp.worldLore;
+    document.getElementById('memory-ledger-editor').value = camp.memoryLedger || "";
 
     document.getElementById('companions-list').innerHTML = (camp.companions || []).length > 0
       ? camp.companions.map(c => `
@@ -1042,24 +1594,45 @@
           </div>`).join('')
       : `<div style="font-size:13px;color:var(--muted);">Traveling solo.</div>`;
 
-    document.getElementById('quests-list').innerHTML = (camp.quests || []).map(q => `
-      <div style="margin-bottom:10px;">
-        <div style="font-weight:700;color:var(--gold);font-size:13.5px;">${q.title}</div>
-        <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px;">${q.desc}</p>
-      </div>
-    `).join('');
+    document.getElementById('quests-list').innerHTML = (camp.quests || []).map((q, qi) => {
+      const st = q.status || 'active';
+      const stCls = st === 'completed' ? 'qb-completed' : st === 'failed' ? 'qb-failed' : 'qb-active';
+      return `
+        <div style="margin-bottom:10px;">
+          <div style="font-weight:700;color:var(--gold);font-size:13.5px;">
+            ${q.title}<span class="quest-badge ${stCls}" onclick="cycleQuestStatus(${qi})">${st}</span>
+          </div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px;">${q.desc}</p>
+        </div>`;
+    }).join('');
 
     document.getElementById('npcs-list').innerHTML = (camp.npcs || []).length > 0
-      ? camp.npcs.map(n => `
-          <div class="item-row">
-            <div><strong>${n.name}</strong> <span style="color:var(--purple);font-size:12px;">· ${n.attitude}</span><div style="font-size:12px;color:var(--muted);">${n.desc}</div></div>
-          </div>`).join('')
+      ? camp.npcs.map(n => {
+          const att = (n.attitude || 'Neutral').toLowerCase();
+          const attCls = att.includes('invest') ? 'att-invested' : att.includes('warm') ? 'att-warming' : att.includes('hostil') ? 'att-hostile' : att.includes('curio') ? 'att-curious' : 'att-neutral';
+          const trustPct = typeof n.trust === 'number' ? n.trust : 50;
+          return `
+            <div class="item-row">
+              <div style="flex:1;">
+                <div><strong>${n.name}</strong><span class="att-badge ${attCls}">${n.attitude || 'Neutral'} (${trustPct}%)</span></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">${n.desc}</div>
+              </div>
+            </div>`;
+        }).join('')
       : `<div style="font-size:13px;color:var(--muted);">No notable NPCs met yet.</div>`;
 
     // Story Feed
     const feed = document.getElementById('story-feed');
     feed.innerHTML = '';
-    camp.entries.forEach(entry => {
+    camp.entries.forEach((entry, idx) => {
+      if (entry.isOoc) {
+        feed.innerHTML += `
+          <div class="ooc-card">
+            <div class="ooc-label">💬 OOC Whisper · You asked: "${highlightText(entry.oocQuestion, camp)}"</div>
+            <div>${highlightText(entry.narrative.join(' '), camp)}</div>
+          </div>`;
+        return;
+      }
       let actionHtml = '';
       if (entry.action) {
         const cardCls = entry.action.isNoRoll ? 'action-card noroll' : (entry.action.success ? 'action-card' : 'action-card fail');
@@ -1073,26 +1646,63 @@
             <div style="font-size:13.5px;">${highlightText(entry.action.text, camp)}</div>
           </div>`;
       }
+      const imgHtml = entry.imageUrl ? `<img src="${entry.imageUrl}" class="scene-illustration" alt="${entry.title}" />` : '';
       const paras = entry.narrative.map(p => `<p>${highlightText(p, camp)}</p>`).join('');
+      const btnsHtml = `
+        <div class="scene-actions">
+          <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="paintScene(${idx})" title="Paint Scene">🎨</button>
+          <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="speakEntry(${idx})" title="Read Aloud">🔊</button>
+          ${idx < camp.entries.length - 1 ? `<button class="mini-btn" style="padding:2px 6px;font-size:10.5px;color:var(--gold);" onclick="forkTimeline(${idx})" title="Fork Alternate Timeline Here">⑂ Fork</button>` : ''}
+        </div>`;
+
       feed.innerHTML += `
         <div class="story-entry">
           ${actionHtml}
-          <div class="scene-header">${entry.location}</div>
+          <div class="scene-header"><span>${entry.location}</span>${btnsHtml}</div>
           <div class="scene-title">${entry.title}</div>
+          ${imgHtml}
           ${paras}
         </div>`;
     });
 
+    // Active Combat HUD & Quick Consumables
+    const combatHud = document.getElementById('combat-hud');
+    if (camp.combat && camp.combat.active && camp.combat.enemyHp > 0) {
+      combatHud.classList.add('active');
+      document.getElementById('enemy-name-label').textContent = `⚔️ ${camp.combat.enemyName}`;
+      document.getElementById('enemy-hp-label').textContent = `${camp.combat.enemyHp} / ${camp.combat.enemyMaxHp} HP`;
+      const pct = Math.max(0, Math.min(100, (camp.combat.enemyHp / Math.max(1, camp.combat.enemyMaxHp)) * 100));
+      document.getElementById('enemy-hp-bar').style.width = `${pct}%`;
+
+      let quickHtml = '';
+      (camp.spells || []).forEach((sp, si) => {
+        if (sp.healDice) {
+          quickHtml += `<button class="mini-btn" style="border-color:var(--emerald);color:var(--emerald);" onclick="castHealSpell(${si})">✨ ${sp.name}</button>`;
+        }
+      });
+      (camp.inventory || []).forEach((it, ii) => {
+        if (it.qty > 0 && it.healPct > 0) {
+          quickHtml += `<button class="mini-btn" style="border-color:var(--gold);color:var(--gold);" onclick="useConsumable(${ii})">🧪 ${it.name} (${it.qty})</button>`;
+        }
+      });
+      document.getElementById('combat-quick-bar').innerHTML = quickHtml || `<span style="font-size:11px;color:var(--muted);">No quick heals available</span>`;
+    } else {
+      combatHud.classList.remove('active');
+    }
+
+    // Status Condition Badges
+    const statusStrip = document.getElementById('status-strip');
+    statusStrip.innerHTML = (h.conditions || []).map(c => `<span class="cond-pill">⚡ ${c}</span>`).join('');
+
     // Choices Dock
-    const lastTitle = camp.entries[camp.entries.length - 1]?.title || camp.worldName;
-    document.getElementById('round-label').textContent = `Round ${camp.round} · ${lastTitle}`;
+    document.getElementById('round-label').textContent = `Round ${camp.round} · Day ${camp.worldClock.day} ${camp.worldClock.timeOfDay}`;
     document.getElementById('rewind-btn').disabled = (camp.historySnapshots || []).length === 0;
 
     const grid = document.getElementById('choices-grid');
     grid.innerHTML = '';
     camp.choices.forEach((ch, idx) => {
       const isNoRoll = ch.front === 'No Roll' || ch.skill === 'No Roll';
-      const mod = isNoRoll ? 0 : getSkillModifier(camp, ch.skill);
+      const mod = isNoRoll ? 0 : getTotalSkillModifier(camp, ch.skill);
       const sign = mod >= 0 ? `+${mod}` : `${mod}`;
       let tagCls = 'tag-noroll';
       if (ch.front === 'Brute') tagCls = 'tag-brute';
@@ -1114,7 +1724,10 @@
     // Settings
     document.getElementById('api-key-input').value = appState.apiKey || '';
     document.getElementById('model-select').value = appState.model || 'gemini-2.5-flash';
+    document.getElementById('gm-persona-select').value = appState.gmPersona || 'tavernkeeper';
     document.getElementById('toggle-custom-bar').checked = !!appState.showCustomBar;
+    document.getElementById('toggle-ambient-setting').checked = !!appState.ambientOn;
+    document.getElementById('toggle-tts-setting').checked = !!appState.ttsOn;
     document.getElementById('custom-row').classList.toggle('visible', !!appState.showCustomBar);
     document.getElementById('portrait-hero-label').textContent = h.name;
   }
@@ -1132,6 +1745,692 @@
     t.textContent = msg;
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // 1. OOC "Ask the GM" & Skill Respec Modal
+  function openOocModal() {
+    document.getElementById('ooc-reply-box').style.display = 'none';
+    document.getElementById('ooc-modal').classList.add('open');
+  }
+
+  function closeOocModal() {
+    document.getElementById('ooc-modal').classList.remove('open');
+  }
+
+  const OOC_RESPONSE_SCHEMA = {
+    type: "OBJECT",
+    properties: {
+      gmReply: { type: "STRING" },
+      skillAdjustments: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            skillName: { type: "STRING" },
+            delta: { type: "INTEGER" }
+          },
+          required: ["skillName", "delta"]
+        }
+      },
+      hpDelta: { type: "INTEGER" },
+      currencyDelta: { type: "INTEGER" },
+      updatedMemoryLedger: { type: "STRING" }
+    },
+    required: ["gmReply", "skillAdjustments", "hpDelta", "currencyDelta", "updatedMemoryLedger"]
+  };
+
+  async function submitOocQuery() {
+    if (!appState.apiKey) {
+      closeOocModal();
+      showToast('Paste your free Gemini API key in Settings first!');
+      switchTab('settings');
+      return;
+    }
+    const q = document.getElementById('ooc-input').value.trim();
+    if (!q) return;
+
+    const btn = document.getElementById('ooc-send-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Consulting GM...';
+
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    const prompt = `You are the Game Master for The Antique Dal's Inn responding OUT-OF-CHARACTER (OOC) to the player. Do NOT advance the story turn.
+CURRENT HERO: ${h.name} (${h.archetype}, Level ${h.level}, HP ${h.hp}/${h.maxHp}, ${h.currency} ${h.currencyName}).
+SKILLS: ${JSON.stringify(h.skills)}
+WORLD & MEMORY: ${camp.worldName} — ${camp.memoryLedger}
+PLAYER OOC MESSAGE: "${q}"
+Answer clearly and concisely in "gmReply". If the player requested a valid skill respec or mechanical tweak, populate "skillAdjustments" (e.g. [{"skillName": "Necromancy", "delta": -2}, {"skillName": "Destruction", "delta": 2}]), "hpDelta", "currencyDelta", or "updatedMemoryLedger" (or return empty string/0/[] if no changes needed).`;
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: OOC_RESPONSE_SCHEMA,
+            temperature: 0.5
+          }
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || 'API error');
+      const res = JSON.parse(data.candidates[0].content.parts[0].text);
+
+      if (Array.isArray(res.skillAdjustments)) {
+        res.skillAdjustments.forEach(adj => {
+          for (const front of Object.keys(h.skills)) {
+            if (Object.prototype.hasOwnProperty.call(h.skills[front], adj.skillName)) {
+              h.skills[front][adj.skillName] += Number(adj.delta || 0);
+            }
+          }
+        });
+      }
+      if (res.hpDelta) h.hp = Math.max(1, Math.min(h.maxHp, h.hp + res.hpDelta));
+      if (res.currencyDelta) h.currency = Math.max(0, h.currency + res.currencyDelta);
+      if (res.updatedMemoryLedger) camp.memoryLedger = res.updatedMemoryLedger.slice(0, 1600);
+
+      camp.entries.push({
+        isOoc: true,
+        oocQuestion: q,
+        location: "OOC WHISPER",
+        title: "GM Clarification",
+        narrative: [res.gmReply]
+      });
+
+      document.getElementById('ooc-reply-text').textContent = res.gmReply;
+      document.getElementById('ooc-reply-box').style.display = 'block';
+      document.getElementById('ooc-input').value = '';
+      saveAppState();
+      renderAll();
+    } catch (err) {
+      showToast(`OOC Error: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send to GM';
+    }
+  }
+
+  // 2. Death Save & Inn Respawn Loop (0 HP Consequence)
+  function triggerDeathSaveModal() {
+    const camp = getActiveCampaign();
+    document.getElementById('death-heading').textContent = `${camp.hero.name} Has Fallen!`;
+    document.getElementById('death-roll-result').textContent = '';
+    const btn = document.getElementById('death-roll-btn');
+    btn.disabled = false;
+    btn.textContent = '🎲 Roll Death Save (DC 12)';
+    document.getElementById('death-modal').classList.add('open');
+  }
+
+  function rollDeathSave() {
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    const btn = document.getElementById('death-roll-btn');
+    const resDiv = document.getElementById('death-roll-result');
+    btn.disabled = true;
+
+    const nat = Math.floor(Math.random() * 20) + 1;
+    const regenMod = getTotalSkillModifier(camp, 'Regeneration');
+    const total = nat + regenMod;
+    const saved = nat === 20 || (nat !== 1 && total >= 12);
+
+    playDiceSound(saved);
+
+    if (saved) {
+      const recoverHp = Math.max(4, Math.round(h.maxHp * 0.25));
+      h.hp = recoverHp;
+      h.conditions = Array.from(new Set([...(h.conditions || []), 'Battered']));
+      resDiv.style.color = 'var(--emerald)';
+      resDiv.textContent = `Rolled ${nat} + ${regenMod} = ${total}! Clung to life (+${recoverHp} HP)!`;
+      camp.entries.push({
+        location: (camp.currentLocation || camp.worldName).toUpperCase(),
+        title: "Back From the Brink",
+        action: { isNoRoll: false, success: true, badge: `Death Save (${total}/12)`, text: "Fight off the encroaching darkness and stagger upright." },
+        narrative: [`Through sheer grit and a flicker of inner grace, ${h.name} gasps back to consciousness in the dirt, bruised and bleeding (` + recoverHp + ` HP), refusing to yield the field.`]
+      });
+    } else {
+      const safeHub = (camp.locations && camp.locations.length > 0) ? camp.locations[0].name : "Old Greg's Tavern";
+      const lostCoin = Math.min(h.currency, Math.max(2, Math.floor(h.currency * 0.35)));
+      h.currency -= lostCoin;
+      h.hp = Math.max(6, Math.round(h.maxHp * 0.5));
+      h.conditions = Array.from(new Set([...(h.conditions || []), 'Recovering']));
+      camp.combat = { active: false, enemyName: "", enemyHp: 0, enemyMaxHp: 0 };
+      camp.currentLocation = safeHub;
+      camp.worldClock.day += 1;
+      camp.worldClock.timeOfDay = "Morning";
+      resDiv.style.color = 'var(--red)';
+      resDiv.textContent = `Rolled ${nat} + ${regenMod} = ${total} (Failed). Dragged back to ${safeHub} (-${lostCoin} ${h.currencyName}).`;
+      camp.entries.push({
+        location: `${safeHub.toUpperCase()} · DAY ${camp.worldClock.day}`,
+        title: `Waking at ${safeHub}`,
+        action: { isNoRoll: false, success: false, badge: `Death Save (${total}/12)`, text: "Succumb to wounds and blackness." },
+        narrative: [`${h.name} wakes hours later on a coarse cot at ${safeHub}, bandaged in rough linen with a throbbing skull. Whoever dragged you out of the mire took ${lostCoin} ${h.currencyName} for their trouble—but you are alive to settle the score.`]
+      });
+    }
+
+    setTimeout(() => {
+      document.getElementById('death-modal').classList.remove('open');
+      saveAppState();
+      renderAll();
+      const main = document.getElementById('main-scroll');
+      main.scrollTop = main.scrollHeight;
+    }, 1700);
+  }
+
+  // 3. Shareable Campaign Seed & Illustrated Hero Card PNG
+  function copyShareSeed() {
+    const camp = getActiveCampaign();
+    const seedObj = {
+      v: 6,
+      worldName: camp.worldName,
+      genre: camp.genre,
+      worldLore: camp.worldLore,
+      memoryLedger: camp.memoryLedger,
+      hero: camp.hero,
+      equipped: camp.equipped,
+      spells: camp.spells,
+      companions: camp.companions,
+      quests: camp.quests,
+      npcs: camp.npcs,
+      opening: camp.entries[camp.entries.length - 1],
+      choices: camp.choices
+    };
+    const encoded = 'DALSINN1:' + btoa(unescape(encodeURIComponent(JSON.stringify(seedObj))));
+    navigator.clipboard.writeText(encoded).then(() => {
+      showToast('📋 Shareable Seed copied to clipboard!');
+    }).catch(() => {
+      prompt('Copy this Shareable Seed code:', encoded);
+    });
+  }
+
+  function pasteShareSeed() {
+    const raw = prompt('Paste a DALSINN1:... share code here:');
+    if (!raw || !raw.trim().startsWith('DALSINN1:')) {
+      if (raw) showToast('Invalid seed format (must start with DALSINN1:)');
+      return;
+    }
+    try {
+      const jsonStr = decodeURIComponent(escape(atob(raw.trim().slice(9))));
+      const s = JSON.parse(jsonStr);
+      const newCamp = {
+        id: 'camp_seed_' + Date.now(),
+        worldName: s.worldName || 'Shared Realm',
+        genre: s.genre || 'Gritty Dark Fantasy',
+        worldLore: s.worldLore || '',
+        worldClock: { day: 1, timeOfDay: 'Morning', weather: 'Overcast' },
+        currentLocation: s.opening?.title || s.worldName,
+        locations: [{ name: s.opening?.title || s.worldName, note: 'Imported seed start' }],
+        memoryLedger: s.memoryLedger || '',
+        avatar: makeAvatarSvg(s.hero?.name || 'HERO', '#133834', '#091514', '#2dd4bf'),
+        round: 1,
+        combat: { active: false, enemyName: '', enemyHp: 0, enemyMaxHp: 0 },
+        merchant: null,
+        hero: s.hero,
+        equipped: s.equipped || [],
+        spells: s.spells || [],
+        inventory: [{ name: 'Traveler Draught', desc: 'Restores +25% HP', qty: 1, healPct: 0.25 }],
+        companions: s.companions || [],
+        quests: s.quests || [],
+        npcs: s.npcs || [],
+        highlightTerms: { hero: [s.hero?.name], npc: (s.npcs || []).map(n => n.name), lore: [s.worldName] },
+        entries: s.opening ? [{ ...s.opening, imageUrl: '' }] : [],
+        choices: s.choices || DAL_CAMPAIGN.choices,
+        historySnapshots: []
+      };
+      appState.campaigns.unshift(newCamp);
+      appState.activeCampaignId = newCamp.id;
+      saveAppState();
+      renderAll();
+      switchTab('story');
+      showToast(`Imported seed: ${newCamp.hero.name}!`);
+    } catch (e) {
+      showToast('Could not decode seed string');
+    }
+  }
+
+  function downloadHeroCardPng() {
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 340;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#090b0a';
+    ctx.fillRect(0, 0, 600, 340);
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(12, 12, 576, 316);
+
+    const img = new Image();
+    img.onload = () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(28, 32, 128, 128, 16);
+      ctx.clip();
+      ctx.drawImage(img, 28, 32, 128, 128);
+      ctx.restore();
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText("THE ANTIQUE DAL'S INN · HERO RECORD", 176, 48);
+
+      ctx.fillStyle = '#e6ece9';
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.fillText(h.name, 176, 82);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(`${h.archetype} · Level ${h.level}`, 176, 108);
+
+      ctx.fillStyle = '#8b9a92';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`HP ${h.hp}/${h.maxHp}  |  AC ${h.ac}  |  ${h.currency} ${h.currencyName}  |  Round ${camp.round}`, 176, 134);
+      ctx.fillText(`Realm: ${camp.worldName}`, 176, 156);
+
+      // Top 4 skills
+      const flatSkills = [];
+      for (const front of Object.keys(h.skills)) {
+        for (const [k, v] of Object.entries(h.skills[front])) {
+          flatSkills.push({ name: k, val: getTotalSkillModifier(camp, k) });
+        }
+      }
+      flatSkills.sort((a, b) => b.val - a.val);
+      const top4 = flatSkills.slice(0, 4);
+
+      ctx.fillStyle = '#111513';
+      ctx.fillRect(28, 182, 544, 126);
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('SIGNATURE SKILLS & BIO', 44, 204);
+
+      ctx.fillStyle = '#e6ece9';
+      ctx.font = '13px sans-serif';
+      const skillLine = top4.map(s => `${s.name} (${s.val >= 0 ? '+' : ''}${s.val})`).join('   ·   ');
+      ctx.fillText(skillLine, 44, 228);
+
+      ctx.fillStyle = '#8b9a92';
+      ctx.font = '12px sans-serif';
+      const bioShort = (h.bio || '').slice(0, 150);
+      ctx.fillText(bioShort.slice(0, 76), 44, 258);
+      if (bioShort.length > 76) ctx.fillText(bioShort.slice(76, 150) + '...', 44, 278);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `${h.name.toLowerCase().replace(/\s+/g, '-')}-hero-card.png`;
+      a.click();
+      showToast('🪪 Hero Card PNG downloaded!');
+    };
+    img.src = camp.avatar;
+  }
+
+  // Interactive Level-Up Milestone Overlay
+  function openLevelUpModal() {
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    document.getElementById('lvlup-heading').textContent = `Level ${h.level} Achieved!`;
+    const sel = document.getElementById('lvlup-skill-select');
+    sel.innerHTML = '';
+    for (const [front, skills] of Object.entries(h.skills)) {
+      for (const [name, mod] of Object.entries(skills)) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `${front}: ${name} (currently ${mod >= 0 ? '+' : ''}${mod})`;
+        sel.appendChild(opt);
+      }
+    }
+    selectedLevelPerk = 'hp';
+    selectLevelPerk('hp');
+    document.getElementById('levelup-modal').classList.add('open');
+  }
+
+  function selectLevelPerk(perkKey) {
+    selectedLevelPerk = perkKey;
+    ['hp', 'ac', 'power'].forEach(k => {
+      document.getElementById(`perk-${k}`).classList.toggle('picked', k === perkKey);
+    });
+  }
+
+  function confirmLevelUp() {
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    const chosenSkill = document.getElementById('lvlup-skill-select').value;
+    for (const front of Object.keys(h.skills)) {
+      if (Object.prototype.hasOwnProperty.call(h.skills[front], chosenSkill)) {
+        h.skills[front][chosenSkill] += 1;
+        break;
+      }
+    }
+    if (selectedLevelPerk === 'hp') {
+      h.maxHp += 5;
+      h.hp = h.maxHp;
+    } else if (selectedLevelPerk === 'ac') {
+      h.baseAc = Number(h.baseAc || 10) + 1;
+      recalculateAc(camp);
+    } else if (selectedLevelPerk === 'power' && Array.isArray(h.tracks)) {
+      h.tracks.forEach(t => { t.val = Math.min(100, t.val + 10); });
+    }
+    document.getElementById('levelup-modal').classList.remove('open');
+    saveAppState();
+    renderAll();
+    showToast(`Level ${h.level} build confirmed!`);
+  }
+
+  // Interactive Gear, Merchant, Quests & Timeline Forking
+  function equipFromInventory(idx) {
+    const camp = getActiveCampaign();
+    const item = camp.inventory[idx];
+    if (!item || !item.equipStat) return;
+    camp.equipped = camp.equipped || [];
+    camp.equipped.push({
+      name: item.name,
+      sub: item.desc,
+      stat: item.equipStat,
+      acBonus: Number(item.acBonus || 0),
+      bonusSkill: item.bonusSkill || '',
+      bonusVal: Number(item.bonusVal || 0),
+      color: 'var(--gold)'
+    });
+    item.qty -= 1;
+    recalculateAc(camp);
+    saveAppState();
+    renderAll();
+    showToast(`Equipped ${item.name}`);
+  }
+
+  function unequipGear(idx) {
+    const camp = getActiveCampaign();
+    const eq = camp.equipped[idx];
+    if (!eq) return;
+    camp.equipped.splice(idx, 1);
+    camp.inventory = camp.inventory || [];
+    camp.inventory.push({
+      name: eq.name,
+      desc: eq.sub,
+      qty: 1,
+      healPct: 0,
+      equipStat: eq.stat,
+      acBonus: eq.acBonus || 0,
+      bonusSkill: eq.bonusSkill || '',
+      bonusVal: eq.bonusVal || 0
+    });
+    recalculateAc(camp);
+    saveAppState();
+    renderAll();
+    showToast(`Unequipped ${eq.name}`);
+  }
+
+  function dropItem(idx) {
+    const camp = getActiveCampaign();
+    const item = camp.inventory[idx];
+    if (!item) return;
+    if (!confirm(`Discard ${item.name}?`)) return;
+    camp.inventory.splice(idx, 1);
+    saveAppState();
+    renderAll();
+  }
+
+  function buyMerchantItem(idx) {
+    const camp = getActiveCampaign();
+    if (!camp.merchant || !camp.merchant.items[idx]) return;
+    const mi = camp.merchant.items[idx];
+    if (camp.hero.currency < mi.price) {
+      showToast(`Not enough ${camp.hero.currencyName || 'Crowns'}!`);
+      return;
+    }
+    camp.hero.currency -= mi.price;
+    camp.inventory = camp.inventory || [];
+    camp.inventory.push({
+      name: mi.name,
+      desc: mi.desc,
+      qty: 1,
+      healPct: mi.healPct || 0,
+      equipStat: mi.equipStat || '',
+      acBonus: mi.acBonus || 0,
+      bonusSkill: mi.bonusSkill || '',
+      bonusVal: mi.bonusVal || 0
+    });
+    camp.merchant.items.splice(idx, 1);
+    saveAppState();
+    renderAll();
+    showToast(`Purchased ${mi.name}!`);
+  }
+
+  function closeMerchant() {
+    const camp = getActiveCampaign();
+    camp.merchant = null;
+    saveAppState();
+    renderAll();
+  }
+
+  function saveEditedMemory() {
+    const camp = getActiveCampaign();
+    camp.memoryLedger = document.getElementById('memory-ledger-editor').value.trim();
+    saveAppState();
+    showToast('Campaign Memory Ledger saved!');
+  }
+
+  function cycleQuestStatus(idx) {
+    const camp = getActiveCampaign();
+    const q = camp.quests[idx];
+    if (!q) return;
+    const order = ['active', 'completed', 'failed'];
+    const next = order[(order.indexOf(q.status || 'active') + 1) % order.length];
+    q.status = next;
+    saveAppState();
+    renderAll();
+  }
+
+  function forkTimeline(entryIdx) {
+    const camp = getActiveCampaign();
+    if (!confirm(`Create an alternate timeline fork starting right after "${camp.entries[entryIdx].title}"?`)) return;
+    const forked = JSON.parse(JSON.stringify(camp));
+    forked.id = 'camp_fork_' + Date.now();
+    forked.worldName = `${camp.worldName} (Fork)`;
+    forked.entries = forked.entries.slice(0, entryIdx + 1);
+    forked.round = entryIdx + 1;
+    forked.historySnapshots = [];
+    appState.campaigns.unshift(forked);
+    appState.activeCampaignId = forked.id;
+    saveAppState();
+    renderAll();
+    showToast('Timeline forked! Choose your new path.');
+  }
+
+  // AI Portrait & Scene Painting
+  async function callGeminiImageGen(promptText, aspectRatio) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          responseModalities: ["IMAGE"],
+          imageConfig: { aspectRatio: aspectRatio || "1:1" }
+        }
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || 'Image API error');
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+    if (!imgPart) throw new Error('No image returned');
+    return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+  }
+
+  function compressDataUrl(dataUrl, maxW, maxH) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = maxW;
+        canvas.height = maxH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, maxW, maxH);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  async function generateAiPortrait() {
+    if (!appState.apiKey) {
+      showToast('Paste your Gemini API key in Settings first!');
+      switchTab('settings');
+      return;
+    }
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    const btn = document.getElementById('paint-portrait-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Painting...';
+    try {
+      const prompt = `Atmospheric dark oil-painting fantasy RPG character portrait of ${h.name}, ${h.archetype}. ${h.bio}. Moody emerald and warm torchlight rim lighting, painterly brushwork, no text or borders.`;
+      const rawUrl = await callGeminiImageGen(prompt, "1:1");
+      camp.avatar = await compressDataUrl(rawUrl, 256, 256);
+      saveAppState();
+      renderAll();
+      showToast(`Painted portrait for ${h.name}!`);
+    } catch (err) {
+      showToast(`Portrait Error: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🎨 Paint AI Portrait';
+    }
+  }
+
+  async function paintScene(entryIdx) {
+    if (!appState.apiKey) {
+      showToast('Paste your Gemini API key in Settings first!');
+      switchTab('settings');
+      return;
+    }
+    const camp = getActiveCampaign();
+    const entry = camp.entries[entryIdx];
+    if (!entry) return;
+    showToast('🎨 Painting scene illustration...');
+    try {
+      const prompt = `Atmospheric oil-painted RPG concept art scene: ${entry.title} (${entry.location}) in ${camp.worldName} (${camp.genre}). ${entry.narrative.join(' ').slice(0, 350)}. Rich moody lighting, no text or UI.`;
+      const rawUrl = await callGeminiImageGen(prompt, "16:9");
+      entry.imageUrl = await compressDataUrl(rawUrl, 512, 288);
+      saveAppState();
+      renderAll();
+      showToast('Scene painted!');
+    } catch (err) {
+      showToast(`Scene Paint Error: ${err.message}`);
+    }
+  }
+
+  // Procedural Web Audio Ambient Soundscape + Custom TTS Voice Picker
+  let ambientCtx = null;
+  let ambientMasterGain = null;
+
+  function populateTtsVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const sel = document.getElementById('tts-voice-select');
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) return;
+    const cur = appState.ttsVoiceUri || '';
+    sel.innerHTML = '<option value="">System Default Voice</option>';
+    voices.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.voiceURI;
+      opt.textContent = `${v.name} (${v.lang})`;
+      if (v.voiceURI === cur) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = populateTtsVoices;
+    populateTtsVoices();
+  }
+
+  function startAmbientEngine() {
+    try {
+      if (!ambientCtx) {
+        ambientCtx = new (window.AudioContext || window.webkitAudioContext)();
+        ambientMasterGain = ambientCtx.createGain();
+        ambientMasterGain.gain.value = 0.045;
+        ambientMasterGain.connect(ambientCtx.destination);
+
+        const bufferSize = ambientCtx.sampleRate * 3;
+        const noiseBuffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 2.5;
+        }
+        const whiteNoise = ambientCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = ambientCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 260;
+
+        whiteNoise.connect(filter);
+        filter.connect(ambientMasterGain);
+        whiteNoise.start(0);
+      }
+      if (ambientCtx.state === 'suspended') ambientCtx.resume();
+    } catch (e) {}
+  }
+
+  function stopAmbientEngine() {
+    try {
+      if (ambientCtx && ambientCtx.state === 'running') ambientCtx.suspend();
+    } catch (e) {}
+  }
+
+  function toggleAmbientAudio(forceVal) {
+    appState.ambientOn = (typeof forceVal === 'boolean') ? forceVal : !appState.ambientOn;
+    if (appState.ambientOn) {
+      startAmbientEngine();
+      showToast('Ambient soundscape enabled');
+    } else {
+      stopAmbientEngine();
+      showToast('Ambient soundscape muted');
+    }
+    saveAppState();
+    renderAll();
+  }
+
+  function toggleTtsNarration(forceVal) {
+    appState.ttsOn = (typeof forceVal === 'boolean') ? forceVal : !appState.ttsOn;
+    if (!appState.ttsOn && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    } else if (appState.ttsOn) {
+      const camp = getActiveCampaign();
+      speakEntry(camp.entries.length - 1);
+    }
+    saveAppState();
+    renderAll();
+  }
+
+  function speakEntry(idx) {
+    if (!('speechSynthesis' in window)) {
+      showToast('Speech narration not supported on this browser');
+      return;
+    }
+    const camp = getActiveCampaign();
+    const entry = camp.entries[idx];
+    if (!entry) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(`${entry.title}. ${entry.narrative.join(' ')}`);
+    if (appState.ttsVoiceUri) {
+      const v = window.speechSynthesis.getVoices().find(x => x.voiceURI === appState.ttsVoiceUri);
+      if (v) utter.voice = v;
+    }
+    utter.rate = 0.96;
+    utter.pitch = 0.90;
+    window.speechSynthesis.speak(utter);
   }
 
   // Worlds & Character Creator Modal
@@ -1172,6 +2471,8 @@
 
   function switchCampaign(id) {
     appState.activeCampaignId = id;
+    pendingTurnPayload = null;
+    document.getElementById('retry-banner').classList.remove('show');
     saveAppState();
     renderAll();
     closeWorldsModal();
@@ -1191,6 +2492,120 @@
     renderCampaignList();
     renderAll();
   }
+
+  const CHOICE_ITEM_SCHEMA = {
+    type: "OBJECT",
+    properties: {
+      front: { type: "STRING", enum: ["No Roll", "Brute", "Thief", "Magician", "Silver Tongue"] },
+      skill: { type: "STRING" },
+      dc: { type: "INTEGER" },
+      text: { type: "STRING" }
+    },
+    required: ["front", "skill", "dc", "text"]
+  };
+
+  const NEW_CAMPAIGN_SCHEMA = {
+    type: "OBJECT",
+    properties: {
+      worldName: { type: "STRING" },
+      worldLore: { type: "STRING" },
+      startingLocation: { type: "STRING" },
+      startingWeather: { type: "STRING" },
+      memoryLedger: { type: "STRING" },
+      heroName: { type: "STRING" },
+      archetype: { type: "STRING" },
+      bio: { type: "STRING" },
+      maxHp: { type: "INTEGER" },
+      currencyName: { type: "STRING" },
+      currency: { type: "INTEGER" },
+      ambitionTitle: { type: "STRING" },
+      tracks: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            key: { type: "STRING" },
+            label: { type: "STRING" },
+            val: { type: "INTEGER" },
+            color: { type: "STRING", enum: ["hp", "purple", "blue", "gold"] }
+          },
+          required: ["key", "label", "val", "color"]
+        }
+      },
+      bruteSkills: {
+        type: "OBJECT",
+        properties: { "Ranged": { type: "INTEGER" }, "One Handed": { type: "INTEGER" }, "Two Handed": { type: "INTEGER" } },
+        required: ["Ranged", "One Handed", "Two Handed"]
+      },
+      thiefSkills: {
+        type: "OBJECT",
+        properties: { "Acrobatics": { type: "INTEGER" }, "Sleight Of Hand": { type: "INTEGER" }, "Stealth": { type: "INTEGER" }, "Lockpicking": { type: "INTEGER" } },
+        required: ["Acrobatics", "Sleight Of Hand", "Stealth", "Lockpicking"]
+      },
+      magicianSkills: {
+        type: "OBJECT",
+        properties: { "Destruction": { type: "INTEGER" }, "Regeneration": { type: "INTEGER" }, "Necromancy": { type: "INTEGER" }, "Alteration": { type: "INTEGER" }, "Bloodmancy": { type: "INTEGER" }, "Illusion": { type: "INTEGER" } },
+        required: ["Destruction", "Regeneration", "Necromancy", "Alteration", "Bloodmancy", "Illusion"]
+      },
+      silverSkills: {
+        type: "OBJECT",
+        properties: { "Deception": { type: "INTEGER" }, "Persuasion": { type: "INTEGER" }, "Performance": { type: "INTEGER" }, "Intimidation": { type: "INTEGER" }, "Seduction": { type: "INTEGER" }, "Bartering": { type: "INTEGER" } },
+        required: ["Deception", "Persuasion", "Performance", "Intimidation", "Seduction", "Bartering"]
+      },
+      equipped: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            name: { type: "STRING" },
+            sub: { type: "STRING" },
+            stat: { type: "STRING" },
+            acBonus: { type: "INTEGER" },
+            bonusSkill: { type: "STRING" },
+            bonusVal: { type: "INTEGER" }
+          },
+          required: ["name", "sub", "stat", "acBonus", "bonusSkill", "bonusVal"]
+        }
+      },
+      spells: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            name: { type: "STRING" },
+            desc: { type: "STRING" },
+            healDice: { type: "INTEGER" },
+            skillBonus: { type: "STRING" }
+          },
+          required: ["name", "desc", "healDice", "skillBonus"]
+        }
+      },
+      inventory: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            name: { type: "STRING" },
+            desc: { type: "STRING" },
+            qty: { type: "INTEGER" },
+            healPct: { type: "NUMBER" }
+          },
+          required: ["name", "desc", "qty", "healPct"]
+        }
+      },
+      companionName: { type: "STRING" },
+      companionDesc: { type: "STRING" },
+      questTitle: { type: "STRING" },
+      questDesc: { type: "STRING" },
+      npcName: { type: "STRING" },
+      npcDesc: { type: "STRING" },
+      openingLocation: { type: "STRING" },
+      openingTitle: { type: "STRING" },
+      openingNarrative: { type: "ARRAY", items: { type: "STRING" } },
+      choices: { type: "ARRAY", items: CHOICE_ITEM_SCHEMA }
+    },
+    required: ["worldName", "worldLore", "startingLocation", "startingWeather", "memoryLedger", "heroName", "archetype", "bio", "maxHp", "currencyName", "currency", "ambitionTitle", "tracks", "bruteSkills", "thiefSkills", "magicianSkills", "silverSkills", "equipped", "spells", "inventory", "companionName", "companionDesc", "questTitle", "questDesc", "npcName", "npcDesc", "openingLocation", "openingTitle", "openingNarrative", "choices"]
+  };
 
   async function generateNewCampaign() {
     if (!appState.apiKey) {
@@ -1213,75 +2628,7 @@ USER INPUTS:
 - Name: ${nameInput || "Invent a memorable fitting name"}
 - Archetype/Class: ${classInput || "Invent an evocative original class/archetype"}
 - Concept/Backstory/World Seed: ${conceptInput || "Surprise me with an original, atmospheric world, personal ambition, and immediate gripping opening hook."}
-
-Return ONLY valid JSON matching this exact structure:
-{
-  "worldName": "Name of the World / City / Region",
-  "worldLore": "2-3 sentences explaining the world's rules, magic/tech system, and central tension.",
-  "hero": {
-    "name": "Character Name",
-    "archetype": "Class / Title",
-    "bio": "2 sentences describing age, appearance, origin, and core ambition.",
-    "hp": 26,
-    "maxHp": 26,
-    "ac": 12,
-    "currencyName": "Crowns or Credits or Gold",
-    "currency": 15,
-    "ambitionTitle": "Personal Goal / Power Progression Title",
-    "tracks": [
-      {"key": "track1", "label": "Primary Power / Mastery", "val": 20, "color": "hp"},
-      {"key": "track2", "label": "Secondary Power / Affinity", "val": 15, "color": "purple"},
-      {"key": "track3", "label": "Inner Will / Reputation", "val": 25, "color": "gold"}
-    ],
-    "skills": {
-      "Brute": {"Ranged": 1, "One Handed": 4, "Two Handed": 0},
-      "Thief": {"Acrobatics": 2, "Sleight Of Hand": 0, "Stealth": 3, "Lockpicking": 1},
-      "Magician": {"Destruction": 2, "Regeneration": 1, "Necromancy": 0, "Alteration": 3, "Bloodmancy": 0, "Illusion": 2},
-      "Silver Tongue": {"Deception": 1, "Persuasion": 3, "Performance": 0, "Intimidation": 2, "Seduction": 0, "Bartering": 1}
-    }
-  },
-  "equipped": [
-    {"name": "Primary Weapon", "sub": "Type · 1d6 Damage", "stat": "+2 ATK", "color": "var(--gold)"},
-    {"name": "Starting Outfit/Armor", "sub": "Armor", "stat": "+2 AC", "color": "var(--blue)"},
-    {"name": "Signature Relic/Trinket", "sub": "Accessory", "stat": "Equipped", "color": "var(--muted)"}
-  ],
-  "spells": [
-    {"name": "Signature Ability or Spell", "desc": "What it does narratively/mechanically", "healDice": 4, "skillBonus": "Regeneration"}
-  ],
-  "inventory": [
-    {"name": "Healing Consumable", "desc": "Restores +25% HP", "qty": 1, "healPct": 0.25},
-    {"name": "Mysterious Clue or Map", "desc": "Quest lead item", "qty": 1, "healPct": 0}
-  ],
-  "companions": [
-    {"name": "Companion Name (or animal/spirit/drone)", "status": "Loyal", "desc": "Distinct personality and appearance"}
-  ],
-  "quests": [
-    {"title": "Primary Hook / Contract", "desc": "Immediate objective and stakes"}
-  ],
-  "npcs": [
-    {"name": "Starting Contact NPC", "attitude": "Curious", "desc": "Role in opening scene"}
-  ],
-  "highlightTerms": {
-    "hero": ["Character Name", "Companion Name"],
-    "npc": ["Starting Contact NPC"],
-    "lore": ["World Name", "Primary Weapon", "Signature Relic/Trinket"]
-  },
-  "openingScene": {
-    "location": "STARTING LOCATION · TIME",
-    "title": "Evocative Chapter 1 Title",
-    "narrative": [
-      "Paragraph 1: Vivid, grounded sensory opening introducing the hero in motion.",
-      "Paragraph 2: Introduce the companion and immediate tension or opportunity."
-    ]
-  },
-  "choices": [
-    {"front": "No Roll", "skill": "No Roll", "dc": 0, "text": "Non-roll observation or direct dialogue choice"},
-    {"front": "Brute", "skill": "One Handed", "dc": 11, "text": "Physical or combat-ready action"},
-    {"front": "Magician", "skill": "Alteration", "dc": 11, "text": "Supernatural, tech, or arcane check"},
-    {"front": "Silver Tongue", "skill": "Persuasion", "dc": 11, "text": "Social, negotiation, or cunning Thief/Silver Tongue check"}
-  ]
-}
-Customize the skill modifiers (between -2 and +7) so they genuinely match the character's archetype!`;
+Customize the skill modifiers (between -2 and +7) to fit the archetype. Ensure choices[0] has front="No Roll" and choices[1..3] use 3 distinct fronts.`;
 
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
@@ -1290,7 +2637,11 @@ Customize the skill modifiers (between -2 and +7) so they genuinely match the ch
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: NEW_CAMPAIGN_SCHEMA,
+            temperature: 0.9
+          }
         })
       });
 
@@ -1308,44 +2659,67 @@ Customize the skill modifiers (between -2 and +7) so they genuinely match the ch
 
       const newCamp = {
         id: 'camp_' + Date.now(),
-        worldName: gen.worldName || "Uncharted Realm",
+        worldName: gen.worldName,
         genre: selectedGenre,
-        worldLore: gen.worldLore || "",
-        avatar: makeAvatarSvg(gen.hero?.name || "HERO", pal[0], pal[1], pal[2]),
+        worldLore: gen.worldLore,
+        worldClock: { day: 1, timeOfDay: "Morning", weather: gen.startingWeather || "Overcast" },
+        currentLocation: gen.startingLocation || gen.openingTitle,
+        locations: [{ name: gen.startingLocation || gen.openingTitle, note: "Starting landmark" }],
+        memoryLedger: gen.memoryLedger,
+        avatar: makeAvatarSvg(gen.heroName, pal[0], pal[1], pal[2]),
         round: 1,
+        combat: { active: false, enemyName: "", enemyHp: 0, enemyMaxHp: 0 },
+        merchant: null,
         hero: {
-          name: gen.hero?.name || "Wanderer",
-          archetype: gen.hero?.archetype || "Adventurer",
-          bio: gen.hero?.bio || "",
+          name: gen.heroName,
+          archetype: gen.archetype,
+          bio: gen.bio,
           level: 1,
-          hp: gen.hero?.hp || 25,
-          maxHp: gen.hero?.maxHp || 25,
+          hp: gen.maxHp || 26,
+          maxHp: gen.maxHp || 26,
           xp: 0,
           maxXp: 25,
-          ac: gen.hero?.ac || 12,
-          currencyName: gen.hero?.currencyName || "Crowns",
-          currency: gen.hero?.currency ?? 15,
-          ambitionTitle: gen.hero?.ambitionTitle || "Personal Progression",
-          tracks: gen.hero?.tracks || [],
-          skills: gen.hero?.skills || DAL_CAMPAIGN.hero.skills
+          baseAc: 10,
+          ac: 10,
+          currencyName: gen.currencyName || "Crowns",
+          currency: gen.currency ?? 15,
+          conditions: [],
+          ambitionTitle: gen.ambitionTitle,
+          tracks: gen.tracks || [],
+          skills: {
+            Brute: gen.bruteSkills,
+            Thief: gen.thiefSkills,
+            Magician: gen.magicianSkills,
+            "Silver Tongue": gen.silverSkills
+          },
+          skillXp: {}
         },
-        equipped: gen.equipped || [],
+        equipped: (gen.equipped || []).map((eq, idx) => ({
+          ...eq,
+          color: idx === 0 ? 'var(--gold)' : idx === 1 ? 'var(--blue)' : 'var(--muted)'
+        })),
         spells: gen.spells || [],
-        inventory: gen.inventory || [],
-        companions: gen.companions || [],
-        quests: gen.quests || [],
-        npcs: gen.npcs || [],
-        highlightTerms: gen.highlightTerms || { hero: [gen.hero?.name], npc: [], lore: [] },
+        inventory: (gen.inventory || []).map(it => ({ ...it, equipSlot: '' })),
+        companions: gen.companionName ? [{ name: gen.companionName, status: "Loyal", desc: gen.companionDesc }] : [],
+        quests: [{ id: "q1", status: "active", title: gen.questTitle, desc: gen.questDesc }],
+        npcs: gen.npcName ? [{ name: gen.npcName, attitude: "Curious", trust: 50, desc: gen.npcDesc }] : [],
+        highlightTerms: {
+          hero: [gen.heroName, gen.companionName].filter(Boolean),
+          npc: [gen.npcName].filter(Boolean),
+          lore: [gen.worldName, ...(gen.equipped || []).map(e => e.name)].filter(Boolean)
+        },
         entries: [{
-          location: gen.openingScene?.location || "CHAPTER I · DAWN",
-          title: gen.openingScene?.title || "A New Beginning",
+          location: gen.openingLocation,
+          title: gen.openingTitle,
+          imageUrl: "",
           action: null,
-          narrative: gen.openingScene?.narrative || ["Your adventure begins..."]
+          narrative: gen.openingNarrative
         }],
         choices: (gen.choices || []).slice(0, 4),
         historySnapshots: []
       };
 
+      recalculateAc(newCamp);
       appState.campaigns.unshift(newCamp);
       appState.activeCampaignId = newCamp.id;
       saveAppState();
@@ -1356,6 +2730,7 @@ Customize the skill modifiers (between -2 and +7) so they genuinely match the ch
       document.getElementById('new-char-class').value = '';
       document.getElementById('new-char-concept').value = '';
       showToast(`Created ${newCamp.hero.name} in ${newCamp.worldName}!`);
+      if (appState.ttsOn) speakEntry(0);
     } catch (err) {
       showToast(`Generation Error: ${err.message}`);
     } finally {
@@ -1441,7 +2816,7 @@ Customize the skill modifiers (between -2 and +7) so they genuinely match the ch
     const camp = getActiveCampaign();
     const ch = camp.choices[index];
     if (!ch) return;
-    await executeTurn(ch.text, ch.front, ch.skill, ch.dc || 12, ch.presetNat || null);
+    await prepareAndExecuteTurn(ch.text, ch.front, ch.skill, ch.dc || 12, ch.presetNat || null);
   }
 
   async function submitCustomAction() {
@@ -1450,10 +2825,10 @@ Customize the skill modifiers (between -2 and +7) so they genuinely match the ch
     if (!text) return;
     const skill = document.getElementById('custom-skill').value;
     input.value = '';
-    await executeTurn(text, skill === 'No Roll' ? 'No Roll' : 'Custom', skill, 12, null);
+    await prepareAndExecuteTurn(text, skill === 'No Roll' ? 'No Roll' : 'Custom', skill, 12, null);
   }
 
-  async function executeTurn(actionText, front, skillName, dc, presetNat) {
+  async function prepareAndExecuteTurn(actionText, front, skillName, dc, presetNat) {
     if (!appState.apiKey) {
       showToast('Paste your free Gemini API key in Settings first!');
       switchTab('settings');
@@ -1461,26 +2836,13 @@ Customize the skill modifiers (between -2 and +7) so they genuinely match the ch
     }
 
     const camp = getActiveCampaign();
-    const h = camp.hero;
-
-    camp.historySnapshots = camp.historySnapshots || [];
-    camp.historySnapshots.push(JSON.stringify({
-      round: camp.round,
-      hero: camp.hero,
-      inventory: camp.inventory,
-      quests: camp.quests,
-      npcs: camp.npcs,
-      entries: camp.entries,
-      choices: camp.choices
-    }));
-    if (camp.historySnapshots.length > 15) camp.historySnapshots.shift();
-
     const isNoRoll = front === 'No Roll' || skillName === 'No Roll';
     let rollSummary = 'No Roll (Automatic / Narrative Action)';
     let actionMeta = { text: actionText, isNoRoll: true, success: true, badge: 'No Roll' };
+    let skillXpAwarded = 0;
 
     if (!isNoRoll) {
-      const mod = getSkillModifier(camp, skillName);
+      const mod = getTotalSkillModifier(camp, skillName);
       const res = await runDiceAnimation(skillName, mod, dc, presetNat);
       rollSummary = `${skillName} check: d20 (${res.nat}) + (${mod}) = ${res.total} vs DC ${dc} -> ${res.isCritSuccess ? 'CRITICAL SUCCESS (Nat 20)' : res.success ? 'SUCCESS' : 'FAILURE'}`;
       actionMeta = {
@@ -1489,111 +2851,379 @@ Customize the skill modifiers (between -2 and +7) so they genuinely match the ch
         success: res.success,
         badge: res.isCritSuccess ? `Nat 20 (${res.total})` : `${res.success ? 'Success' : 'Fail'} (${res.total}/${dc})`
       };
+      skillXpAwarded = res.isCritSuccess ? 3 : res.success ? 2 : 1;
     }
 
-    document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
-    document.getElementById('loading-indicator').style.display = 'block';
+    pendingTurnPayload = {
+      campaignId: camp.id,
+      actionText,
+      skillName,
+      rollSummary,
+      actionMeta,
+      skillXpAwarded
+    };
 
-    const recentContext = camp.entries.slice(-3).map(e => e.narrative.join('\n')).join('\n---\n');
+    await dispatchTurnRequest();
+  }
+
+  async function retryPendingTurn() {
+    if (!pendingTurnPayload) return;
+    document.getElementById('retry-banner').classList.remove('show');
+    await dispatchTurnRequest();
+  }
+
+  function getPersonaPrompt(personaKey) {
+    switch (personaKey) {
+      case 'heroic':
+        return "GM VOICE: Epic, mythic, and emotionally resonant high-fantasy narrator. Emphasize courage, ancient oaths, and sweeping atmosphere.";
+      case 'eldritch':
+        return "GM VOICE: Unsettling cosmic-horror narrator. Emphasize sensory dread, creeping paranoia, and uncanny details.";
+      case 'noir':
+        return "GM VOICE: Hardboiled, cynical noir narrator. Short punchy prose, dry wit, and morally gray motives.";
+      default:
+        return "GM VOICE (OGT TAVERNKEEPER): You speak like a weathered, sharp-tongued, pragmatic tavernkeeper with dark wit. NPCs are cynical, self-interested, and guarded until earned; Natural 1s bring blunt, darkly humorous consequences; Natural 20s feel earned and visceral. Never sound like a polite assistant.";
+    }
+  }
+
+  const TURN_RESPONSE_SCHEMA = {
+    type: "OBJECT",
+    properties: {
+      location: { type: "STRING" },
+      title: { type: "STRING" },
+      discoveredPlaceName: { type: "STRING" },
+      discoveredPlaceNote: { type: "STRING" },
+      dayNumber: { type: "INTEGER" },
+      timeOfDay: { type: "STRING" },
+      weather: { type: "STRING" },
+      narrative: { type: "ARRAY", items: { type: "STRING" } },
+      hpDelta: { type: "INTEGER" },
+      xpDelta: { type: "INTEGER" },
+      currencyDelta: { type: "INTEGER" },
+      conditions: { type: "ARRAY", items: { type: "STRING" } },
+      combatActive: { type: "BOOLEAN" },
+      enemyName: { type: "STRING" },
+      enemyHp: { type: "INTEGER" },
+      enemyMaxHp: { type: "INTEGER" },
+      memorySummary: { type: "STRING" },
+      questUpdateTitle: { type: "STRING" },
+      questUpdateStatus: { type: "STRING", enum: ["none", "active", "completed", "failed"] },
+      questUpdateDesc: { type: "STRING" },
+      newItemName: { type: "STRING" },
+      newItemDesc: { type: "STRING" },
+      newItemHealPct: { type: "NUMBER" },
+      newItemEquipStat: { type: "STRING" },
+      newItemAcBonus: { type: "INTEGER" },
+      newItemBonusSkill: { type: "STRING" },
+      newItemBonusVal: { type: "INTEGER" },
+      npcUpdateName: { type: "STRING" },
+      npcUpdateAttitude: { type: "STRING" },
+      npcUpdateTrustDelta: { type: "INTEGER" },
+      npcUpdateDesc: { type: "STRING" },
+      npcJoinedParty: { type: "BOOLEAN" },
+      merchantShopName: { type: "STRING" },
+      merchantItems: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            name: { type: "STRING" },
+            desc: { type: "STRING" },
+            price: { type: "INTEGER" },
+            healPct: { type: "NUMBER" },
+            equipStat: { type: "STRING" },
+            acBonus: { type: "INTEGER" },
+            bonusSkill: { type: "STRING" },
+            bonusVal: { type: "INTEGER" }
+          },
+          required: ["name", "desc", "price", "healPct", "equipStat", "acBonus", "bonusSkill", "bonusVal"]
+        }
+      },
+      choices: { type: "ARRAY", items: CHOICE_ITEM_SCHEMA }
+    },
+    required: ["location", "title", "discoveredPlaceName", "discoveredPlaceNote", "dayNumber", "timeOfDay", "weather", "narrative", "hpDelta", "xpDelta", "currencyDelta", "conditions", "combatActive", "enemyName", "enemyHp", "enemyMaxHp", "memorySummary", "questUpdateTitle", "questUpdateStatus", "questUpdateDesc", "newItemName", "newItemDesc", "newItemHealPct", "newItemEquipStat", "newItemAcBonus", "newItemBonusSkill", "newItemBonusVal", "npcUpdateName", "npcUpdateAttitude", "npcUpdateTrustDelta", "npcUpdateDesc", "npcJoinedParty", "merchantShopName", "merchantItems", "choices"]
+  };
+
+  async function dispatchTurnRequest() {
+    if (!pendingTurnPayload) return;
+    const payload = pendingTurnPayload;
+    const camp = getActiveCampaign();
+    if (camp.id !== payload.campaignId) return;
+    const h = camp.hero;
+    camp.worldClock = camp.worldClock || { day: 1, timeOfDay: "Morning", weather: "Clear" };
+
+    document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+    document.getElementById('retry-banner').classList.remove('show');
+
+    const streamBox = document.getElementById('streaming-box');
+    const streamLoc = document.getElementById('stream-location');
+    const streamTitle = document.getElementById('stream-title');
+    const streamBody = document.getElementById('stream-body');
+    streamLoc.textContent = 'WEAVING FATE...';
+    streamTitle.textContent = payload.actionMeta.badge;
+    streamBody.innerHTML = '<p style="color:var(--muted);">Consulting the chronicles...</p>';
+    streamBox.style.display = 'block';
+
+    const main = document.getElementById('main-scroll');
+    main.scrollTop = main.scrollHeight;
+
+    const recentContext = camp.entries.filter(e => !e.isOoc).slice(-3).map(e => e.narrative.join('\n')).join('\n---\n');
     const companionsTxt = (camp.companions || []).map(c => `${c.name}: ${c.desc}`).join('; ') || 'None';
-    const questsTxt = (camp.quests || []).map(q => `${q.title} (${q.desc})`).join('; ') || 'Open exploration';
+    const questsTxt = (camp.quests || []).map(q => `[${q.status || 'active'}] ${q.title}: ${q.desc}`).join('; ') || 'Open exploration';
+    const npcsTxt = (camp.npcs || []).map(n => `${n.name} (${n.attitude}, trust ${n.trust || 50}%)`).join('; ') || 'None';
+    const combatTxt = (camp.combat && camp.combat.active) ? `ACTIVE COMBAT vs ${camp.combat.enemyName} (${camp.combat.enemyHp}/${camp.combat.enemyMaxHp} HP)` : 'Not in combat';
 
     const systemInstruction = `You are the AI Game Master for The Antique Dal's Inn, running an immersive solo text RPG in the "${camp.genre}" world of "${camp.worldName}".
+${getPersonaPrompt(appState.gmPersona)}
 WORLD LORE: ${camp.worldLore}
+CURRENT CLOCK & LOCATION: Day ${camp.worldClock.day}, ${camp.worldClock.timeOfDay}, Weather: ${camp.worldClock.weather}, Place: ${camp.currentLocation || camp.worldName}
+LONG-TERM MEMORY LEDGER:
+${camp.memoryLedger || 'Beginning of campaign.'}
 HERO: ${h.name} (${h.archetype}, Level ${h.level}, HP ${h.hp}/${h.maxHp}, AC ${h.ac}, ${h.currency} ${h.currencyName}). Bio: ${h.bio}
 COMPANIONS: ${companionsTxt}
-ACTIVE QUESTS: ${questsTxt}
+KNOWN NPCs: ${npcsTxt}
+QUESTS: ${questsTxt}
+COMBAT STATUS: ${combatTxt}
 RULES:
-- Respond ONLY with valid JSON matching this exact schema:
-{
-  "location": "REGION · TIME OF DAY",
-  "title": "Short Scene Subheading",
-  "narrative": ["Paragraph 1 (2-4 vivid sentences)", "Paragraph 2 (include companion reaction or environmental detail)"],
-  "hpDelta": 0,
-  "xpDelta": 2,
-  "currencyDelta": 0,
-  "trackDelta": {},
-  "newNpc": null,
-  "choices": [
-    {"front": "No Roll", "skill": "No Roll", "dc": 0, "text": "A clear non-roll observation, dialogue, or safe positioning choice"},
-    {"front": "Brute", "skill": "One Handed", "dc": 12, "text": "A physical or combat action"},
-    {"front": "Magician", "skill": "Alteration", "dc": 12, "text": "A magic/power/tech action"},
-    {"front": "Silver Tongue", "skill": "Persuasion", "dc": 12, "text": "A social, cunning, or stealthy Thief/Silver Tongue action"}
-  ]
-}
-- Always provide exactly 4 choices: the first MUST be "No Roll", and the other 3 MUST use 3 DIFFERENT fronts from: Brute (Ranged, One Handed, Two Handed), Thief (Acrobatics, Sleight Of Hand, Stealth, Lockpicking), Magician (Destruction, Regeneration, Necromancy, Alteration, Bloodmancy, Illusion), Silver Tongue (Deception, Persuasion, Performance, Intimidation, Seduction, Bartering).`;
+- Write 2-3 vivid, grounded paragraphs in "narrative".
+- Advance "dayNumber", "timeOfDay", and "weather" naturally as time passes; set "discoveredPlaceName" whenever entering a distinct named landmark.
+- Use "npcUpdateName", "npcUpdateAttitude" (Stranger, Curious, Warming, Invested, or Hostile), and "npcUpdateTrustDelta" (-20 to +20) when interacting with an NPC; set "npcJoinedParty": true if an NPC officially joins Dal's party.
+- Set "combatActive": true whenever a fight starts or continues, updating "enemyName", "enemyHp", and "enemyMaxHp".
+- Use empty string "" or 0 or [] or false when optional fields do not apply, and set questUpdateStatus="none" if no quest changed.
+- Always provide 4 choices: choices[0] MUST have front="No Roll" and skill="No Roll"; choices[1..3] MUST use 3 DIFFERENT fronts from Brute, Thief, Magician, Silver Tongue.`;
 
-    const userPrompt = `RECENT STORY:\n${recentContext}\n\nPLAYER ACTION: ${actionText}
-RESOLUTION: ${rollSummary}
-Continue the story vividly.`;
+    const userPrompt = `RECENT STORY:\n${recentContext}\n\nPLAYER ACTION: ${payload.actionText}\nRESOLUTION: ${payload.rollSummary}\nContinue the story vividly.`;
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(appState.apiKey)}`;
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.85 }
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: TURN_RESPONSE_SCHEMA,
+            temperature: 0.85
+          }
         })
       });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || 'API error');
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `HTTP ${response.status}`);
+      }
 
-      const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let fullJsonText = '';
+      let sseBuffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        sseBuffer += decoder.decode(value, { stream: true });
+        const lines = sseBuffer.split('\n');
+        sseBuffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const jsonStr = line.slice(6).trim();
+          if (!jsonStr || jsonStr === '[DONE]') continue;
+          try {
+            const chunk = JSON.parse(jsonStr);
+            const partText = chunk.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            fullJsonText += partText;
+
+            const locMatch = fullJsonText.match(/"location"\s*:\s*"([^"]*)"/);
+            if (locMatch) streamLoc.textContent = locMatch[1];
+            const titleMatch = fullJsonText.match(/"title"\s*:\s*"([^"]*)"/);
+            if (titleMatch) streamTitle.textContent = titleMatch[1];
+            const narrMatch = fullJsonText.match(/"narrative"\s*:\s*\[([\s\S]*)/);
+            if (narrMatch) {
+              const rawNarr = narrMatch[1].split(/\]\s*,/)[0];
+              const cleanPreview = rawNarr.replace(/\\n/g, ' ').replace(/\\"/g, '"').replace(/^"|"$/g, '');
+              if (cleanPreview.length > 4) {
+                streamBody.innerHTML = `<p>${highlightText(cleanPreview, camp)}</p>`;
+                main.scrollTop = main.scrollHeight;
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      const parsed = JSON.parse(fullJsonText);
+
+      // Save Rewind snapshot right before committing
+      camp.historySnapshots = camp.historySnapshots || [];
+      camp.historySnapshots.push(JSON.stringify({
+        round: camp.round,
+        hero: camp.hero,
+        equipped: camp.equipped,
+        inventory: camp.inventory,
+        companions: camp.companions,
+        quests: camp.quests,
+        npcs: camp.npcs,
+        combat: camp.combat,
+        merchant: camp.merchant,
+        worldClock: camp.worldClock,
+        currentLocation: camp.currentLocation,
+        locations: camp.locations,
+        memoryLedger: camp.memoryLedger,
+        entries: camp.entries,
+        choices: camp.choices
+      }));
+      if (camp.historySnapshots.length > 15) camp.historySnapshots.shift();
 
       camp.round += 1;
       h.hp = Math.max(0, Math.min(h.maxHp, h.hp + (parsed.hpDelta || 0)));
       h.currency = Math.max(0, h.currency + (parsed.currencyDelta || 0));
+      h.conditions = Array.isArray(parsed.conditions) ? parsed.conditions.filter(Boolean) : [];
       h.xp += (parsed.xpDelta || 2);
+
+      let triggeredLevelUp = false;
       if (h.xp >= h.maxXp) {
         h.level += 1;
         h.xp -= h.maxXp;
         h.maxXp += 15;
-        h.maxHp += 4;
-        h.hp = h.maxHp;
-        showToast(`Level Up! ${h.name} is now Level ${h.level}!`);
+        triggeredLevelUp = true;
       }
 
-      if (parsed.trackDelta && Array.isArray(h.tracks)) {
-        h.tracks.forEach(t => {
-          if (typeof parsed.trackDelta[t.key] === 'number') {
-            t.val = Math.max(0, Math.min(100, t.val + parsed.trackDelta[t.key]));
-          }
+      if (payload.skillXpAwarded > 0) {
+        awardSkillXp(camp, payload.skillName, payload.skillXpAwarded);
+      }
+
+      // World Clock & Fog-of-War Locations
+      camp.worldClock = {
+        day: Math.max(camp.worldClock.day, parsed.dayNumber || camp.worldClock.day),
+        timeOfDay: parsed.timeOfDay || camp.worldClock.timeOfDay,
+        weather: parsed.weather || camp.worldClock.weather
+      };
+      if (parsed.discoveredPlaceName) {
+        camp.currentLocation = parsed.discoveredPlaceName;
+        camp.locations = camp.locations || [];
+        if (!camp.locations.some(l => l.name.toLowerCase() === parsed.discoveredPlaceName.toLowerCase())) {
+          camp.locations.push({ name: parsed.discoveredPlaceName, note: parsed.discoveredPlaceNote || '' });
+          camp.highlightTerms.lore = camp.highlightTerms.lore || [];
+          camp.highlightTerms.lore.push(parsed.discoveredPlaceName);
+          showToast(`🧭 Discovered: ${parsed.discoveredPlaceName}`);
+        }
+      }
+
+      // Combat State Machine
+      camp.combat = {
+        active: !!parsed.combatActive && (parsed.enemyHp || 0) > 0,
+        enemyName: parsed.enemyName || '',
+        enemyHp: Math.max(0, parsed.enemyHp || 0),
+        enemyMaxHp: Math.max(1, parsed.enemyMaxHp || parsed.enemyHp || 1)
+      };
+
+      // Merchant State
+      if (parsed.merchantShopName && Array.isArray(parsed.merchantItems) && parsed.merchantItems.length > 0) {
+        camp.merchant = { shopName: parsed.merchantShopName, items: parsed.merchantItems };
+        showToast(`🛒 ${parsed.merchantShopName} opened in Gear tab!`);
+      }
+
+      if (parsed.memorySummary) {
+        camp.memoryLedger = parsed.memorySummary.slice(0, 1600);
+      }
+
+      if (parsed.questUpdateStatus !== 'none' && parsed.questUpdateTitle) {
+        camp.quests = camp.quests || [];
+        const existingQ = camp.quests.find(q => q.title === parsed.questUpdateTitle);
+        if (existingQ) {
+          existingQ.status = parsed.questUpdateStatus;
+          if (parsed.questUpdateDesc) existingQ.desc = parsed.questUpdateDesc;
+        } else {
+          camp.quests.unshift({
+            id: 'q_' + Date.now(),
+            status: parsed.questUpdateStatus,
+            title: parsed.questUpdateTitle,
+            desc: parsed.questUpdateDesc || ''
+          });
+        }
+      }
+
+      if (parsed.newItemName) {
+        camp.inventory = camp.inventory || [];
+        camp.inventory.push({
+          name: parsed.newItemName,
+          desc: parsed.newItemDesc || 'Acquired on journey',
+          qty: 1,
+          healPct: parsed.newItemHealPct || 0,
+          equipStat: parsed.newItemEquipStat || '',
+          acBonus: parsed.newItemAcBonus || 0,
+          bonusSkill: parsed.newItemBonusSkill || '',
+          bonusVal: parsed.newItemBonusVal || 0
         });
+        showToast(`Acquired: ${parsed.newItemName}`);
       }
 
-      if (parsed.newNpc && parsed.newNpc.name) {
+      // Dynamic NPC Relationship & Party Recruitment
+      if (parsed.npcUpdateName) {
         camp.npcs = camp.npcs || [];
-        if (!camp.npcs.some(n => n.name === parsed.newNpc.name)) {
-          camp.npcs.push(parsed.newNpc);
+        let npc = camp.npcs.find(n => n.name.toLowerCase() === parsed.npcUpdateName.toLowerCase());
+        const delta = Number(parsed.npcUpdateTrustDelta || 0);
+        if (npc) {
+          npc.trust = Math.max(0, Math.min(100, (npc.trust ?? 50) + delta));
+          if (parsed.npcUpdateAttitude && npc.attitude !== parsed.npcUpdateAttitude) {
+            npc.attitude = parsed.npcUpdateAttitude;
+            showToast(`${npc.name} is now ${npc.attitude}`);
+          }
+          if (parsed.npcUpdateDesc) npc.desc = parsed.npcUpdateDesc;
+        } else {
+          npc = {
+            name: parsed.npcUpdateName,
+            attitude: parsed.npcUpdateAttitude || 'Curious',
+            trust: Math.max(0, Math.min(100, 50 + delta)),
+            desc: parsed.npcUpdateDesc || ''
+          };
+          camp.npcs.push(npc);
           camp.highlightTerms.npc = camp.highlightTerms.npc || [];
-          camp.highlightTerms.npc.push(parsed.newNpc.name);
+          camp.highlightTerms.npc.push(parsed.npcUpdateName);
+        }
+
+        if (parsed.npcJoinedParty) {
+          camp.companions = camp.companions || [];
+          if (!camp.companions.some(c => c.name.toLowerCase() === npc.name.toLowerCase())) {
+            camp.companions.push({ name: npc.name, status: npc.attitude || 'Allied', desc: npc.desc });
+            camp.highlightTerms.hero = camp.highlightTerms.hero || [];
+            camp.highlightTerms.hero.push(npc.name);
+            showToast(`🤝 ${npc.name} joined your party!`);
+          }
         }
       }
 
       camp.entries.push({
         location: parsed.location || `${camp.worldName.toUpperCase()} · ONGOING`,
         title: parsed.title || "Next Chapter",
-        action: actionMeta,
-        narrative: Array.isArray(parsed.narrative) ? parsed.narrative : [String(parsed.narrative)]
+        imageUrl: "",
+        action: payload.actionMeta,
+        narrative: parsed.narrative
       });
 
       if (Array.isArray(parsed.choices) && parsed.choices.length >= 2) {
         camp.choices = parsed.choices.slice(0, 4);
       }
 
+      pendingTurnPayload = null;
+      streamBox.style.display = 'none';
       saveAppState();
       renderAll();
-      const main = document.getElementById('main-scroll');
       main.scrollTop = main.scrollHeight;
+
+      if (h.hp <= 0) {
+        triggerDeathSaveModal();
+      } else if (triggeredLevelUp) {
+        openLevelUpModal();
+      } else if (appState.ttsOn) {
+        speakEntry(camp.entries.length - 1);
+      }
     } catch (err) {
-      camp.historySnapshots.pop();
-      showToast(`API Error: ${err.message}`);
+      streamBox.style.display = 'none';
+      document.getElementById('retry-msg').textContent = `Connection failed (${err.message}). Your roll is preserved.`;
+      document.getElementById('retry-banner').classList.add('show');
     } finally {
-      document.getElementById('loading-indicator').style.display = 'none';
       document.querySelectorAll('.choice-btn').forEach(b => b.disabled = false);
     }
   }
@@ -1604,11 +3234,21 @@ Continue the story vividly.`;
     const prev = JSON.parse(camp.historySnapshots.pop());
     camp.round = prev.round;
     camp.hero = prev.hero;
+    camp.equipped = prev.equipped;
     camp.inventory = prev.inventory;
+    camp.companions = prev.companions;
     camp.quests = prev.quests;
     camp.npcs = prev.npcs;
+    camp.combat = prev.combat;
+    camp.merchant = prev.merchant;
+    camp.worldClock = prev.worldClock;
+    camp.currentLocation = prev.currentLocation;
+    camp.locations = prev.locations;
+    camp.memoryLedger = prev.memoryLedger;
     camp.entries = prev.entries;
     camp.choices = prev.choices;
+    pendingTurnPayload = null;
+    document.getElementById('retry-banner').classList.remove('show');
     saveAppState();
     renderAll();
     showToast('Rewound to previous turn');
@@ -1638,9 +3278,10 @@ Continue the story vividly.`;
       showToast(`${camp.hero.name} is already at full HP!`);
       return;
     }
-    const bonus = sp.skillBonus ? getSkillModifier(camp, sp.skillBonus) : 0;
+    const bonus = sp.skillBonus ? getTotalSkillModifier(camp, sp.skillBonus) : 0;
     const heal = Math.max(1, Math.floor(Math.random() * (sp.healDice || 4)) + 1 + bonus);
     camp.hero.hp = Math.min(camp.hero.maxHp, camp.hero.hp + heal);
+    if (sp.skillBonus) awardSkillXp(camp, sp.skillBonus, 1);
     saveAppState();
     renderAll();
     showToast(`Cast ${sp.name} (+${heal} HP)`);
@@ -1650,7 +3291,14 @@ Continue the story vividly.`;
     appState.apiKey = document.getElementById('api-key-input').value.trim();
     appState.model = document.getElementById('model-select').value;
     saveAppState();
-    showToast('API settings saved locally!');
+    showToast('API settings saved!');
+  }
+
+  function savePersonaAndVoice() {
+    appState.gmPersona = document.getElementById('gm-persona-select').value;
+    appState.ttsVoiceUri = document.getElementById('tts-voice-select').value;
+    saveAppState();
+    showToast('Narrator preferences updated');
   }
 
   function toggleCustomBar() {
@@ -1697,7 +3345,7 @@ Continue the story vividly.`;
     const blob = new Blob([JSON.stringify(camp, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `ogt-${camp.hero.name.toLowerCase().replace(/\s+/g, '-')}-r${camp.round}.json`;
+    a.download = `dals-inn-${camp.hero.name.toLowerCase().replace(/\s+/g, '-')}-r${camp.round}.json`;
     a.click();
   }
 
@@ -1723,6 +3371,12 @@ Continue the story vividly.`;
   }
 
   renderAll();
+  idbLoad().then(idbState => {
+    if (idbState && Array.isArray(idbState.campaigns) && idbState.campaigns.length > 0) {
+      appState = normalizeAppState(idbState);
+      renderAll();
+    }
+  });
 </script>
 </body>
 </html>
