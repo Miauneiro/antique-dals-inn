@@ -30,7 +30,6 @@
       --blue: #60a5fa;
       --blue-bg: rgba(96, 165, 250, 0.12);
       --font-medieval: 'Cinzel', 'MedievalSharp', Georgia, serif;
-      --dock-height: 27dvh;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -265,63 +264,43 @@
     }
     .retry-banner.show { display: flex; }
 
-    /* Choices Dock (Constrained to 20-30% of screen with slider) */
+    /* Choices Dock (Compact ~26% height with smooth internal scrolling) */
     .choices-dock {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 7px 10px;
       flex-shrink: 0;
-      height: var(--dock-height, 27dvh);
-      max-height: 35dvh;
-      min-height: 20dvh;
+      max-height: 27dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
+    .choices-dock:has(.combat-hud.active),
+    .choices-dock:has(.custom-row.visible) {
+      max-height: 36dvh;
+    }
+
     .dock-toolbar {
       max-width: 680px;
       width: 100%;
-      margin: 0 auto 5px auto;
+      margin: 0 auto 6px auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--muted);
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
-    }
-
-    .dock-slider-wrap {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-    .dock-slider-wrap input[type="range"] {
-      width: 54px;
-      height: 4px;
-      accent-color: var(--emerald);
-      cursor: pointer;
-    }
-    .dock-slider-val {
-      font-size: 9.5px;
-      color: var(--emerald);
-      font-weight: 700;
-      min-width: 24px;
-      text-align: right;
     }
 
     .mini-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 3px 7px;
-      border-radius: 5px;
-      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -333,10 +312,16 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       padding-right: 2px;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
     }
 
     .choice-btn {
@@ -344,8 +329,8 @@
       border: 1px solid var(--border);
       color: var(--text);
       text-align: left;
-      padding: 5px 8px;
-      border-radius: 7px;
+      padding: 6px 9px;
+      border-radius: 8px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -356,7 +341,7 @@
     .choice-btn:active { transform: scale(0.99); }
     .choice-btn:disabled { opacity: 0.5; pointer-events: none; }
 
-    /* Roll title is slightly bigger & sharper than the smaller choice text behind/underneath */
+    /* Roll title is slightly bigger & sharper than the smaller choice text underneath */
     .choice-tag {
       font-family: var(--font-medieval);
       font-size: 11px;
@@ -377,7 +362,7 @@
 
     .choice-text {
       font-size: 10px;
-      line-height: 1.25;
+      line-height: 1.28;
       color: #b4c2bb;
     }
 
@@ -937,18 +922,8 @@
         </div>
         <div class="toggle-row">
           <div>
-            <div style="font-size:14px;font-weight:600;">Choices Panel Height (20%–32%)</div>
-            <div style="font-size:12px;color:var(--muted);">Keep story viewport large while sizing the 4 choices</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <input type="range" id="settings-dock-slider" min="20" max="32" value="27" oninput="setDockHeightPct(this.value)" style="width:84px;accent-color:var(--emerald);" />
-            <span id="settings-dock-val" style="font-size:12px;color:var(--emerald);font-weight:700;min-width:30px;">27%</span>
-          </div>
-        </div>
-        <div class="toggle-row">
-          <div>
             <div style="font-size:14px;font-weight:600;">Show Custom Action Bar</div>
-            <div style="font-size:12px;color:var(--muted);">Off by default to focus on the 4 predefined choices</div>
+            <div style="font-size:12px;color:var(--muted);">Off by default to keep focus on the predefined choices</div>
           </div>
           <input type="checkbox" id="toggle-custom-bar" onchange="toggleCustomBar()" style="width:20px;height:20px;accent-color:var(--emerald);" />
         </div>
@@ -1008,15 +983,11 @@
     <div id="status-strip" class="status-strip"></div>
 
     <div class="dock-toolbar">
-      <span id="round-label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">R10 · D1 Morning</span>
-      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-        <div class="dock-slider-wrap" title="Adjust Choices Panel Height (20%–32%)">
-          <input type="range" id="dock-height-slider" min="20" max="32" value="27" oninput="setDockHeightPct(this.value)" />
-          <span class="dock-slider-val" id="dock-height-val">27%</span>
-        </div>
+      <span id="round-label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Round 10 · Day 1 Morning</span>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
         <button id="ooc-whisper-btn" class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="openOocModal()" title="Ask GM or Adjust Rules Out-of-Character">💬 OOC</button>
-        <button id="shop-shortcut-btn" class="mini-btn" style="display:none;border-color:var(--gold);color:var(--gold);" onclick="switchTab('gear')">🛒</button>
-        <button id="rewind-btn" class="mini-btn" onclick="rewindTurn()" title="Rewind Turn">↶</button>
+        <button id="shop-shortcut-btn" class="mini-btn" style="display:none;border-color:var(--gold);color:var(--gold);" onclick="switchTab('gear')">🛒 Shop</button>
+        <button id="rewind-btn" class="mini-btn" onclick="rewindTurn()" title="Rewind Turn">↶ Rewind</button>
       </div>
     </div>
 
@@ -1390,7 +1361,6 @@
         model: 'gemini-3.8-flash',
         gmPersona: 'tavernkeeper',
         ttsVoiceUri: '',
-        dockHeightPct: 27,
         openMenuOnBoot: true,
         showCustomBar: false,
         ambientOn: false,
@@ -1404,7 +1374,6 @@
       model: parsed.model || 'gemini-3.8-flash',
       gmPersona: parsed.gmPersona || 'tavernkeeper',
       ttsVoiceUri: parsed.ttsVoiceUri || '',
-      dockHeightPct: Math.max(20, Math.min(32, Number(parsed.dockHeightPct) || 27)),
       openMenuOnBoot: parsed.openMenuOnBoot !== undefined ? !!parsed.openMenuOnBoot : true,
       showCustomBar: !!parsed.showCustomBar,
       ambientOn: !!parsed.ambientOn,
@@ -1412,21 +1381,6 @@
       activeCampaignId: parsed.activeCampaignId || parsed.campaigns[0].id,
       campaigns: parsed.campaigns
     };
-  }
-
-  function setDockHeightPct(val) {
-    const pct = Math.max(20, Math.min(32, Number(val) || 27));
-    appState.dockHeightPct = pct;
-    document.documentElement.style.setProperty('--dock-height', pct + 'dvh');
-    const s1 = document.getElementById('dock-height-slider');
-    const v1 = document.getElementById('dock-height-val');
-    const s2 = document.getElementById('settings-dock-slider');
-    const v2 = document.getElementById('settings-dock-val');
-    if (s1) s1.value = pct;
-    if (v1) v1.textContent = pct + '%';
-    if (s2) s2.value = pct;
-    if (v2) v2.textContent = pct + '%';
-    saveAppState();
   }
 
   function toggleMainMenuBoot() {
@@ -1858,7 +1812,7 @@
     statusStrip.innerHTML = (h.conditions || []).map(c => `<span class="cond-pill">⚡ ${c}</span>`).join('');
 
     // Choices Dock
-    document.getElementById('round-label').textContent = `R${camp.round} · D${camp.worldClock.day} ${camp.worldClock.timeOfDay}`;
+    document.getElementById('round-label').textContent = `Round ${camp.round} · Day ${camp.worldClock.day} ${camp.worldClock.timeOfDay}`;
     document.getElementById('rewind-btn').disabled = (camp.historySnapshots || []).length === 0;
 
     const grid = document.getElementById('choices-grid');
@@ -1890,7 +1844,6 @@
     document.getElementById('gm-persona-select').value = appState.gmPersona || 'tavernkeeper';
     document.getElementById('toggle-custom-bar').checked = !!appState.showCustomBar;
     document.getElementById('toggle-main-menu-boot').checked = !!appState.openMenuOnBoot;
-    setDockHeightPct(appState.dockHeightPct || 27);
     document.getElementById('toggle-ambient-setting').checked = !!appState.ambientOn;
     document.getElementById('toggle-tts-setting').checked = !!appState.ttsOn;
     document.getElementById('custom-row').classList.toggle('visible', !!appState.showCustomBar);
@@ -1902,7 +1855,7 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.add('active');
     document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
-    document.getElementById('choices-dock').style.display = (tabName === 'story') ? 'block' : 'none';
+    document.getElementById('choices-dock').style.display = (tabName === 'story') ? 'flex' : 'none';
   }
 
   function showToast(msg) {
@@ -2825,12 +2778,13 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
     btn.disabled = true;
     btn.textContent = '⏳ Forging World & Character...';
 
+    const targetChoiceCount = Math.random() < 0.5 ? 3 : 4;
     const prompt = `Create a brand-new, richly detailed solo RPG campaign in the "${selectedGenre}" genre for The Antique Dal's Inn rules.
 USER INPUTS:
 - Name: ${nameInput || "Invent a memorable fitting name"}
 - Archetype/Class: ${classInput || "Invent an evocative original class/archetype"}
 - Concept/Backstory/World Seed: ${conceptInput || "Surprise me with an original, atmospheric world, personal ambition, and immediate gripping opening hook."}
-Customize the skill modifiers (between -2 and +7) to fit the archetype. Ensure choices[0] has front="No Roll" and choices[1..3] use 3 distinct fronts.`;
+Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide ${targetChoiceCount} choices: choices[0] MUST have front="No Roll" and skill="No Roll", and choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} distinct fronts.`;
 
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
@@ -2917,7 +2871,7 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Ensure c
           action: null,
           narrative: gen.openingNarrative
         }],
-        choices: (gen.choices || []).slice(0, 4),
+        choices: (gen.choices || []).slice(0, targetChoiceCount),
         historySnapshots: []
       };
 
@@ -3174,6 +3128,7 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Ensure c
     const npcsTxt = (camp.npcs || []).map(n => `${n.name} (${n.attitude}, trust ${n.trust || 50}%)`).join('; ') || 'None';
     const combatTxt = (camp.combat && camp.combat.active) ? `ACTIVE COMBAT vs ${camp.combat.enemyName} (${camp.combat.enemyHp}/${camp.combat.enemyMaxHp} HP)` : 'Not in combat';
 
+    const targetChoiceCount = Math.random() < 0.5 ? 3 : 4;
     const systemInstruction = `You are the AI Game Master for The Antique Dal's Inn, running an immersive solo text RPG in the "${camp.genre}" world of "${camp.worldName}".
 ${getPersonaPrompt(appState.gmPersona)}
 WORLD LORE: ${camp.worldLore}
@@ -3191,7 +3146,7 @@ RULES:
 - Use "npcUpdateName", "npcUpdateAttitude" (Stranger, Curious, Warming, Invested, or Hostile), and "npcUpdateTrustDelta" (-20 to +20) when interacting with an NPC; set "npcJoinedParty": true if an NPC officially joins Dal's party.
 - Set "combatActive": true whenever a fight starts or continues, updating "enemyName", "enemyHp", and "enemyMaxHp".
 - Use empty string "" or 0 or [] or false when optional fields do not apply, and set questUpdateStatus="none" if no quest changed.
-- Always provide 4 choices: choices[0] MUST have front="No Roll" and skill="No Roll"; choices[1..3] MUST use 3 DIFFERENT fronts from Brute, Thief, Magician, Silver Tongue.`;
+- Provide ${targetChoiceCount} choices: choices[0] MUST have front="No Roll" and skill="No Roll"; choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} DIFFERENT fronts from Brute, Thief, Magician, Silver Tongue.`;
 
     const userPrompt = `RECENT STORY:\n${recentContext}\n\nPLAYER ACTION: ${payload.actionText}\nRESOLUTION: ${payload.rollSummary}\nContinue the story vividly.`;
 
@@ -3405,7 +3360,7 @@ RULES:
       });
 
       if (Array.isArray(parsed.choices) && parsed.choices.length >= 2) {
-        camp.choices = parsed.choices.slice(0, 4);
+        camp.choices = parsed.choices.slice(0, targetChoiceCount);
       }
 
       pendingTurnPayload = null;
