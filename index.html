@@ -9,72 +9,83 @@
   <link id="pwa-manifest" rel="manifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=MedievalSharp&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=MedievalSharp&display=swap" rel="stylesheet" />
   <title>The Antique Dal's Inn — AI RPG Engine</title>
   <style>
     :root {
-      --bg: #090b0a;
-      --surface: #111513;
-      --surface-2: #181e1b;
-      --border: #25302b;
-      --text: #e6ece9;
-      --muted: #8b9a92;
+      --bg: #080706;
+      --surface: #12100d;
+      --surface-2: #1a1612;
+      --border: #332a20;
+      --brass: #c89d54;
+      --brass-dim: rgba(200, 157, 84, 0.22);
+      --text: #ece6dc;
+      --muted: #9a8f80;
       --emerald: #2dd4bf;
       --emerald-bg: rgba(45, 212, 191, 0.12);
-      --gold: #f59e0b;
-      --gold-bg: rgba(245, 158, 11, 0.12);
+      --gold: #eab308;
+      --gold-bg: rgba(234, 179, 8, 0.13);
       --purple: #c084fc;
-      --purple-bg: rgba(192, 132, 252, 0.12);
+      --purple-bg: rgba(192, 132, 252, 0.13);
       --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.12);
+      --red-bg: rgba(248, 113, 113, 0.13);
       --blue: #60a5fa;
-      --blue-bg: rgba(96, 165, 250, 0.12);
+      --blue-bg: rgba(96, 165, 250, 0.13);
       --pink: #f472b6;
-      --pink-bg: rgba(244, 114, 182, 0.12);
+      --pink-bg: rgba(244, 114, 182, 0.13);
       --font-medieval: 'Cinzel', 'MedievalSharp', Georgia, serif;
+      --font-chronicle: 'Cormorant Garamond', Georgia, serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(ellipse at top, #17130e 0%, #080706 58%),
+        repeating-linear-gradient(45deg, rgba(200, 157, 84, 0.015) 0px, rgba(200, 157, 84, 0.015) 2px, transparent 2px, transparent 8px);
+      background-color: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-chronicle);
+      font-size: 16px;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    /* Header */
+    /* Ornate Medieval Header */
     header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #17130f 0%, #0f0d0a 100%);
+      border-bottom: 1px solid var(--brass);
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(200, 157, 84, 0.25);
       padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 5px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
 
     .brand-group { display: flex; align-items: center; gap: 4px; }
 
     .worlds-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--emerald);
-      color: var(--emerald);
+      background: linear-gradient(145deg, #211b14, #14100c);
+      border: 1px solid var(--brass);
+      color: #f3d28e;
       font-family: var(--font-medieval);
       font-weight: 800;
-      letter-spacing: 0.6px;
-      font-size: 11.5px;
-      padding: 5px 8px;
-      border-radius: 8px;
+      letter-spacing: 0.7px;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 4px;
       white-space: nowrap;
+      box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.15), 0 2px 6px rgba(0,0,0,0.5);
     }
 
     .audio-btn {
@@ -83,7 +94,7 @@
       color: var(--muted);
       width: 28px;
       height: 28px;
-      border-radius: 8px;
+      border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
       display: flex;
@@ -91,33 +102,35 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .audio-btn.on { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-bg); }
+    .audio-btn.on { border-color: var(--brass); color: #f3d28e; background: rgba(200, 157, 84, 0.16); }
 
-    .hud-pills { display: flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; }
+    .hud-pills { display: flex; align-items: center; gap: 3px; font-family: var(--font-medieval); font-size: 10px; font-weight: 700; }
 
     .pill {
-      background: var(--surface-2);
+      background: #16130f;
       border: 1px solid var(--border);
       padding: 3px 6px;
-      border-radius: 999px;
+      border-radius: 5px;
       display: flex;
       align-items: center;
       gap: 2px;
       white-space: nowrap;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.7);
     }
-    .pill.hp { color: var(--red); }
-    .pill.ac { color: var(--blue); }
-    .pill.cr { color: var(--gold); }
+    .pill.hp { color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+    .pill.ac { color: var(--blue); border-color: rgba(96, 165, 250, 0.35); }
+    .pill.cr { color: var(--gold); border-color: rgba(234, 179, 8, 0.35); }
 
     .avatar-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid var(--emerald);
+      width: 33px;
+      height: 33px;
+      border-radius: 7px;
+      border: 1.5px solid var(--brass);
       overflow: hidden;
       background: var(--surface-2);
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(200, 157, 84, 0.3);
     }
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -130,9 +143,9 @@
     .scene-header {
       font-family: var(--font-medieval);
       font-size: 10px;
-      letter-spacing: 1.3px;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--brass);
       margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
@@ -143,33 +156,38 @@
     .scene-actions { display: flex; gap: 4px; }
 
     .scene-title {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
-      color: var(--text);
+      color: #f6efe2;
       margin-bottom: 10px;
       font-family: var(--font-medieval);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+      border-bottom: 1px solid rgba(200, 157, 84, 0.22);
+      padding-bottom: 5px;
     }
 
-    .story-entry { margin-bottom: 16px; line-height: 1.62; font-size: 14.5px; }
-    .story-entry p { margin-bottom: 10px; }
+    .story-entry { margin-bottom: 18px; line-height: 1.62; font-size: 16.5px; }
+    .story-entry p { margin-bottom: 10px; color: #e8e0d2; }
 
     .scene-illustration {
       width: 100%;
       max-height: 230px;
       object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      border-radius: 8px;
+      border: 1px solid var(--brass);
       margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.65);
     }
 
     .action-card {
-      background: var(--surface);
+      background: linear-gradient(145deg, #171410, #100e0b);
       border: 1px solid var(--border);
       border-left: 3px solid var(--emerald);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 8px 11px;
       margin: 10px 0;
+      box-shadow: inset 0 0 0 1px rgba(200, 157, 84, 0.08);
     }
     .action-card.fail { border-left-color: var(--red); }
     .action-card.noroll { border-left-color: var(--blue); }
@@ -179,7 +197,7 @@
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-medieval);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       margin-bottom: 3px;
     }
@@ -190,18 +208,19 @@
 
     /* Diegetic 4-Power Callout Banner */
     .power-callout {
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 9px 12px;
       margin: 10px 0;
-      font-size: 13px;
+      font-size: 15px;
       line-height: 1.45;
       border: 1px solid var(--gold);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(17, 21, 19, 0.95));
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(18, 16, 13, 0.96));
       color: #fde68a;
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.18);
     }
-    .power-callout.aura { border-color: var(--red); background: linear-gradient(135deg, rgba(248, 113, 113, 0.14), rgba(17, 21, 19, 0.95)); color: #fecaca; }
-    .power-callout.magic { border-color: var(--purple); background: linear-gradient(135deg, rgba(192, 132, 252, 0.14), rgba(17, 21, 19, 0.95)); color: #e9d5ff; }
-    .power-callout.spirits { border-color: var(--blue); background: linear-gradient(135deg, rgba(96, 165, 250, 0.14), rgba(17, 21, 19, 0.95)); color: #bfdbfe; }
+    .power-callout.aura { border-color: var(--red); background: linear-gradient(135deg, rgba(248, 113, 113, 0.16), rgba(18, 16, 13, 0.96)); color: #fecaca; }
+    .power-callout.magic { border-color: var(--purple); background: linear-gradient(135deg, rgba(192, 132, 252, 0.16), rgba(18, 16, 13, 0.96)); color: #e9d5ff; }
+    .power-callout.spirits { border-color: var(--emerald); background: linear-gradient(135deg, rgba(45, 212, 191, 0.16), rgba(18, 16, 13, 0.96)); color: #99f6e4; }
     .power-callout-tag {
       font-family: var(--font-medieval);
       font-size: 10.5px;
@@ -214,19 +233,19 @@
 
     /* Permanent Story Milestone Card */
     .milestone-card {
-      background: linear-gradient(145deg, rgba(45, 212, 191, 0.1), rgba(245, 158, 11, 0.08));
-      border: 1px solid var(--gold);
-      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(200, 157, 84, 0.14), rgba(18, 16, 13, 0.96));
+      border: 1px solid var(--brass);
+      border-radius: 8px;
       padding: 9px 12px;
       margin: 10px 0;
-      font-size: 12.5px;
+      font-size: 14.5px;
       line-height: 1.45;
     }
     .milestone-tag {
       font-family: var(--font-medieval);
       font-size: 10.5px;
       font-weight: 800;
-      color: var(--gold);
+      color: #f3d28e;
       letter-spacing: 0.8px;
       text-transform: uppercase;
       margin-bottom: 2px;
@@ -236,10 +255,10 @@
     .ooc-card {
       background: rgba(192, 132, 252, 0.08);
       border: 1px dashed var(--purple);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 9px 11px;
       margin: 10px 0;
-      font-size: 13px;
+      font-size: 14.5px;
       line-height: 1.45;
     }
     .ooc-label {
@@ -253,15 +272,15 @@
     }
 
     /* Highlighted Entities */
-    .hl-hero { color: var(--emerald); font-weight: 600; }
-    .hl-npc { color: var(--purple); font-weight: 600; }
-    .hl-lore { color: var(--gold); font-weight: 600; }
+    .hl-hero { color: var(--emerald); font-weight: 700; }
+    .hl-npc { color: var(--purple); font-weight: 700; }
+    .hl-lore { color: #f3d28e; font-weight: 700; }
 
     /* Active Combat Encounter HUD */
     .combat-hud {
-      background: linear-gradient(135deg, rgba(248,113,113,0.14), rgba(17,21,19,0.98));
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.22), rgba(18, 16, 13, 0.98));
       border: 1px solid var(--red);
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 6px 10px;
       max-width: 680px;
       width: 100%;
@@ -271,8 +290,8 @@
     }
     .combat-hud.active { display: block; }
     .combat-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-medieval); font-size: 11px; font-weight: 700; margin-bottom: 4px; }
-    .enemy-bar-track { height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-bottom: 5px; }
-    .enemy-bar-fill { height: 100%; background: var(--red); transition: width 0.3s; }
+    .enemy-bar-track { height: 6px; background: #070605; border-radius: 999px; overflow: hidden; margin-bottom: 5px; border: 1px solid rgba(248,113,113,0.4); }
+    .enemy-bar-fill { height: 100%; background: linear-gradient(90deg, #991b1b, #f87171); transition: width 0.3s; }
     .combat-quick-bar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 
     /* Status Condition Badges */
@@ -286,10 +305,11 @@
       flex-shrink: 0;
     }
     .cond-pill {
+      font-family: var(--font-medieval);
       font-size: 9.5px;
       font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
+      padding: 2px 7px;
+      border-radius: 4px;
       background: var(--purple-bg);
       color: var(--purple);
       border: 1px solid rgba(192,132,252,0.35);
@@ -299,27 +319,28 @@
     .retry-banner {
       background: var(--red-bg);
       border: 1px solid var(--red);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 9px 12px;
       margin: 8px 0;
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12px;
+      font-size: 13.5px;
     }
     .retry-banner.show { display: flex; }
 
-    /* Choices Dock (Compact ~27% height with smooth internal scrolling) */
+    /* Choices Dock */
     .choices-dock {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, #14110e 0%, #0d0b09 100%);
+      border-top: 1px solid var(--brass);
       padding: 7px 10px;
       flex-shrink: 0;
       max-height: 27dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.65);
     }
 
     .choices-dock:has(.combat-hud.active),
@@ -334,22 +355,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      color: var(--muted);
+      font-family: var(--font-medieval);
+      font-size: 10px;
+      color: var(--brass);
       gap: 6px;
       flex-shrink: 0;
     }
 
     .mini-btn {
-      background: var(--surface-2);
+      background: linear-gradient(180deg, #211c16, #14110d);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+      font-family: var(--font-medieval);
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+      letter-spacing: 0.3px;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
     }
+    .mini-btn:active { transform: translateY(1px); }
     .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .choices-grid {
@@ -367,48 +394,51 @@
       padding-right: 2px;
       padding-bottom: 2px;
       scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
+      scrollbar-color: var(--brass) transparent;
     }
 
     .choice-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #1b1712, #120f0c);
+      border: 1px solid #382e23;
       color: var(--text);
       text-align: left;
       padding: 6px 9px;
-      border-radius: 8px;
+      border-radius: 7px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 2px;
       flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(200, 157, 84, 0.08);
       transition: border-color 0.15s, transform 0.1s;
     }
-    .choice-btn:active { transform: scale(0.99); }
+    .choice-btn:active { transform: scale(0.99); border-color: var(--brass); }
     .choice-btn:disabled { opacity: 0.5; pointer-events: none; }
 
     .choice-tag {
       font-family: var(--font-medieval);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       display: inline-block;
       width: fit-content;
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 4px;
-      line-height: 1.2;
+      line-height: 1.25;
     }
-    .tag-noroll { background: var(--blue-bg); color: var(--blue); }
-    .tag-brute { background: var(--red-bg); color: var(--red); }
-    .tag-thief { background: var(--gold-bg); color: var(--gold); }
-    .tag-magician { background: var(--purple-bg); color: var(--purple); }
-    .tag-silver { background: var(--emerald-bg); color: var(--emerald); }
+    .tag-noroll { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(96,165,250,0.28); }
+    .tag-brute { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.28); }
+    .tag-thief { background: var(--gold-bg); color: var(--gold); border: 1px solid rgba(234,179,8,0.28); }
+    .tag-magician { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(192,132,252,0.28); }
+    .tag-silver { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(45,212,191,0.28); }
+    .tag-sacred { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(253,224,71,0.35); }
 
     .choice-text {
-      font-size: 10px;
-      line-height: 1.28;
-      color: #b4c2bb;
+      font-family: var(--font-chronicle);
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: #cfc5b6;
     }
 
     /* Custom Input Row */
@@ -423,148 +453,336 @@
     }
     .custom-row.visible { display: flex; }
     .custom-row select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: #0c0a08;
+      border: 1px solid var(--brass);
+      color: #f3d28e;
+      font-family: var(--font-medieval);
       padding: 7px 6px;
-      border-radius: 8px;
-      font-size: 12px;
-      max-width: 112px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      max-width: 118px;
       min-width: 0;
       flex-shrink: 1;
       text-overflow: ellipsis;
     }
     .custom-row input {
-      background: var(--bg);
+      background: #0c0a08;
       border: 1px solid var(--border);
       color: var(--text);
+      font-family: var(--font-chronicle);
       padding: 7px 9px;
-      border-radius: 8px;
-      font-size: 13px;
+      border-radius: 6px;
+      font-size: 14.5px;
       flex: 1;
       min-width: 0;
     }
     .send-btn {
-      background: var(--emerald);
-      color: #05201c;
+      background: linear-gradient(180deg, #d97706, #b45309);
+      color: #fffbeb;
+      font-family: var(--font-medieval);
       font-weight: 800;
-      border: none;
+      border: 1px solid #fcd34d;
       padding: 0 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
+      border-radius: 6px;
+      font-size: 11.5px;
       cursor: pointer;
       flex-shrink: 0;
     }
     .send-btn:disabled { opacity: 0.5; pointer-events: none; }
 
-    /* Cards & Sheets */
+    /* Ornate Medieval Cards & Illuminated Frames */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: linear-gradient(165deg, #16130f 0%, #0e0c09 100%);
+      border: 1px solid #3c3124;
+      border-radius: 10px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
+      position: relative;
+      box-shadow:
+        inset 0 0 0 1px rgba(200, 157, 84, 0.15),
+        0 6px 18px rgba(0, 0, 0, 0.55);
     }
+    .card::before,
+    .card::after {
+      content: "❖";
+      position: absolute;
+      top: 5px;
+      font-size: 9px;
+      color: rgba(200, 157, 84, 0.45);
+      pointer-events: none;
+    }
+    .card::before { left: 7px; }
+    .card::after { right: 7px; }
+
     .card h3 {
       font-family: var(--font-medieval);
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.9px;
-      color: var(--muted);
-      margin-bottom: 10px;
+      letter-spacing: 1.1px;
+      color: #e2be7b;
+      margin-bottom: 11px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(200, 157, 84, 0.22);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
 
-    .hero-top { display: flex; gap: 12px; align-items: center; }
-    .hero-portrait {
-      width: 76px;
-      height: 76px;
+    /* Illuminated Hero Character Dossier & Chronicle Bio Overhaul */
+    .hero-dossier-card {
+      background:
+        radial-gradient(circle at 22% 18%, rgba(200, 157, 84, 0.14) 0%, transparent 55%),
+        linear-gradient(165deg, #191510 0%, #0d0b08 100%);
+      border: 1px solid var(--brass);
+      box-shadow:
+        inset 0 0 0 1px rgba(234, 179, 8, 0.22),
+        0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+    .hero-crest-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .portrait-reliquary {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      flex-shrink: 0;
+      padding: 3px;
       border-radius: 12px;
-      border: 1px solid var(--emerald);
+      background: linear-gradient(145deg, #eab308, #785524, #2dd4bf);
+      box-shadow: 0 0 18px rgba(200, 157, 84, 0.32), 0 4px 12px rgba(0, 0, 0, 0.7);
+    }
+    .hero-portrait {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      border: 1px solid #090806;
       object-fit: cover;
       background: var(--surface-2);
-      flex-shrink: 0;
+      display: block;
+    }
+    .level-crest-badge {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #292015, #120e09);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      font-family: var(--font-medieval);
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .hero-identity-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .hero-title-name {
+      font-family: var(--font-medieval);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #f8efd9;
+      text-shadow: 0 2px 8px rgba(234, 179, 8, 0.3);
+      line-height: 1.15;
+    }
+    .hero-title-sub {
+      font-family: var(--font-medieval);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    .hero-realm-sub {
+      font-family: var(--font-chronicle);
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--brass);
+      margin-top: 1px;
+    }
+    .hero-affinities-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .affinity-sigil {
+      font-family: var(--font-medieval);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(12, 10, 8, 0.85);
+      border: 1px solid var(--border);
+      color: #d6cbb9;
     }
 
-    /* Ornate Bars & Elemental Four-Power Animations */
+    /* Illuminated Chronicle Description Scroll */
+    .hero-chronicle-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(10, 9, 7, 0.85), rgba(20, 17, 13, 0.9));
+      border: 1px solid rgba(200, 157, 84, 0.32);
+      box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+    .hero-chronicle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-medieval);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--brass);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .hero-bio-scroll {
+      font-family: var(--font-chronicle);
+      font-size: 15.5px;
+      line-height: 1.52;
+      color: #e6dccb;
+    }
+    .hero-bio-scroll::first-letter {
+      font-family: var(--font-medieval);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+      float: left;
+      line-height: 1;
+      padding-right: 6px;
+      padding-top: 2px;
+      text-shadow: 0 0 8px rgba(234, 179, 8, 0.45);
+    }
+
+    .hero-sigil-actions {
+      margin-top: 11px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .sigil-btn {
+      background: linear-gradient(180deg, #221c15, #14100c);
+      border: 1px solid #463828;
+      color: #eadbc2;
+      font-family: var(--font-medieval);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: inset 0 0 0 1px rgba(200, 157, 84, 0.1);
+    }
+    .sigil-btn:active { transform: scale(0.98); }
+
+    /* =========================================================================
+       POLISHED ANIMATIONS: HEALTH, EXPERIENCE & FOUR ELEMENTAL POWERS
+       ========================================================================= */
     @keyframes barSheen {
-      0% { transform: translateX(-120%) skewX(-20deg); }
-      60%, 100% { transform: translateX(260%) skewX(-20deg); }
-    }
-    @keyframes hpHeartbeat {
-      0%, 100% { box-shadow: 0 0 8px rgba(248, 113, 113, 0.25), inset 0 1px 3px rgba(0, 0, 0, 0.85); }
-      50% { box-shadow: 0 0 15px rgba(248, 113, 113, 0.5), inset 0 1px 3px rgba(0, 0, 0, 0.85); }
-    }
-    @keyframes auraHaloPulse {
-      0%, 100% {
-        box-shadow: 0 0 8px rgba(248, 113, 113, 0.35), 0 0 18px rgba(239, 68, 68, 0.18);
-        border-color: rgba(248, 113, 113, 0.55);
-      }
-      50% {
-        box-shadow: 0 0 14px rgba(248, 113, 113, 0.7), 0 0 28px rgba(244, 63, 94, 0.38);
-        border-color: rgba(252, 165, 165, 0.9);
-      }
-    }
-    @keyframes auraRippleWave {
-      0% { transform: scaleX(0.98) scaleY(0.9); opacity: 0.75; }
-      100% { transform: scaleX(1.03) scaleY(1.85); opacity: 0; }
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      55%, 100% { transform: translateX(320%) skewX(-22deg); }
     }
     @keyframes flowGradient {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-    @keyframes flameFlickerA {
-      0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); opacity: 0.9; }
-      35% { transform: translateY(-2px) scaleY(1.22) scaleX(0.92); opacity: 1; }
-      70% { transform: translateY(-1px) scaleY(0.88) scaleX(1.06); opacity: 0.82; }
+    @keyframes hpHeartbeat {
+      0%, 100% { box-shadow: 0 0 8px rgba(248, 113, 113, 0.25), inset 0 1px 3px rgba(0, 0, 0, 0.85); }
+      50% { box-shadow: 0 0 16px rgba(248, 113, 113, 0.55), inset 0 1px 3px rgba(0, 0, 0, 0.85); }
     }
-    @keyframes flameFlickerB {
-      0%, 100% { transform: translateY(-1px) scaleY(0.92) scaleX(1.04); opacity: 0.85; }
-      45% { transform: translateY(-3px) scaleY(1.28) scaleX(0.9); opacity: 1; }
-      80% { transform: translateY(0px) scaleY(0.95) scaleX(1.02); opacity: 0.8; }
+    @keyframes xpAstralPulse {
+      0%, 100% {
+        box-shadow: 0 0 8px rgba(45, 212, 191, 0.28), 0 0 16px rgba(234, 179, 8, 0.14);
+        border-color: rgba(45, 212, 191, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 14px rgba(45, 212, 191, 0.6), 0 0 24px rgba(234, 179, 8, 0.28);
+        border-color: rgba(153, 246, 228, 0.85);
+      }
+    }
+    @keyframes tipOrbPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.85; }
+      50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+    }
+    @keyframes moteDrift {
+      0% { transform: translateX(0px) translateY(0px); opacity: 0.25; }
+      50% { transform: translateX(8px) translateY(-1px); opacity: 0.95; }
+      100% { transform: translateX(16px) translateY(0px); opacity: 0.25; }
+    }
+    @keyframes auraHaloPulse {
+      0%, 100% {
+        box-shadow: 0 0 8px rgba(244, 63, 94, 0.35), 0 0 18px rgba(225, 29, 72, 0.2);
+        border-color: rgba(251, 113, 133, 0.6);
+      }
+      50% {
+        box-shadow: 0 0 16px rgba(244, 63, 94, 0.78), 0 0 30px rgba(251, 113, 133, 0.42);
+        border-color: #fecdd3;
+      }
+    }
+    @keyframes auraRippleWave {
+      0% { transform: scaleX(0.99) scaleY(0.95); opacity: 0.75; }
+      100% { transform: scaleX(1.03) scaleY(1.85); opacity: 0; }
+    }
+    @keyframes magicFireFlicker {
+      0%, 100% { transform: translateY(0px) scaleY(1); opacity: 0.85; }
+      33% { transform: translateY(-2.5px) scaleY(1.18); opacity: 1; }
+      66% { transform: translateY(-1px) scaleY(0.9); opacity: 0.8; }
+    }
+    @keyframes magicEmberRise {
+      0% { transform: translateY(2px) scale(0.8); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translateY(-10px) scale(0.3); opacity: 0; }
     }
     @keyframes vineSway {
-      0%, 100% { transform: translateY(0px); filter: drop-shadow(0 0 3px rgba(45, 212, 191, 0.5)); }
-      50% { transform: translateY(-0.8px); filter: drop-shadow(0 0 7px rgba(52, 211, 153, 0.85)); }
+      0%, 100% { transform: translateY(0px); filter: drop-shadow(0 0 4px rgba(45, 212, 191, 0.55)); }
+      50% { transform: translateY(-1px); filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.9)); }
     }
-    @keyframes spiritLeafPulse {
-      0%, 100% { opacity: 0.75; }
-      50% { opacity: 1; }
+    @keyframes leafBreathe {
+      0%, 100% { transform: scale(0.94); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 1; }
     }
     @keyframes holyGlarePulse {
       0%, 100% {
-        box-shadow: 0 0 12px rgba(245, 158, 11, 0.55), 0 0 26px rgba(253, 224, 71, 0.3), inset 0 0 6px rgba(254, 240, 138, 0.4);
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.55), 0 0 26px rgba(253, 224, 71, 0.32), inset 0 0 6px rgba(254, 240, 138, 0.45);
         border-color: rgba(253, 224, 71, 0.85);
       }
       50% {
-        box-shadow: 0 0 20px rgba(251, 191, 36, 0.9), 0 0 38px rgba(254, 249, 195, 0.55), inset 0 0 10px rgba(255, 255, 255, 0.75);
+        box-shadow: 0 0 22px rgba(251, 191, 36, 0.95), 0 0 40px rgba(254, 249, 195, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.8);
         border-color: #fef9c3;
       }
     }
-    @keyframes holyRayTwinkle {
-      0%, 100% { opacity: 0.55; transform: scale(0.96); }
-      50% { opacity: 1; transform: scale(1.04); }
+    @keyframes holySunbeam {
+      0%, 100% { opacity: 0.5; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.05); }
     }
 
-    .bar-wrap { margin-top: 10px; position: relative; }
+    .bar-wrap { margin-top: 11px; position: relative; }
     .bar-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-medieval);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.45px;
       margin-bottom: 5px;
     }
     .bar-track {
       height: 8px;
-      background: #070908;
+      background: #070605;
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -573,7 +791,7 @@
     .bar-fill {
       height: 100%;
       background: var(--emerald);
-      transition: width 0.35s ease;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
       position: relative;
       overflow: hidden;
       border-radius: 999px;
@@ -582,58 +800,104 @@
       content: "";
       position: absolute;
       top: 0; left: 0; bottom: 0;
-      width: 35%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
-      animation: barSheen 3.2s infinite ease-in-out;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.36), transparent);
+      animation: barSheen 3s infinite ease-in-out;
     }
-    .bar-fill.hp { background: linear-gradient(90deg, #991b1b, #ef4444, #f87171); }
+    .bar-fill.hp {
+      background: linear-gradient(90deg, #7f1d1d, #dc2626, #f87171, #dc2626);
+      background-size: 200% 100%;
+      animation: flowGradient 3.4s linear infinite;
+    }
+    .bar-fill.xp-astral {
+      background: linear-gradient(90deg, #0f766e, #2dd4bf, #a7f3d0, #eab308, #2dd4bf);
+      background-size: 240% 100%;
+      animation: flowGradient 2.5s linear infinite;
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.65);
+    }
     .bar-fill.gold { background: linear-gradient(90deg, #b45309, #f59e0b, #fcd34d); }
     .bar-fill.purple { background: linear-gradient(90deg, #6b21a8, #a855f7, #d8b4fe); }
     .bar-fill.blue { background: linear-gradient(90deg, #1d4ed8, #3b82f6, #93c5fd); }
     .bar-fill.pink { background: linear-gradient(90deg, #be185d, #ec4899, #f9a8d4); }
 
-    /* Ornate Medieval Health & XP Frames */
+    /* Ornate Medieval Health & Animated Experience Shells */
     .hp-ornate-shell {
       position: relative;
       padding: 2px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(248,113,113,0.35), rgba(245,158,11,0.35), rgba(248,113,113,0.35));
+      background: linear-gradient(90deg, rgba(248,113,113,0.38), rgba(234,179,8,0.42), rgba(248,113,113,0.38));
       animation: hpHeartbeat 2.8s infinite ease-in-out;
     }
     .hp-ornate-shell .bar-track {
       height: 10px;
       border: 1px solid rgba(254, 202, 202, 0.35);
-      background: radial-gradient(circle at center, #1a0b0c 0%, #070908 100%);
+      background: radial-gradient(circle at center, #1c0b0c 0%, #070605 100%);
     }
     .hp-ornate-shell::before,
-    .hp-ornate-shell::after {
+    .hp-ornate-shell::after,
+    .xp-ornate-shell::before,
+    .xp-ornate-shell::after {
       content: "◆";
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
       font-size: 9px;
       color: var(--gold);
-      text-shadow: 0 0 6px rgba(245, 158, 11, 0.8);
-      z-index: 2;
+      text-shadow: 0 0 6px rgba(234, 179, 8, 0.85);
+      z-index: 4;
       pointer-events: none;
     }
-    .hp-ornate-shell::before { left: -3px; }
-    .hp-ornate-shell::after { right: -3px; }
+    .hp-ornate-shell::before, .xp-ornate-shell::before { left: -3px; }
+    .hp-ornate-shell::after, .xp-ornate-shell::after { right: -3px; }
 
     .xp-ornate-shell {
       position: relative;
-      padding: 1.5px;
+      padding: 2px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(45,212,191,0.28), rgba(96,165,250,0.22), rgba(45,212,191,0.28));
+      background: linear-gradient(90deg, rgba(45,212,191,0.35), rgba(234,179,8,0.35), rgba(45,212,191,0.35));
+      animation: xpAstralPulse 2.6s infinite ease-in-out;
     }
     .xp-ornate-shell .bar-track {
-      height: 8px;
-      border: 1px solid rgba(45, 212, 191, 0.35);
+      height: 9px;
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      background: radial-gradient(circle at center, #0a1917 0%, #070605 100%);
+      overflow: visible;
+    }
+    .xp-track-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .xp-motes {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, #fef08a 1px, transparent 1.5px),
+        radial-gradient(circle, #99f6e4 1px, transparent 1.5px),
+        radial-gradient(circle, #ffffff 1px, transparent 1.5px);
+      background-size: 48px 9px, 64px 9px, 80px 9px;
+      background-position: 10% 30%, 45% 70%, 75% 40%;
+      animation: moteDrift 3s infinite linear;
+      pointer-events: none;
+    }
+    .xp-tip-orb {
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #5eead4 45%, rgba(234, 179, 8, 0) 75%);
+      box-shadow: 0 0 10px #2dd4bf, 0 0 16px #fde047;
+      animation: tipOrbPulse 1.8s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 3;
     }
 
     /* Four-Power Bespoke Elemental Bars */
     .power-wrap {
-      margin-top: 13px;
+      margin-top: 14px;
       margin-bottom: 6px;
       position: relative;
     }
@@ -641,7 +905,7 @@
       position: relative;
       height: 11px;
       border-radius: 999px;
-      background: #070908;
+      background: #070605;
       border: 1px solid var(--border);
       overflow: visible;
     }
@@ -655,85 +919,100 @@
     }
     .power-fx-svg {
       position: absolute;
-      left: -4px;
-      width: calc(100% + 8px);
+      left: -3px;
+      width: calc(100% + 6px);
       pointer-events: none;
       z-index: 3;
       overflow: visible;
     }
 
-    /* 1. Aura Resonance: Pulsing Crimson/Rose Energy Halo */
+    /* 1. Aura Resonance: Smooth Pulsing Crimson Aura + Expanding Energy Ripple + Tip Flare */
     .power-aura .power-track-shell {
-      border-color: rgba(248, 113, 113, 0.65);
-      animation: auraHaloPulse 2.2s infinite ease-in-out;
+      border-color: rgba(251, 113, 133, 0.7);
+      animation: auraHaloPulse 2.3s infinite ease-in-out;
     }
     .power-aura .power-track-shell::before {
       content: "";
       position: absolute;
       inset: -3px;
       border-radius: 999px;
-      border: 1px solid rgba(248, 113, 113, 0.6);
-      animation: auraRippleWave 2.2s infinite ease-out;
+      border: 1px solid rgba(251, 113, 133, 0.65);
+      animation: auraRippleWave 2.3s infinite ease-out;
       pointer-events: none;
     }
     .power-aura .bar-fill {
-      background: linear-gradient(90deg, #881337, #e11d48, #fb7185, #e11d48);
-      background-size: 200% 100%;
-      animation: flowGradient 3s linear infinite;
+      background: linear-gradient(90deg, #881337, #e11d48, #fb7185, #fda4af, #e11d48);
+      background-size: 220% 100%;
+      animation: flowGradient 2.8s linear infinite;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.75);
     }
 
-    /* 2. Magic Resonance: Flickering Arcane Flames Along the Bar */
+    /* 2. Magic Resonance: Clipped Rising Arcane Fire Wisps & Embers Along Active Fill */
     .power-magic .power-track-shell {
-      border-color: rgba(192, 132, 252, 0.65);
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.4), 0 -3px 10px rgba(232, 121, 249, 0.25);
+      border-color: rgba(192, 132, 252, 0.7);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.42), 0 -4px 12px rgba(232, 121, 249, 0.25);
     }
     .power-magic .bar-fill {
       background: linear-gradient(90deg, #4c1d95, #9333ea, #e879f9, #f59e0b);
-      background-size: 200% 100%;
-      animation: flowGradient 2.4s linear infinite;
+      background-size: 220% 100%;
+      animation: flowGradient 2.3s linear infinite;
+    }
+    .magic-fire-clip {
+      position: absolute;
+      top: -12px;
+      left: 0;
+      height: 22px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+      border-radius: 8px 8px 0 0;
     }
     .magic-fire-svg {
-      top: -11px;
-      height: 15px;
+      width: 260px;
+      height: 22px;
+      filter: blur(0.45px);
     }
-    .flame-a { transform-box: fill-box; transform-origin: bottom center; animation: flameFlickerA 0.85s infinite ease-in-out; }
-    .flame-b { transform-box: fill-box; transform-origin: bottom center; animation: flameFlickerB 1.05s infinite ease-in-out; }
+    .flame-wisp-1 { animation: magicFireFlicker 0.9s infinite ease-in-out; }
+    .flame-wisp-2 { animation: magicFireFlicker 1.15s infinite ease-in-out reverse; }
+    .flame-ember { animation: magicEmberRise 1.6s infinite ease-out; }
 
-    /* 3. Spirits Resonance: Growing Ethereal Vines & Glowing Leaves */
+    /* 3. Spirits Resonance: Ethereal Jade Vines & Gently Swaying Spirit-Leaves */
     .power-spirits .power-track-shell {
-      border-color: rgba(45, 212, 191, 0.55);
-      box-shadow: 0 0 10px rgba(45, 212, 191, 0.28);
+      border-color: rgba(45, 212, 191, 0.6);
+      box-shadow: 0 0 11px rgba(45, 212, 191, 0.3);
     }
     .power-spirits .bar-fill {
-      background: linear-gradient(90deg, #0f766e, #14b8a6, #38bdf8, #2dd4bf);
-      background-size: 200% 100%;
-      animation: flowGradient 4s linear infinite;
+      background: linear-gradient(90deg, #065f46, #0d9488, #2dd4bf, #67e8f9, #0d9488);
+      background-size: 220% 100%;
+      animation: flowGradient 3.6s linear infinite;
     }
     .spirit-vines-svg {
       top: -6px;
       height: 23px;
-      animation: vineSway 3.6s infinite ease-in-out;
+      animation: vineSway 3.8s infinite ease-in-out;
     }
     .spirit-leaf {
-      animation: spiritLeafPulse 2.4s infinite ease-in-out;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: leafBreathe 2.6s infinite ease-in-out;
     }
 
-    /* 4. Holy Power Resonance: Glaring Golden Light & Celestial Rays */
+    /* 4. Holy Power Resonance: Diffused Glaring Golden Radiance & Star-Flare */
     .power-holy .power-track-shell {
-      border-color: rgba(253, 224, 71, 0.85);
+      border-color: rgba(253, 224, 71, 0.88);
       animation: holyGlarePulse 2.4s infinite ease-in-out;
     }
     .power-holy .bar-fill {
-      background: linear-gradient(90deg, #d97706, #fbbf24, #fef9c3, #f59e0b);
-      background-size: 200% 100%;
-      animation: flowGradient 2.6s linear infinite;
-      box-shadow: 0 0 12px rgba(254, 240, 138, 0.85);
+      background: linear-gradient(90deg, #b45309, #f59e0b, #fde047, #ffffff, #f59e0b);
+      background-size: 220% 100%;
+      animation: flowGradient 2.4s linear infinite;
+      box-shadow: 0 0 14px rgba(254, 240, 138, 0.9);
     }
     .holy-rays-svg {
-      top: -8px;
-      height: 27px;
-      transform-origin: center;
-      animation: holyRayTwinkle 2.4s infinite ease-in-out;
+      top: -10px;
+      height: 31px;
+      filter: blur(0.6px);
+      animation: holySunbeam 2.4s infinite ease-in-out;
     }
 
     /* Medieval Typography & Animated Bars on All Skill Parts */
@@ -742,18 +1021,18 @@
       justify-content: space-between;
       align-items: center;
       padding: 8px 0;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(51, 42, 32, 0.75);
       font-family: var(--font-medieval);
-      font-size: 13px;
+      font-size: 12.5px;
       letter-spacing: 0.3px;
       gap: 10px;
     }
     .skill-row:last-child { border-bottom: none; }
-    .skill-left { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+    .skill-left { display: flex; align-items: center; gap: 8px; min-width: 152px; }
     .skill-val {
       font-family: var(--font-medieval);
       font-weight: 800;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--emerald);
       min-width: 28px;
       text-shadow: 0 0 8px rgba(45, 212, 191, 0.25);
@@ -767,7 +1046,7 @@
     }
     .skill-gear-bonus {
       font-family: var(--font-medieval);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       color: var(--gold);
     }
@@ -775,17 +1054,17 @@
     .skill-xp-bar {
       flex: 1;
       height: 7px;
-      background: #070908;
-      border: 1px solid #283630;
+      background: #070605;
+      border: 1px solid #382e23;
       border-radius: 999px;
       overflow: hidden;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
     }
     .skill-xp-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0d9488, #2dd4bf, #5eead4);
+      background: linear-gradient(90deg, #0d9488, #2dd4bf, #fde047);
       background-size: 200% 100%;
-      animation: flowGradient 3.2s linear infinite;
+      animation: flowGradient 3s linear infinite;
       transition: width 0.35s ease;
       position: relative;
       overflow: hidden;
@@ -796,12 +1075,12 @@
       position: absolute;
       top: 0; left: 0; bottom: 0;
       width: 40%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
       animation: barSheen 2.8s infinite ease-in-out;
     }
     .skill-xp-txt {
       font-family: var(--font-medieval);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--muted);
       min-width: 28px;
@@ -813,13 +1092,14 @@
       justify-content: space-between;
       align-items: center;
       padding: 9px 0;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(51, 42, 32, 0.75);
       gap: 8px;
     }
     .item-row:last-child { border-bottom: none; }
 
     .quest-badge, .att-badge {
-      font-size: 10px;
+      font-family: var(--font-medieval);
+      font-size: 9.5px;
       font-weight: 700;
       text-transform: uppercase;
       padding: 2px 6px;
@@ -827,14 +1107,14 @@
       margin-left: 6px;
     }
     .quest-badge { cursor: pointer; }
-    .qb-active { background: var(--gold-bg); color: var(--gold); }
-    .qb-completed, .att-invested, .att-warming, .att-devoted { background: var(--emerald-bg); color: var(--emerald); }
-    .qb-failed, .att-hostile { background: var(--red-bg); color: var(--red); }
+    .qb-active { background: var(--gold-bg); color: var(--gold); border: 1px solid rgba(234,179,8,0.3); }
+    .qb-completed, .att-invested, .att-warming, .att-devoted { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(45,212,191,0.3); }
+    .qb-failed, .att-hostile { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
     .att-curious { background: var(--blue-bg); color: var(--blue); }
     .att-partner { background: var(--pink-bg); color: var(--pink); border: 1px solid rgba(244,114,182,0.4); }
     .att-neutral { background: var(--surface-2); color: var(--muted); }
 
-    /* World Sub-Tabs (Map & Ledger | Beastpedia | Characterpedia) */
+    /* World Sub-Tabs */
     .subtab-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -842,45 +1122,47 @@
       margin-bottom: 12px;
     }
     .subtab-btn {
-      background: var(--surface);
+      background: linear-gradient(180deg, #1b1712, #110e0b);
       border: 1px solid var(--border);
       color: var(--muted);
       padding: 8px 6px;
-      border-radius: 9px;
+      border-radius: 7px;
       font-family: var(--font-medieval);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
     }
     .subtab-btn.active {
-      border-color: var(--emerald);
-      color: var(--emerald);
-      background: var(--emerald-bg);
+      border-color: var(--brass);
+      color: #f3d28e;
+      background: rgba(200, 157, 84, 0.16);
+      box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.15);
     }
 
-    /* Codex Cards (Beastpedia & Characterpedia) */
+    /* Codex Cards */
     .codex-card {
-      background: var(--surface-2);
+      background: linear-gradient(155deg, #191511, #100d0a);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 9px;
       padding: 11px;
       margin-bottom: 10px;
     }
-    .codex-card.tier-3 { border-color: rgba(45, 212, 191, 0.45); }
+    .codex-card.tier-3 { border-color: rgba(200, 157, 84, 0.55); }
     .codex-card.partner-card { border-color: var(--pink); }
     .codex-top { display: flex; gap: 10px; align-items: flex-start; }
     .codex-thumb {
       width: 54px;
       height: 54px;
-      border-radius: 9px;
+      border-radius: 8px;
       object-fit: cover;
-      border: 1px solid var(--border);
+      border: 1px solid var(--brass);
       background: var(--bg);
       flex-shrink: 0;
     }
     .tier-pill {
-      font-size: 9.5px;
+      font-family: var(--font-medieval);
+      font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
       padding: 2px 6px;
@@ -891,19 +1173,19 @@
     .tier-pill.t3 { background: var(--emerald-bg); color: var(--emerald); }
     .tier-pill.t1 { background: var(--surface); color: var(--muted); }
     .codex-locked {
-      font-size: 11.5px;
+      font-size: 13.5px;
       color: var(--muted);
       font-style: italic;
-      background: rgba(9, 11, 10, 0.45);
+      background: rgba(8, 7, 6, 0.55);
       padding: 5px 8px;
       border-radius: 6px;
       margin-top: 6px;
     }
     .codex-stats-box {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      background: rgba(9, 11, 10, 0.55);
-      border-left: 2px solid var(--emerald);
+      font-size: 13.5px;
+      color: #dfd5c5;
+      background: rgba(8, 7, 6, 0.65);
+      border-left: 2px solid var(--brass);
       padding: 6px 8px;
       border-radius: 6px;
       margin-top: 6px;
@@ -912,9 +1194,9 @@
 
     /* Fog-of-War Explored Map */
     .map-canvas {
-      background: radial-gradient(circle at center, #131b17 0%, #090b0a 100%);
+      background: radial-gradient(circle at center, #18140f 0%, #080706 100%);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 10px;
       margin-bottom: 10px;
       overflow-x: auto;
@@ -925,96 +1207,104 @@
       border: 1px solid var(--border);
       color: var(--text);
       padding: 5px 9px;
-      border-radius: 8px;
-      font-size: 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .loc-chip.current { border-color: var(--emerald); color: var(--emerald); font-weight: 700; }
+    .loc-chip.current { border-color: var(--brass); color: #f3d28e; font-weight: 700; }
 
     /* Main Menu & Campaign / World Cards */
     .menu-hero-banner {
-      background: linear-gradient(155deg, #13221d 0%, #0b0e0d 100%);
-      border: 1px solid var(--emerald);
-      border-radius: 14px;
+      background: radial-gradient(circle at top, #211b14 0%, #0d0b09 100%);
+      border: 1px solid var(--brass);
+      border-radius: 12px;
       padding: 14px;
       margin-bottom: 14px;
       text-align: center;
+      box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.16);
     }
     .menu-title-medieval {
       font-family: var(--font-medieval);
       font-size: 20px;
-      font-weight: 800;
-      color: var(--emerald);
-      letter-spacing: 1px;
+      font-weight: 900;
+      color: #f3d28e;
+      letter-spacing: 1.2px;
+      text-shadow: 0 2px 8px rgba(234, 179, 8, 0.3);
     }
     .campaign-card {
-      background: var(--surface-2);
+      background: linear-gradient(155deg, #1b1712, #110e0b);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
       display: flex;
       flex-direction: column;
       gap: 9px;
     }
-    .campaign-card.active-camp { border-color: var(--emerald); box-shadow: 0 0 16px rgba(45, 212, 191, 0.12); }
+    .campaign-card.active-camp { border-color: var(--brass); box-shadow: 0 0 16px rgba(200, 157, 84, 0.18); }
     .camp-header-row {
       display: flex;
       gap: 11px;
       align-items: center;
     }
     .camp-story-blurb {
-      font-size: 12px;
-      line-height: 1.48;
-      color: #c7d4cd;
-      background: rgba(9, 11, 10, 0.55);
-      border-left: 2px solid var(--gold);
+      font-family: var(--font-chronicle);
+      font-size: 14px;
+      line-height: 1.45;
+      color: #dcd1c0;
+      background: rgba(8, 7, 6, 0.6);
+      border-left: 2px solid var(--brass);
       padding: 7px 9px;
       border-radius: 6px;
     }
 
-    .camp-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+    .camp-thumb { width: 56px; height: 56px; border-radius: 9px; object-fit: cover; border: 1px solid var(--brass); flex-shrink: 0; }
 
     /* Form Controls */
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field label { display: block; font-family: var(--font-medieval); font-size: 10.5px; color: var(--brass); margin-bottom: 5px; }
     .field input[type="password"], .field input[type="text"], .field textarea, .field select {
       width: 100%;
-      background: var(--bg);
+      background: #0a0907;
       border: 1px solid var(--border);
       color: var(--text);
       padding: 10px;
-      border-radius: 8px;
-      font-size: 14px;
+      border-radius: 7px;
+      font-size: 15px;
       font-family: inherit;
     }
     .field textarea { resize: vertical; min-height: 76px; }
 
-    .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(51, 42, 32, 0.75); }
     .toggle-row:last-child { border-bottom: none; }
 
     .btn-primary {
-      background: var(--emerald);
-      color: #05201c;
-      font-weight: 700;
-      border: none;
+      background: linear-gradient(180deg, #d97706, #92400e);
+      color: #fffbeb;
+      font-family: var(--font-medieval);
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      border: 1px solid #fbbf24;
       padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 14px;
+      border-radius: 7px;
+      font-size: 13px;
       cursor: pointer;
       width: 100%;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.5);
     }
     .btn-primary:disabled { opacity: 0.55; }
 
     .btn-secondary {
-      background: var(--surface-2);
+      background: linear-gradient(180deg, #211c16, #14100c);
       color: var(--text);
+      font-family: var(--font-medieval);
       border: 1px solid var(--border);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 13px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -1023,17 +1313,18 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 6px 10px;
+      font-family: var(--font-medieval);
+      padding: 5px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 10.5px;
       cursor: pointer;
     }
-    .chip.selected { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-bg); font-weight: 600; }
+    .chip.selected { border-color: var(--brass); color: #f3d28e; background: rgba(200, 157, 84, 0.18); font-weight: 700; }
 
     /* Bottom Navigation */
     nav {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, #16130f 0%, #0b0907 100%);
+      border-top: 1px solid var(--brass);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       flex-shrink: 0;
@@ -1043,23 +1334,28 @@
       background: none;
       border: none;
       color: var(--muted);
-      padding: 10px 4px;
-      font-size: 11px;
-      font-weight: 600;
+      font-family: var(--font-medieval);
+      padding: 9px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
     }
-    .nav-btn.active { color: var(--emerald); }
-    .nav-icon { font-size: 16px; }
+    .nav-btn.active {
+      color: #f3d28e;
+      text-shadow: 0 0 10px rgba(234, 179, 8, 0.45);
+    }
+    .nav-icon { font-size: 15px; }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 6, 0.9);
+      background: rgba(5, 4, 3, 0.92);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1069,39 +1365,42 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--emerald);
-      border-radius: 16px;
+      background: linear-gradient(165deg, #171410, #0d0b09);
+      border: 1px solid var(--brass);
+      border-radius: 14px;
       padding: 20px;
       width: 100%;
       max-width: 440px;
       max-height: 88dvh;
       overflow-y: auto;
+      box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.16), 0 12px 36px rgba(0,0,0,0.8);
     }
 
     .dice-box {
-      background: var(--surface);
-      border: 1px solid var(--emerald);
-      border-radius: 16px;
+      background: linear-gradient(165deg, #181410, #0d0b09);
+      border: 1px solid var(--brass);
+      border-radius: 14px;
       padding: 24px;
       width: 100%;
       max-width: 310px;
       text-align: center;
+      box-shadow: 0 0 30px rgba(200, 157, 84, 0.22);
     }
 
     .d20-shape {
       width: 84px;
       height: 84px;
       margin: 14px auto;
-      background: var(--emerald-bg);
-      border: 2px solid var(--emerald);
+      background: rgba(200, 157, 84, 0.14);
+      border: 2px solid var(--brass);
       border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: var(--font-medieval);
       font-size: 32px;
-      font-weight: 800;
-      color: var(--emerald);
+      font-weight: 900;
+      color: #f3d28e;
     }
 
     .d20-shape.rolling { animation: spinDice 0.45s linear infinite; }
@@ -1113,20 +1412,20 @@
 
     /* Level-Up Milestone & Death Save Overlays */
     .lvlup-box {
-      background: linear-gradient(160deg, #13241f 0%, #0d1210 100%);
+      background: linear-gradient(160deg, #1d1811 0%, #0d0b09 100%);
       border: 2px solid var(--gold);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 22px;
       width: 100%;
       max-width: 400px;
-      box-shadow: 0 0 36px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 36px rgba(234, 179, 8, 0.28);
       max-height: 88dvh;
       overflow-y: auto;
     }
     .death-box {
       background: linear-gradient(160deg, #281214 0%, #0d0a0b 100%);
       border: 2px solid var(--red);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 22px;
       width: 100%;
       max-width: 380px;
@@ -1136,7 +1435,7 @@
     .perk-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 9px;
       padding: 10px 12px;
       margin-bottom: 8px;
       cursor: pointer;
@@ -1151,18 +1450,21 @@
       top: 56px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--surface-2);
-      border: 1px solid var(--emerald);
-      color: var(--text);
+      background: #1a1612;
+      border: 1px solid var(--brass);
+      color: #f3d28e;
+      font-family: var(--font-medieval);
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 11.5px;
+      font-weight: 700;
       z-index: 60;
       display: none;
       white-space: nowrap;
       max-width: 92vw;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.75);
     }
     .toast.show { display: block; }
   </style>
@@ -1210,31 +1512,59 @@
 
     <!-- TAB 2: HERO, COMPANIONS & SKILLS -->
     <section id="tab-hero" class="tab-panel">
-      <div class="card">
-        <div class="hero-top">
-          <img id="sheet-avatar" class="hero-portrait" alt="Hero" />
-          <div style="flex:1;">
-            <div style="font-size:19px;font-weight:700;font-family:var(--font-medieval);" id="hero-name">Dal</div>
-            <div style="font-size:12.5px;color:var(--emerald);" id="hero-subtitle">Holy Spiritblade · Level 2</div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:3px;" id="hero-bio"></div>
+      <div class="card hero-dossier-card">
+        <div class="hero-crest-row">
+          <div class="portrait-reliquary">
+            <img id="sheet-avatar" class="hero-portrait" alt="Hero" />
+            <div class="level-crest-badge" id="hero-level-crest">LVL 2</div>
+          </div>
+          <div class="hero-identity-col">
+            <div class="hero-title-name" id="hero-name">Dal</div>
+            <div class="hero-title-sub" id="hero-subtitle">Holy Spiritblade</div>
+            <div class="hero-realm-sub" id="hero-realm-label">Crosshaven &amp; The Northern Marshes</div>
+            <div class="hero-affinities-strip" id="hero-affinities-strip"></div>
           </div>
         </div>
-        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="paint-portrait-btn" class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="generateAiPortrait()">🎨 Paint AI Portrait</button>
-          <button class="mini-btn" onclick="downloadHeroCardPng()">🪪 Share Hero Card</button>
-          <button class="mini-btn" onclick="switchTab('settings')">📷 Photo</button>
-          <button id="recalibrate-btn" class="mini-btn" style="border-color:var(--gold);color:var(--gold);" onclick="recalibrateLongCampaignStats()" title="Normalize fast v9 leveling to long-campaign pace">⚖️ Tune Pace</button>
+
+        <div class="hero-chronicle-box">
+          <div class="hero-chronicle-header">
+            <span>📜 Character Chronicle &amp; Oath</span>
+            <button type="button" class="mini-btn" style="padding:2px 6px;font-size:9.5px;border-color:var(--brass);color:#f3d28e;" onclick="toggleHeroBioEditor()">✏️ Edit Bio</button>
+          </div>
+          <p class="hero-bio-scroll" id="hero-bio"></p>
+          <div id="hero-bio-edit-wrap" style="display:none;margin-top:6px;">
+            <textarea id="hero-bio-input" rows="3" style="width:100%;background:#080706;border:1px solid var(--brass);color:var(--text);padding:7px;border-radius:6px;font-family:var(--font-chronicle);font-size:15px;"></textarea>
+            <div style="display:flex;gap:6px;margin-top:5px;justify-content:flex-end;">
+              <button type="button" class="mini-btn" onclick="toggleHeroBioEditor(false)">Cancel</button>
+              <button type="button" class="mini-btn" style="border-color:var(--emerald);color:var(--emerald);" onclick="saveHeroBio()">Save Bio</button>
+            </div>
+          </div>
         </div>
+
+        <div class="hero-sigil-actions">
+          <button id="paint-portrait-btn" class="sigil-btn" style="border-color:rgba(192,132,252,0.45);color:#e9d5ff;" onclick="generateAiPortrait()">🎨 Paint AI Portrait</button>
+          <button class="sigil-btn" style="border-color:rgba(200,157,84,0.5);color:#f3d28e;" onclick="downloadHeroCardPng()">🪪 Share Hero Card</button>
+          <button class="sigil-btn" onclick="switchTab('settings')">📷 Upload Photo</button>
+          <button id="recalibrate-btn" class="sigil-btn" style="border-color:rgba(234,179,8,0.45);color:#fde047;" onclick="recalibrateLongCampaignStats()" title="Normalize fast leveling to long-campaign pace">⚖️ Tune Pace</button>
+        </div>
+
         <div class="bar-wrap">
-          <div class="bar-label"><span style="color:#fca5a5;">♥ Health (HP)</span><span id="sheet-hp-text" style="color:#fca5a5;">28 / 28</span></div>
+          <div class="bar-label"><span style="color:#fca5a5;">♥ Vitality · Health (HP)</span><span id="sheet-hp-text" style="color:#fca5a5;">28 / 28</span></div>
           <div class="hp-ornate-shell">
             <div class="bar-track"><div id="sheet-hp-bar" class="bar-fill hp" style="width:100%"></div></div>
           </div>
         </div>
+
         <div class="bar-wrap">
-          <div class="bar-label"><span style="color:var(--emerald);">✦ Experience (XP)</span><span id="sheet-xp-text" style="color:var(--emerald);">7 / 113</span></div>
+          <div class="bar-label"><span style="color:#5eead4;">✦ Astral Experience (XP)</span><span id="sheet-xp-text" style="color:#fde047;">18 / 113</span></div>
           <div class="xp-ornate-shell">
-            <div class="bar-track"><div id="sheet-xp-bar" class="bar-fill" style="width:6%"></div></div>
+            <div class="bar-track">
+              <div class="xp-track-inner">
+                <div id="sheet-xp-bar" class="bar-fill xp-astral" style="width:16%"></div>
+                <div class="xp-motes"></div>
+              </div>
+              <div id="sheet-xp-orb" class="xp-tip-orb" style="left:16%"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1509,6 +1839,10 @@
         <option value="Performance">Silver Tongue: Performance</option>
         <option value="Seduction">Silver Tongue: Seduction</option>
         <option value="Bartering">Silver Tongue: Bartering</option>
+        <option value="Aura Mastery">Spirit &amp; Holy: Aura Mastery</option>
+        <option value="Spirit Power">Spirit &amp; Holy: Spirit Power</option>
+        <option value="Holy Power">Spirit &amp; Holy: Holy Power</option>
+        <option value="Sanctification">Spirit &amp; Holy: Sanctification</option>
       </select>
       <input type="text" id="custom-input" enterkeyhint="send" placeholder="Type custom action..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomAction();}" />
       <button type="button" id="custom-send-btn" class="send-btn" onclick="submitCustomAction()">Act</button>
@@ -1671,7 +2005,8 @@
     "Ranged", "One Handed", "Two Handed",
     "Acrobatics", "Sleight Of Hand", "Stealth", "Lockpicking",
     "Destruction", "Regeneration", "Necromancy", "Alteration", "Bloodmancy", "Illusion",
-    "Deception", "Persuasion", "Performance", "Intimidation", "Seduction", "Bartering"
+    "Deception", "Persuasion", "Performance", "Intimidation", "Seduction", "Bartering",
+    "Aura Mastery", "Spirit Power", "Holy Power", "Sanctification"
   ];
 
   const SKILL_ALIASES = {
@@ -1680,9 +2015,15 @@
     "swordsmanship": "One Handed",
     "arcana": "Destruction",
     "detect magic": "Alteration",
-    "aura": "Alteration",
-    "spirit": "Necromancy",
-    "holy": "Regeneration",
+    "aura": "Aura Mastery",
+    "spirit": "Spirit Power",
+    "spirits": "Spirit Power",
+    "spirit communion": "Spirit Power",
+    "holy": "Holy Power",
+    "holy grace": "Holy Power",
+    "smite": "Holy Power",
+    "blessing": "Sanctification",
+    "prayer": "Sanctification",
     "medicine": "Regeneration",
     "perception": "Acrobatics",
     "investigation": "Sleight Of Hand",
@@ -1815,7 +2156,8 @@
         Brute: { "Ranged": 0, "One Handed": 7, "Two Handed": 1 },
         Thief: { "Acrobatics": 2, "Sleight Of Hand": -1, "Stealth": -2, "Lockpicking": 0 },
         Magician: { "Destruction": 3, "Regeneration": 2, "Necromancy": 4, "Alteration": 3, "Bloodmancy": 1, "Illusion": 2 },
-        "Silver Tongue": { "Deception": -1, "Persuasion": 3, "Performance": -1, "Intimidation": 1, "Seduction": -2, "Bartering": 0 }
+        "Silver Tongue": { "Deception": -1, "Persuasion": 3, "Performance": -1, "Intimidation": 1, "Seduction": -2, "Bartering": 0 },
+        "Spirit & Holy": { "Aura Mastery": 3, "Spirit Power": 3, "Holy Power": 4, "Sanctification": 2 }
       },
       skillXp: { "Bartering": 1 }
     },
@@ -1962,6 +2304,15 @@
     c.hero.maxXp = Math.max(calcMaxXpForLevel(c.hero.level || 1), Number(c.hero.maxXp || 40));
     c.hero.skillXp = c.hero.skillXp || {};
     c.hero.conditions = c.hero.conditions || [];
+    c.hero.skills = c.hero.skills || {};
+    if (!c.hero.skills["Spirit & Holy"]) {
+      c.hero.skills["Spirit & Holy"] = {
+        "Aura Mastery": 2,
+        "Spirit Power": 2,
+        "Holy Power": 3,
+        "Sanctification": 1
+      };
+    }
     c.companions = (c.companions || []).map(comp => ({
       role: comp.role || (comp.name === 'Crystal' ? 'Feline Familiar · Scout' : 'Party Ally'),
       level: comp.level || 1,
@@ -2442,25 +2793,45 @@
     ambBtn.classList.toggle('on', !!appState.ambientOn);
     document.getElementById('tts-btn').classList.toggle('on', !!appState.ttsOn);
 
-    // Hero Sheet
+    // Hero Dossier & Chronicle Sheet
     document.getElementById('hero-name').textContent = h.name;
-    document.getElementById('hero-subtitle').textContent = `${h.archetype} · Level ${h.level}`;
+    document.getElementById('hero-level-crest').textContent = `LVL ${h.level}`;
+    document.getElementById('hero-subtitle').textContent = `${h.archetype}`;
+    document.getElementById('hero-realm-label').textContent = `${camp.worldName} · Round ${camp.round}`;
     document.getElementById('hero-bio').textContent = h.bio;
-    document.getElementById('sheet-hp-text').textContent = `${h.hp} / ${h.maxHp}`;
-    document.getElementById('sheet-hp-bar').style.width = `${Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100))}%`;
-    document.getElementById('sheet-xp-text').textContent = `${h.xp} / ${h.maxXp}`;
-    document.getElementById('sheet-xp-bar').style.width = `${Math.min(100, (h.xp / h.maxXp) * 100)}%`;
 
-    // Ambition / Progression Tracks with Bespoke Elemental Animations
+    const affStrip = document.getElementById('hero-affinities-strip');
+    if (h.tracks && h.tracks.length > 0) {
+      affStrip.innerHTML = h.tracks.map(t => {
+        const k = String(t.key || '').toLowerCase();
+        const ic = k === 'aura' ? '◈' : k === 'magic' ? '🔥' : k === 'spirits' ? '🌿' : '✦';
+        const col = k === 'aura' ? '#fca5a5' : k === 'magic' ? '#e9d5ff' : k === 'spirits' ? '#5eead4' : '#fde047';
+        return `<span class="affinity-sigil" style="color:${col};border-color:${col}44;">${ic} ${t.label.replace(' Resonance', '')} ${t.val}%</span>`;
+      }).join('');
+    } else {
+      affStrip.innerHTML = '';
+    }
+
+    const hpPct = Math.max(0, Math.min(100, (h.hp / Math.max(1, h.maxHp)) * 100));
+    const xpPct = Math.max(2, Math.min(99, (h.xp / Math.max(1, h.maxXp)) * 100));
+    document.getElementById('sheet-hp-text').textContent = `${h.hp} / ${h.maxHp}`;
+    document.getElementById('sheet-hp-bar').style.width = `${hpPct}%`;
+    document.getElementById('sheet-xp-text').textContent = `${h.xp} / ${h.maxXp}`;
+    document.getElementById('sheet-xp-bar').style.width = `${xpPct}%`;
+    const xpOrb = document.getElementById('sheet-xp-orb');
+    if (xpOrb) xpOrb.style.left = `${xpPct}%`;
+
+    // Ambition / Progression Tracks with Polished Elemental Animations
     const ambCard = document.getElementById('ambition-card');
     if (h.tracks && h.tracks.length > 0) {
       ambCard.style.display = 'block';
       document.getElementById('ambition-title').textContent = h.ambitionTitle || 'Character Progression';
-      document.getElementById('ambition-bars').innerHTML = h.tracks.map(t => {
+      document.getElementById('ambition-bars').innerHTML = h.tracks.map((t, ti) => {
         const keyLower = String(t.key || '').toLowerCase();
         const theme = ['aura', 'magic', 'spirits', 'holy'].includes(keyLower)
           ? keyLower
           : (t.color === 'hp' ? 'aura' : t.color === 'purple' ? 'magic' : t.color === 'blue' ? 'spirits' : 'holy');
+        const fillPct = Math.max(4, Math.min(100, Number(t.val) || 0));
 
         let icon = '◈';
         let labelColor = 'var(--text)';
@@ -2468,51 +2839,65 @@
 
         if (theme === 'aura') {
           icon = '◈';
-          labelColor = '#fca5a5';
+          labelColor = '#fda4af';
+          fxOverlay = `<div class="xp-tip-orb" style="left:${Math.min(98, fillPct)}%;background:radial-gradient(circle,#fff 0%,#fb7185 45%,transparent 75%);box-shadow:0 0 10px #f43f5e,0 0 18px #e11d48;"></div>`;
         } else if (theme === 'magic') {
           icon = '🔥';
           labelColor = '#e9d5ff';
           fxOverlay = `
-            <svg class="power-fx-svg magic-fire-svg" viewBox="0 0 300 16" preserveAspectRatio="none">
-              <path class="flame-a" d="M18 15 C16 9, 21 5, 20 1 C24 6, 25 10, 22 15 Z" fill="#c084fc" />
-              <path class="flame-b" d="M52 15 C49 8, 55 3, 54 0 C58 5, 59 10, 56 15 Z" fill="#f59e0b" />
-              <path class="flame-a" d="M96 15 C93 9, 98 4, 97 1 C101 6, 102 10, 99 15 Z" fill="#e879f9" />
-              <path class="flame-b" d="M144 15 C141 7, 147 2, 146 0 C150 5, 152 10, 148 15 Z" fill="#a855f7" />
-              <path class="flame-a" d="M192 15 C189 9, 195 4, 194 1 C198 6, 199 10, 196 15 Z" fill="#f59e0b" />
-              <path class="flame-b" d="M242 15 C239 8, 245 3, 244 0 C248 5, 249 10, 246 15 Z" fill="#c084fc" />
-              <path class="flame-a" d="M278 15 C275 9, 280 5, 279 2 C283 6, 284 10, 281 15 Z" fill="#e879f9" />
-            </svg>`;
+            <div class="magic-fire-clip" style="width:${Math.min(100, fillPct + 3)}%;">
+              <svg class="magic-fire-svg" viewBox="0 0 260 22" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="fireGradA_${ti}" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stop-color="#9333ea" stop-opacity="0.95"/>
+                    <stop offset="55%" stop-color="#e879f9" stop-opacity="0.85"/>
+                    <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path class="flame-wisp-1" d="M0,22 Q10,8 20,17 Q30,4 42,16 Q54,6 66,17 Q78,3 90,16 Q102,7 114,17 Q126,4 138,16 Q150,6 162,17 Q174,3 186,16 Q198,7 210,17 Q222,4 234,16 Q246,7 260,18 L260,22 Z" fill="url(#fireGradA_${ti})" />
+                <path class="flame-wisp-2" d="M0,22 Q16,11 32,18 Q48,6 64,18 Q80,9 96,18 Q112,5 128,18 Q144,8 160,18 Q176,6 192,18 Q208,9 224,18 Q240,7 260,19 L260,22 Z" fill="rgba(245,158,11,0.45)" />
+                <circle class="flame-ember" cx="28" cy="12" r="1.4" fill="#fde047" />
+                <circle class="flame-ember" cx="74" cy="10" r="1.2" fill="#f0abfc" style="animation-delay:0.5s" />
+                <circle class="flame-ember" cx="132" cy="11" r="1.5" fill="#fde047" style="animation-delay:0.9s" />
+                <circle class="flame-ember" cx="195" cy="10" r="1.3" fill="#f0abfc" style="animation-delay:0.3s" />
+              </svg>
+            </div>`;
         } else if (theme === 'spirits') {
           icon = '🌿';
-          labelColor = '#99f6e4';
+          labelColor = '#5eead4';
           fxOverlay = `
             <svg class="power-fx-svg spirit-vines-svg" viewBox="0 0 300 24" preserveAspectRatio="none">
-              <path d="M2 14 C35 3, 65 22, 102 11 C138 2, 172 22, 210 11 C245 2, 272 20, 298 11" fill="none" stroke="#10b981" stroke-width="1.6" stroke-linecap="round" />
-              <path d="M14 10 C48 21, 88 3, 128 14 C168 22, 212 3, 255 14 C272 18, 286 15, 295 13" fill="none" stroke="#2dd4bf" stroke-width="1.1" stroke-opacity="0.8" stroke-linecap="round" />
-              <ellipse class="spirit-leaf" cx="38" cy="7" rx="4.5" ry="2.2" transform="rotate(-24 38 7)" fill="#34d399" />
-              <ellipse class="spirit-leaf" cx="76" cy="17" rx="4.5" ry="2.2" transform="rotate(22 76 17)" fill="#2dd4bf" />
-              <ellipse class="spirit-leaf" cx="122" cy="7" rx="4.8" ry="2.2" transform="rotate(-18 122 7)" fill="#6ee7b7" />
-              <ellipse class="spirit-leaf" cx="168" cy="17" rx="4.5" ry="2.2" transform="rotate(25 168 17)" fill="#2dd4bf" />
-              <ellipse class="spirit-leaf" cx="218" cy="7" rx="4.8" ry="2.2" transform="rotate(-22 218 7)" fill="#34d399" />
-              <ellipse class="spirit-leaf" cx="264" cy="16" rx="4.5" ry="2.2" transform="rotate(20 264 16)" fill="#6ee7b7" />
+              <path d="M2 14 C35 4, 65 21, 102 11 C138 3, 172 21, 210 11 C245 3, 272 19, 298 11" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M14 10 C48 20, 88 4, 128 14 C168 21, 212 4, 255 14 C272 17, 286 15, 295 13" fill="none" stroke="#2dd4bf" stroke-width="1" stroke-opacity="0.75" stroke-linecap="round" />
+              <ellipse class="spirit-leaf" cx="38" cy="7" rx="4.2" ry="2" transform="rotate(-24 38 7)" fill="#34d399" />
+              <ellipse class="spirit-leaf" cx="76" cy="17" rx="4.2" ry="2" transform="rotate(22 76 17)" fill="#2dd4bf" style="animation-delay:0.4s" />
+              <ellipse class="spirit-leaf" cx="122" cy="7" rx="4.5" ry="2" transform="rotate(-18 122 7)" fill="#6ee7b7" style="animation-delay:0.8s" />
+              <ellipse class="spirit-leaf" cx="168" cy="17" rx="4.2" ry="2" transform="rotate(25 168 17)" fill="#2dd4bf" style="animation-delay:1.1s" />
+              <ellipse class="spirit-leaf" cx="218" cy="7" rx="4.5" ry="2" transform="rotate(-22 218 7)" fill="#34d399" style="animation-delay:0.6s" />
+              <ellipse class="spirit-leaf" cx="264" cy="16" rx="4.2" ry="2" transform="rotate(20 264 16)" fill="#6ee7b7" style="animation-delay:1.4s" />
             </svg>`;
         } else if (theme === 'holy') {
           icon = '✦';
           labelColor = '#fef08a';
+          const rayCenter = Math.max(35, Math.min(265, Math.round(fillPct * 2.8)));
           fxOverlay = `
-            <svg class="power-fx-svg holy-rays-svg" viewBox="0 0 300 28" preserveAspectRatio="none">
+            <svg class="power-fx-svg holy-rays-svg" viewBox="0 0 300 32" preserveAspectRatio="none">
               <defs>
-                <radialGradient id="holyGlareGrad" cx="35%" cy="50%" r="55%">
+                <radialGradient id="holyBloom_${ti}" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
-                  <stop offset="40%" stop-color="#fde047" stop-opacity="0.55" />
+                  <stop offset="38%" stop-color="#fde047" stop-opacity="0.55" />
                   <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
                 </radialGradient>
+                <linearGradient id="holyBeam_${ti}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fef9c3" stop-opacity="0" />
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#fef9c3" stop-opacity="0" />
+                </linearGradient>
               </defs>
-              <ellipse cx="105" cy="14" rx="95" ry="12" fill="url(#holyGlareGrad)" />
-              <line x1="65" y1="2" x2="75" y2="26" stroke="#fef9c3" stroke-width="1.2" stroke-opacity="0.7" />
-              <line x1="105" y1="0" x2="105" y2="28" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.85" />
-              <line x1="145" y1="2" x2="135" y2="26" stroke="#fef9c3" stroke-width="1.2" stroke-opacity="0.7" />
-              <line x1="215" y1="3" x2="222" y2="25" stroke="#fde047" stroke-width="1.1" stroke-opacity="0.6" />
+              <ellipse cx="${rayCenter}" cy="16" rx="72" ry="14" fill="url(#holyBloom_${ti})" />
+              <polygon points="${rayCenter-22},2 ${rayCenter-14},2 ${rayCenter-8},30 ${rayCenter-16},30" fill="url(#holyBeam_${ti})" opacity="0.65" />
+              <polygon points="${rayCenter-3},0 ${rayCenter+3},0 ${rayCenter+5},32 ${rayCenter-5},32" fill="url(#holyBeam_${ti})" opacity="0.9" />
+              <polygon points="${rayCenter+14},2 ${rayCenter+22},2 ${rayCenter+16},30 ${rayCenter+8},30" fill="url(#holyBeam_${ti})" opacity="0.65" />
             </svg>`;
         }
 
@@ -2521,7 +2906,7 @@
             <div class="bar-label"><span style="color:${labelColor};">${icon} ${t.label}</span><span style="color:${labelColor};">${t.val}%</span></div>
             <div class="power-track-shell">
               <div class="power-track-inner">
-                <div class="bar-fill ${t.color || ''}" style="width:${Math.min(100, t.val)}%"></div>
+                <div class="bar-fill ${t.color || ''}" style="width:${fillPct}%"></div>
               </div>
               ${fxOverlay}
             </div>
@@ -2732,6 +3117,7 @@
       else if (ch.front === 'Thief') tagCls = 'tag-thief';
       else if (ch.front === 'Magician') tagCls = 'tag-magician';
       else if (ch.front === 'Silver Tongue') tagCls = 'tag-silver';
+      else if (ch.front === 'Spirit & Holy') tagCls = 'tag-sacred';
 
       const tagLabel = isNoRoll
         ? (ch.presetNat ? 'Queued Nat 20 · No Roll' : 'No Roll · Direct Action')
@@ -3788,7 +4174,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
   const CHOICE_ITEM_SCHEMA = {
     type: "OBJECT",
     properties: {
-      front: { type: "STRING", enum: ["No Roll", "Brute", "Thief", "Magician", "Silver Tongue"] },
+      front: { type: "STRING", enum: ["No Roll", "Brute", "Thief", "Magician", "Silver Tongue", "Spirit & Holy"] },
       skill: { type: "STRING", enum: ["No Roll", ...VALID_SKILLS] },
       dc: { type: "INTEGER" },
       text: { type: "STRING" }
@@ -3844,6 +4230,11 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
         properties: { "Deception": { type: "INTEGER" }, "Persuasion": { type: "INTEGER" }, "Performance": { type: "INTEGER" }, "Intimidation": { type: "INTEGER" }, "Seduction": { type: "INTEGER" }, "Bartering": { type: "INTEGER" } },
         required: ["Deception", "Persuasion", "Performance", "Intimidation", "Seduction", "Bartering"]
       },
+      sacredSkills: {
+        type: "OBJECT",
+        properties: { "Aura Mastery": { type: "INTEGER" }, "Spirit Power": { type: "INTEGER" }, "Holy Power": { type: "INTEGER" }, "Sanctification": { type: "INTEGER" } },
+        required: ["Aura Mastery", "Spirit Power", "Holy Power", "Sanctification"]
+      },
       equipped: {
         type: "ARRAY",
         items: {
@@ -3897,7 +4288,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
       openingNarrative: { type: "ARRAY", items: { type: "STRING" } },
       choices: { type: "ARRAY", items: CHOICE_ITEM_SCHEMA }
     },
-    required: ["worldName", "worldLore", "startingLocation", "startingWeather", "memoryLedger", "heroName", "archetype", "bio", "maxHp", "currencyName", "currency", "ambitionTitle", "tracks", "bruteSkills", "thiefSkills", "magicianSkills", "silverSkills", "equipped", "spells", "inventory", "companionName", "companionRole", "companionDesc", "questTitle", "questDesc", "npcName", "npcDesc", "openingLocation", "openingTitle", "openingNarrative", "choices"]
+    required: ["worldName", "worldLore", "startingLocation", "startingWeather", "memoryLedger", "heroName", "archetype", "bio", "maxHp", "currencyName", "currency", "ambitionTitle", "tracks", "bruteSkills", "thiefSkills", "magicianSkills", "silverSkills", "sacredSkills", "equipped", "spells", "inventory", "companionName", "companionRole", "companionDesc", "questTitle", "questDesc", "npcName", "npcDesc", "openingLocation", "openingTitle", "openingNarrative", "choices"]
   };
 
   async function generateNewCampaign() {
@@ -3984,7 +4375,8 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
             Brute: gen.bruteSkills,
             Thief: gen.thiefSkills,
             Magician: gen.magicianSkills,
-            "Silver Tongue": gen.silverSkills
+            "Silver Tongue": gen.silverSkills,
+            "Spirit & Holy": gen.sacredSkills || { "Aura Mastery": 2, "Spirit Power": 2, "Holy Power": 2, "Sanctification": 1 }
           },
           skillXp: {}
         },
@@ -4766,6 +5158,33 @@ STRICT RULES:
     appState.showCustomBar = document.getElementById('toggle-custom-bar').checked;
     saveAppState();
     renderAll();
+  }
+
+  function toggleHeroBioEditor(forceOpen) {
+    const camp = getActiveCampaign();
+    const wrap = document.getElementById('hero-bio-edit-wrap');
+    const p = document.getElementById('hero-bio');
+    const open = typeof forceOpen === 'boolean' ? forceOpen : (wrap.style.display === 'none');
+    if (open) {
+      document.getElementById('hero-bio-input').value = camp.hero.bio || '';
+      wrap.style.display = 'block';
+      p.style.display = 'none';
+    } else {
+      wrap.style.display = 'none';
+      p.style.display = 'block';
+    }
+  }
+
+  function saveHeroBio() {
+    const camp = getActiveCampaign();
+    const val = document.getElementById('hero-bio-input').value.trim();
+    if (val) {
+      camp.hero.bio = val;
+      saveAppState();
+      renderAll();
+      showToast('📜 Character chronicle updated!');
+    }
+    toggleHeroBioEditor(false);
   }
 
   function handlePortraitUpload(event) {
