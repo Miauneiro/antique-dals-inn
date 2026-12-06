@@ -412,18 +412,50 @@
     }
 
     /* Custom Input Row */
-    .custom-row { max-width: 680px; margin: 7px auto 0 auto; display: none; gap: 6px; }
+    .custom-row {
+      max-width: 680px;
+      width: 100%;
+      margin: 6px auto 0 auto;
+      display: none;
+      gap: 5px;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
     .custom-row.visible { display: flex; }
-    .custom-row select, .custom-row input {
+    .custom-row select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 9px;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      max-width: 112px;
+      min-width: 0;
+      flex-shrink: 1;
+      text-overflow: ellipsis;
+    }
+    .custom-row input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
       border-radius: 8px;
       font-size: 13px;
+      flex: 1;
+      min-width: 0;
     }
-    .custom-row input { flex: 1; }
-    .send-btn { background: var(--emerald); color: #05201c; font-weight: 700; border: none; padding: 0 13px; border-radius: 8px; cursor: pointer; }
+    .send-btn {
+      background: var(--emerald);
+      color: #05201c;
+      font-weight: 800;
+      border: none;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:disabled { opacity: 0.5; pointer-events: none; }
 
     /* Cards & Sheets */
     .card {
@@ -458,34 +490,323 @@
       flex-shrink: 0;
     }
 
-    .bar-wrap { margin-top: 8px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-    .bar-track { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--emerald); transition: width 0.3s; }
-    .bar-fill.hp { background: var(--red); }
-    .bar-fill.gold { background: var(--gold); }
-    .bar-fill.purple { background: var(--purple); }
-    .bar-fill.blue { background: var(--blue); }
-    .bar-fill.pink { background: var(--pink); }
+    /* Ornate Bars & Elemental Four-Power Animations */
+    @keyframes barSheen {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      60%, 100% { transform: translateX(260%) skewX(-20deg); }
+    }
+    @keyframes hpHeartbeat {
+      0%, 100% { box-shadow: 0 0 8px rgba(248, 113, 113, 0.25), inset 0 1px 3px rgba(0, 0, 0, 0.85); }
+      50% { box-shadow: 0 0 15px rgba(248, 113, 113, 0.5), inset 0 1px 3px rgba(0, 0, 0, 0.85); }
+    }
+    @keyframes auraHaloPulse {
+      0%, 100% {
+        box-shadow: 0 0 8px rgba(248, 113, 113, 0.35), 0 0 18px rgba(239, 68, 68, 0.18);
+        border-color: rgba(248, 113, 113, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 14px rgba(248, 113, 113, 0.7), 0 0 28px rgba(244, 63, 94, 0.38);
+        border-color: rgba(252, 165, 165, 0.9);
+      }
+    }
+    @keyframes auraRippleWave {
+      0% { transform: scaleX(0.98) scaleY(0.9); opacity: 0.75; }
+      100% { transform: scaleX(1.03) scaleY(1.85); opacity: 0; }
+    }
+    @keyframes flowGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes flameFlickerA {
+      0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); opacity: 0.9; }
+      35% { transform: translateY(-2px) scaleY(1.22) scaleX(0.92); opacity: 1; }
+      70% { transform: translateY(-1px) scaleY(0.88) scaleX(1.06); opacity: 0.82; }
+    }
+    @keyframes flameFlickerB {
+      0%, 100% { transform: translateY(-1px) scaleY(0.92) scaleX(1.04); opacity: 0.85; }
+      45% { transform: translateY(-3px) scaleY(1.28) scaleX(0.9); opacity: 1; }
+      80% { transform: translateY(0px) scaleY(0.95) scaleX(1.02); opacity: 0.8; }
+    }
+    @keyframes vineSway {
+      0%, 100% { transform: translateY(0px); filter: drop-shadow(0 0 3px rgba(45, 212, 191, 0.5)); }
+      50% { transform: translateY(-0.8px); filter: drop-shadow(0 0 7px rgba(52, 211, 153, 0.85)); }
+    }
+    @keyframes spiritLeafPulse {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    @keyframes holyGlarePulse {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.55), 0 0 26px rgba(253, 224, 71, 0.3), inset 0 0 6px rgba(254, 240, 138, 0.4);
+        border-color: rgba(253, 224, 71, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 20px rgba(251, 191, 36, 0.9), 0 0 38px rgba(254, 249, 195, 0.55), inset 0 0 10px rgba(255, 255, 255, 0.75);
+        border-color: #fef9c3;
+      }
+    }
+    @keyframes holyRayTwinkle {
+      0%, 100% { opacity: 0.55; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
 
+    .bar-wrap { margin-top: 10px; position: relative; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-medieval);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 8px;
+      background: #070908;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 0.35s ease;
+      position: relative;
+      overflow: hidden;
+      border-radius: 999px;
+    }
+    .bar-fill::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 35%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+      animation: barSheen 3.2s infinite ease-in-out;
+    }
+    .bar-fill.hp { background: linear-gradient(90deg, #991b1b, #ef4444, #f87171); }
+    .bar-fill.gold { background: linear-gradient(90deg, #b45309, #f59e0b, #fcd34d); }
+    .bar-fill.purple { background: linear-gradient(90deg, #6b21a8, #a855f7, #d8b4fe); }
+    .bar-fill.blue { background: linear-gradient(90deg, #1d4ed8, #3b82f6, #93c5fd); }
+    .bar-fill.pink { background: linear-gradient(90deg, #be185d, #ec4899, #f9a8d4); }
+
+    /* Ornate Medieval Health & XP Frames */
+    .hp-ornate-shell {
+      position: relative;
+      padding: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(248,113,113,0.35), rgba(245,158,11,0.35), rgba(248,113,113,0.35));
+      animation: hpHeartbeat 2.8s infinite ease-in-out;
+    }
+    .hp-ornate-shell .bar-track {
+      height: 10px;
+      border: 1px solid rgba(254, 202, 202, 0.35);
+      background: radial-gradient(circle at center, #1a0b0c 0%, #070908 100%);
+    }
+    .hp-ornate-shell::before,
+    .hp-ornate-shell::after {
+      content: "◆";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 9px;
+      color: var(--gold);
+      text-shadow: 0 0 6px rgba(245, 158, 11, 0.8);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .hp-ornate-shell::before { left: -3px; }
+    .hp-ornate-shell::after { right: -3px; }
+
+    .xp-ornate-shell {
+      position: relative;
+      padding: 1.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(45,212,191,0.28), rgba(96,165,250,0.22), rgba(45,212,191,0.28));
+    }
+    .xp-ornate-shell .bar-track {
+      height: 8px;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+
+    /* Four-Power Bespoke Elemental Bars */
+    .power-wrap {
+      margin-top: 13px;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .power-track-shell {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      background: #070908;
+      border: 1px solid var(--border);
+      overflow: visible;
+    }
+    .power-track-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    .power-fx-svg {
+      position: absolute;
+      left: -4px;
+      width: calc(100% + 8px);
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+    }
+
+    /* 1. Aura Resonance: Pulsing Crimson/Rose Energy Halo */
+    .power-aura .power-track-shell {
+      border-color: rgba(248, 113, 113, 0.65);
+      animation: auraHaloPulse 2.2s infinite ease-in-out;
+    }
+    .power-aura .power-track-shell::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      animation: auraRippleWave 2.2s infinite ease-out;
+      pointer-events: none;
+    }
+    .power-aura .bar-fill {
+      background: linear-gradient(90deg, #881337, #e11d48, #fb7185, #e11d48);
+      background-size: 200% 100%;
+      animation: flowGradient 3s linear infinite;
+    }
+
+    /* 2. Magic Resonance: Flickering Arcane Flames Along the Bar */
+    .power-magic .power-track-shell {
+      border-color: rgba(192, 132, 252, 0.65);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.4), 0 -3px 10px rgba(232, 121, 249, 0.25);
+    }
+    .power-magic .bar-fill {
+      background: linear-gradient(90deg, #4c1d95, #9333ea, #e879f9, #f59e0b);
+      background-size: 200% 100%;
+      animation: flowGradient 2.4s linear infinite;
+    }
+    .magic-fire-svg {
+      top: -11px;
+      height: 15px;
+    }
+    .flame-a { transform-box: fill-box; transform-origin: bottom center; animation: flameFlickerA 0.85s infinite ease-in-out; }
+    .flame-b { transform-box: fill-box; transform-origin: bottom center; animation: flameFlickerB 1.05s infinite ease-in-out; }
+
+    /* 3. Spirits Resonance: Growing Ethereal Vines & Glowing Leaves */
+    .power-spirits .power-track-shell {
+      border-color: rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.28);
+    }
+    .power-spirits .bar-fill {
+      background: linear-gradient(90deg, #0f766e, #14b8a6, #38bdf8, #2dd4bf);
+      background-size: 200% 100%;
+      animation: flowGradient 4s linear infinite;
+    }
+    .spirit-vines-svg {
+      top: -6px;
+      height: 23px;
+      animation: vineSway 3.6s infinite ease-in-out;
+    }
+    .spirit-leaf {
+      animation: spiritLeafPulse 2.4s infinite ease-in-out;
+    }
+
+    /* 4. Holy Power Resonance: Glaring Golden Light & Celestial Rays */
+    .power-holy .power-track-shell {
+      border-color: rgba(253, 224, 71, 0.85);
+      animation: holyGlarePulse 2.4s infinite ease-in-out;
+    }
+    .power-holy .bar-fill {
+      background: linear-gradient(90deg, #d97706, #fbbf24, #fef9c3, #f59e0b);
+      background-size: 200% 100%;
+      animation: flowGradient 2.6s linear infinite;
+      box-shadow: 0 0 12px rgba(254, 240, 138, 0.85);
+    }
+    .holy-rays-svg {
+      top: -8px;
+      height: 27px;
+      transform-origin: center;
+      animation: holyRayTwinkle 2.4s infinite ease-in-out;
+    }
+
+    /* Medieval Typography & Animated Bars on All Skill Parts */
     .skill-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
+      font-family: var(--font-medieval);
+      font-size: 13px;
+      letter-spacing: 0.3px;
       gap: 10px;
     }
     .skill-row:last-child { border-bottom: none; }
-    .skill-left { display: flex; align-items: center; gap: 8px; min-width: 145px; }
-    .skill-val { font-weight: 700; color: var(--emerald); min-width: 28px; }
-    .skill-val.neg { color: var(--red); }
-    .skill-val.zero { color: var(--muted); }
-    .skill-xp-wrap { flex: 1; max-width: 110px; display: flex; align-items: center; gap: 6px; }
-    .skill-xp-bar { flex: 1; height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-    .skill-xp-fill { height: 100%; background: var(--emerald); transition: width 0.3s; }
-    .skill-xp-txt { font-size: 10.5px; color: var(--muted); min-width: 24px; text-align: right; }
+    .skill-left { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+    .skill-val {
+      font-family: var(--font-medieval);
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--emerald);
+      min-width: 28px;
+      text-shadow: 0 0 8px rgba(45, 212, 191, 0.25);
+    }
+    .skill-val.neg { color: var(--red); text-shadow: none; }
+    .skill-val.zero { color: var(--muted); text-shadow: none; }
+    .skill-name {
+      font-family: var(--font-medieval);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .skill-gear-bonus {
+      font-family: var(--font-medieval);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .skill-xp-wrap { flex: 1; max-width: 112px; display: flex; align-items: center; gap: 6px; }
+    .skill-xp-bar {
+      flex: 1;
+      height: 7px;
+      background: #070908;
+      border: 1px solid #283630;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+    .skill-xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488, #2dd4bf, #5eead4);
+      background-size: 200% 100%;
+      animation: flowGradient 3.2s linear infinite;
+      transition: width 0.35s ease;
+      position: relative;
+      overflow: hidden;
+      border-radius: 999px;
+    }
+    .skill-xp-fill::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      animation: barSheen 2.8s infinite ease-in-out;
+    }
+    .skill-xp-txt {
+      font-family: var(--font-medieval);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 28px;
+      text-align: right;
+    }
 
     .item-row {
       display: flex;
@@ -905,12 +1226,16 @@
           <button id="recalibrate-btn" class="mini-btn" style="border-color:var(--gold);color:var(--gold);" onclick="recalibrateLongCampaignStats()" title="Normalize fast v9 leveling to long-campaign pace">⚖️ Tune Pace</button>
         </div>
         <div class="bar-wrap">
-          <div class="bar-label"><span>Health (HP)</span><span id="sheet-hp-text">28 / 28</span></div>
-          <div class="bar-track"><div id="sheet-hp-bar" class="bar-fill hp" style="width:100%"></div></div>
+          <div class="bar-label"><span style="color:#fca5a5;">♥ Health (HP)</span><span id="sheet-hp-text" style="color:#fca5a5;">28 / 28</span></div>
+          <div class="hp-ornate-shell">
+            <div class="bar-track"><div id="sheet-hp-bar" class="bar-fill hp" style="width:100%"></div></div>
+          </div>
         </div>
         <div class="bar-wrap">
-          <div class="bar-label"><span>Experience (XP)</span><span id="sheet-xp-text">7 / 113</span></div>
-          <div class="bar-track"><div id="sheet-xp-bar" class="bar-fill" style="width:6%"></div></div>
+          <div class="bar-label"><span style="color:var(--emerald);">✦ Experience (XP)</span><span id="sheet-xp-text" style="color:var(--emerald);">7 / 113</span></div>
+          <div class="xp-ornate-shell">
+            <div class="bar-track"><div id="sheet-xp-bar" class="bar-fill" style="width:6%"></div></div>
+          </div>
         </div>
       </div>
 
@@ -1185,8 +1510,8 @@
         <option value="Seduction">Silver Tongue: Seduction</option>
         <option value="Bartering">Silver Tongue: Bartering</option>
       </select>
-      <input type="text" id="custom-input" placeholder="Type custom action..." />
-      <button class="send-btn" onclick="submitCustomAction()">Act</button>
+      <input type="text" id="custom-input" enterkeyhint="send" placeholder="Type custom action..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomAction();}" />
+      <button type="button" id="custom-send-btn" class="send-btn" onclick="submitCustomAction()">Act</button>
     </div>
   </div>
 
@@ -2126,17 +2451,82 @@
     document.getElementById('sheet-xp-text').textContent = `${h.xp} / ${h.maxXp}`;
     document.getElementById('sheet-xp-bar').style.width = `${Math.min(100, (h.xp / h.maxXp) * 100)}%`;
 
-    // Ambition / Progression Tracks
+    // Ambition / Progression Tracks with Bespoke Elemental Animations
     const ambCard = document.getElementById('ambition-card');
     if (h.tracks && h.tracks.length > 0) {
       ambCard.style.display = 'block';
       document.getElementById('ambition-title').textContent = h.ambitionTitle || 'Character Progression';
-      document.getElementById('ambition-bars').innerHTML = h.tracks.map(t => `
-        <div class="bar-wrap">
-          <div class="bar-label"><span>${t.label}</span><span>${t.val}%</span></div>
-          <div class="bar-track"><div class="bar-fill ${t.color || ''}" style="width:${Math.min(100, t.val)}%"></div></div>
-        </div>
-      `).join('');
+      document.getElementById('ambition-bars').innerHTML = h.tracks.map(t => {
+        const keyLower = String(t.key || '').toLowerCase();
+        const theme = ['aura', 'magic', 'spirits', 'holy'].includes(keyLower)
+          ? keyLower
+          : (t.color === 'hp' ? 'aura' : t.color === 'purple' ? 'magic' : t.color === 'blue' ? 'spirits' : 'holy');
+
+        let icon = '◈';
+        let labelColor = 'var(--text)';
+        let fxOverlay = '';
+
+        if (theme === 'aura') {
+          icon = '◈';
+          labelColor = '#fca5a5';
+        } else if (theme === 'magic') {
+          icon = '🔥';
+          labelColor = '#e9d5ff';
+          fxOverlay = `
+            <svg class="power-fx-svg magic-fire-svg" viewBox="0 0 300 16" preserveAspectRatio="none">
+              <path class="flame-a" d="M18 15 C16 9, 21 5, 20 1 C24 6, 25 10, 22 15 Z" fill="#c084fc" />
+              <path class="flame-b" d="M52 15 C49 8, 55 3, 54 0 C58 5, 59 10, 56 15 Z" fill="#f59e0b" />
+              <path class="flame-a" d="M96 15 C93 9, 98 4, 97 1 C101 6, 102 10, 99 15 Z" fill="#e879f9" />
+              <path class="flame-b" d="M144 15 C141 7, 147 2, 146 0 C150 5, 152 10, 148 15 Z" fill="#a855f7" />
+              <path class="flame-a" d="M192 15 C189 9, 195 4, 194 1 C198 6, 199 10, 196 15 Z" fill="#f59e0b" />
+              <path class="flame-b" d="M242 15 C239 8, 245 3, 244 0 C248 5, 249 10, 246 15 Z" fill="#c084fc" />
+              <path class="flame-a" d="M278 15 C275 9, 280 5, 279 2 C283 6, 284 10, 281 15 Z" fill="#e879f9" />
+            </svg>`;
+        } else if (theme === 'spirits') {
+          icon = '🌿';
+          labelColor = '#99f6e4';
+          fxOverlay = `
+            <svg class="power-fx-svg spirit-vines-svg" viewBox="0 0 300 24" preserveAspectRatio="none">
+              <path d="M2 14 C35 3, 65 22, 102 11 C138 2, 172 22, 210 11 C245 2, 272 20, 298 11" fill="none" stroke="#10b981" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M14 10 C48 21, 88 3, 128 14 C168 22, 212 3, 255 14 C272 18, 286 15, 295 13" fill="none" stroke="#2dd4bf" stroke-width="1.1" stroke-opacity="0.8" stroke-linecap="round" />
+              <ellipse class="spirit-leaf" cx="38" cy="7" rx="4.5" ry="2.2" transform="rotate(-24 38 7)" fill="#34d399" />
+              <ellipse class="spirit-leaf" cx="76" cy="17" rx="4.5" ry="2.2" transform="rotate(22 76 17)" fill="#2dd4bf" />
+              <ellipse class="spirit-leaf" cx="122" cy="7" rx="4.8" ry="2.2" transform="rotate(-18 122 7)" fill="#6ee7b7" />
+              <ellipse class="spirit-leaf" cx="168" cy="17" rx="4.5" ry="2.2" transform="rotate(25 168 17)" fill="#2dd4bf" />
+              <ellipse class="spirit-leaf" cx="218" cy="7" rx="4.8" ry="2.2" transform="rotate(-22 218 7)" fill="#34d399" />
+              <ellipse class="spirit-leaf" cx="264" cy="16" rx="4.5" ry="2.2" transform="rotate(20 264 16)" fill="#6ee7b7" />
+            </svg>`;
+        } else if (theme === 'holy') {
+          icon = '✦';
+          labelColor = '#fef08a';
+          fxOverlay = `
+            <svg class="power-fx-svg holy-rays-svg" viewBox="0 0 300 28" preserveAspectRatio="none">
+              <defs>
+                <radialGradient id="holyGlareGrad" cx="35%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="40%" stop-color="#fde047" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="105" cy="14" rx="95" ry="12" fill="url(#holyGlareGrad)" />
+              <line x1="65" y1="2" x2="75" y2="26" stroke="#fef9c3" stroke-width="1.2" stroke-opacity="0.7" />
+              <line x1="105" y1="0" x2="105" y2="28" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.85" />
+              <line x1="145" y1="2" x2="135" y2="26" stroke="#fef9c3" stroke-width="1.2" stroke-opacity="0.7" />
+              <line x1="215" y1="3" x2="222" y2="25" stroke="#fde047" stroke-width="1.1" stroke-opacity="0.6" />
+            </svg>`;
+        }
+
+        return `
+          <div class="bar-wrap power-wrap power-${theme}">
+            <div class="bar-label"><span style="color:${labelColor};">${icon} ${t.label}</span><span style="color:${labelColor};">${t.val}%</span></div>
+            <div class="power-track-shell">
+              <div class="power-track-inner">
+                <div class="bar-fill ${t.color || ''}" style="width:${Math.min(100, t.val)}%"></div>
+              </div>
+              ${fxOverlay}
+            </div>
+          </div>`;
+      }).join('');
     } else {
       ambCard.style.display = 'none';
     }
@@ -2176,7 +2566,7 @@
         const totalMod = baseMod + gearBonus;
         const cls = totalMod > 0 ? 'skill-val' : totalMod < 0 ? 'skill-val neg' : 'skill-val zero';
         const sign = totalMod > 0 ? `+${totalMod}` : `${totalMod}`;
-        const bonusNote = gearBonus !== 0 ? `<span style="font-size:10px;color:var(--gold);">(${gearBonus > 0 ? '+' : ''}${gearBonus})</span>` : '';
+        const bonusNote = gearBonus !== 0 ? `<span class="skill-gear-bonus">(${gearBonus > 0 ? '+' : ''}${gearBonus})</span>` : '';
         const curXp = h.skillXp[name] || 0;
         const reqXp = getSkillXpReq(baseMod);
         const pct = Math.min(100, Math.round((curXp / reqXp) * 100));
@@ -2185,7 +2575,7 @@
           <div class="skill-row">
             <div class="skill-left">
               <span class="${cls}">${sign}</span>
-              <span>${name} ${bonusNote}</span>
+              <span class="skill-name">${name} ${bonusNote}</span>
             </div>
             <div class="skill-xp-wrap">
               <div class="skill-xp-bar"><div class="skill-xp-fill" style="width:${pct}%"></div></div>
@@ -3743,6 +4133,7 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     if (!text) return;
     const skill = document.getElementById('custom-skill').value;
     input.value = '';
+    input.blur();
     await prepareAndExecuteTurn(text, skill === 'No Roll' ? 'No Roll' : 'Custom', skill, 12, null);
   }
 
@@ -3924,7 +4315,7 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     const h = camp.hero;
     camp.worldClock = camp.worldClock || { day: 1, timeOfDay: "Morning", weather: "Clear" };
 
-    document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+    document.querySelectorAll('.choice-btn, .send-btn').forEach(b => b.disabled = true);
     document.getElementById('retry-banner').classList.remove('show');
 
     const streamBox = document.getElementById('streaming-box');
@@ -4288,7 +4679,7 @@ STRICT RULES:
       document.getElementById('retry-msg').textContent = `Connection failed (${err.message}). Your roll is preserved.`;
       document.getElementById('retry-banner').classList.add('show');
     } finally {
-      document.querySelectorAll('.choice-btn').forEach(b => b.disabled = false);
+      document.querySelectorAll('.choice-btn, .send-btn').forEach(b => b.disabled = false);
     }
   }
 
