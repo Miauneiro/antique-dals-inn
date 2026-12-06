@@ -29,6 +29,8 @@
       --red-bg: rgba(248, 113, 113, 0.12);
       --blue: #60a5fa;
       --blue-bg: rgba(96, 165, 250, 0.12);
+      --pink: #f472b6;
+      --pink-bg: rgba(244, 114, 182, 0.12);
       --font-medieval: 'Cinzel', 'MedievalSharp', Georgia, serif;
     }
 
@@ -186,6 +188,50 @@
     .badge-roll.fail { color: var(--red); }
     .badge-roll.noroll { color: var(--blue); }
 
+    /* Diegetic 4-Power Callout Banner */
+    .power-callout {
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(17, 21, 19, 0.95));
+      color: #fde68a;
+    }
+    .power-callout.aura { border-color: var(--red); background: linear-gradient(135deg, rgba(248, 113, 113, 0.14), rgba(17, 21, 19, 0.95)); color: #fecaca; }
+    .power-callout.magic { border-color: var(--purple); background: linear-gradient(135deg, rgba(192, 132, 252, 0.14), rgba(17, 21, 19, 0.95)); color: #e9d5ff; }
+    .power-callout.spirits { border-color: var(--blue); background: linear-gradient(135deg, rgba(96, 165, 250, 0.14), rgba(17, 21, 19, 0.95)); color: #bfdbfe; }
+    .power-callout-tag {
+      font-family: var(--font-medieval);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Permanent Story Milestone Card */
+    .milestone-card {
+      background: linear-gradient(145deg, rgba(45, 212, 191, 0.1), rgba(245, 158, 11, 0.08));
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .milestone-tag {
+      font-family: var(--font-medieval);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
     /* OOC Whisper Card */
     .ooc-card {
       background: rgba(192, 132, 252, 0.08);
@@ -264,7 +310,7 @@
     }
     .retry-banner.show { display: flex; }
 
-    /* Choices Dock (Compact ~26% height with smooth internal scrolling) */
+    /* Choices Dock (Compact ~27% height with smooth internal scrolling) */
     .choices-dock {
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -341,7 +387,6 @@
     .choice-btn:active { transform: scale(0.99); }
     .choice-btn:disabled { opacity: 0.5; pointer-events: none; }
 
-    /* Roll title is slightly bigger & sharper than the smaller choice text underneath */
     .choice-tag {
       font-family: var(--font-medieval);
       font-size: 11px;
@@ -399,6 +444,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 
     .hero-top { display: flex; gap: 12px; align-items: center; }
@@ -420,6 +466,7 @@
     .bar-fill.gold { background: var(--gold); }
     .bar-fill.purple { background: var(--purple); }
     .bar-fill.blue { background: var(--blue); }
+    .bar-fill.pink { background: var(--pink); }
 
     .skill-row {
       display: flex;
@@ -460,10 +507,87 @@
     }
     .quest-badge { cursor: pointer; }
     .qb-active { background: var(--gold-bg); color: var(--gold); }
-    .qb-completed, .att-invested, .att-warming { background: var(--emerald-bg); color: var(--emerald); }
+    .qb-completed, .att-invested, .att-warming, .att-devoted { background: var(--emerald-bg); color: var(--emerald); }
     .qb-failed, .att-hostile { background: var(--red-bg); color: var(--red); }
     .att-curious { background: var(--blue-bg); color: var(--blue); }
+    .att-partner { background: var(--pink-bg); color: var(--pink); border: 1px solid rgba(244,114,182,0.4); }
     .att-neutral { background: var(--surface-2); color: var(--muted); }
+
+    /* World Sub-Tabs (Map & Ledger | Beastpedia | Characterpedia) */
+    .subtab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .subtab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-family: var(--font-medieval);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .subtab-btn.active {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    /* Codex Cards (Beastpedia & Characterpedia) */
+    .codex-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .codex-card.tier-3 { border-color: rgba(45, 212, 191, 0.45); }
+    .codex-card.partner-card { border-color: var(--pink); }
+    .codex-top { display: flex; gap: 10px; align-items: flex-start; }
+    .codex-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .tier-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gold-bg);
+      color: var(--gold);
+    }
+    .tier-pill.t3 { background: var(--emerald-bg); color: var(--emerald); }
+    .tier-pill.t1 { background: var(--surface); color: var(--muted); }
+    .codex-locked {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-style: italic;
+      background: rgba(9, 11, 10, 0.45);
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+    .codex-stats-box {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: rgba(9, 11, 10, 0.55);
+      border-left: 2px solid var(--emerald);
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
 
     /* Fog-of-War Explored Map */
     .map-canvas {
@@ -675,6 +799,8 @@
       width: 100%;
       max-width: 400px;
       box-shadow: 0 0 36px rgba(245, 158, 11, 0.25);
+      max-height: 88dvh;
+      overflow-y: auto;
     }
     .death-box {
       background: linear-gradient(160deg, #281214 0%, #0d0a0b 100%);
@@ -761,13 +887,13 @@
       </div>
     </section>
 
-    <!-- TAB 2: HERO & SKILLS -->
+    <!-- TAB 2: HERO, COMPANIONS & SKILLS -->
     <section id="tab-hero" class="tab-panel">
       <div class="card">
         <div class="hero-top">
           <img id="sheet-avatar" class="hero-portrait" alt="Hero" />
           <div style="flex:1;">
-            <div style="font-size:19px;font-weight:700;" id="hero-name" style="font-family:var(--font-medieval);">Dal</div>
+            <div style="font-size:19px;font-weight:700;font-family:var(--font-medieval);" id="hero-name">Dal</div>
             <div style="font-size:12.5px;color:var(--emerald);" id="hero-subtitle">Holy Spiritblade · Level 2</div>
             <div style="font-size:11.5px;color:var(--muted);margin-top:3px;" id="hero-bio"></div>
           </div>
@@ -776,20 +902,29 @@
           <button id="paint-portrait-btn" class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="generateAiPortrait()">🎨 Paint AI Portrait</button>
           <button class="mini-btn" onclick="downloadHeroCardPng()">🪪 Share Hero Card</button>
           <button class="mini-btn" onclick="switchTab('settings')">📷 Photo</button>
+          <button id="recalibrate-btn" class="mini-btn" style="border-color:var(--gold);color:var(--gold);" onclick="recalibrateLongCampaignStats()" title="Normalize fast v9 leveling to long-campaign pace">⚖️ Tune Pace</button>
         </div>
         <div class="bar-wrap">
           <div class="bar-label"><span>Health (HP)</span><span id="sheet-hp-text">28 / 28</span></div>
           <div class="bar-track"><div id="sheet-hp-bar" class="bar-fill hp" style="width:100%"></div></div>
         </div>
         <div class="bar-wrap">
-          <div class="bar-label"><span>Experience (XP)</span><span id="sheet-xp-text">7 / 30</span></div>
-          <div class="bar-track"><div id="sheet-xp-bar" class="bar-fill" style="width:23%"></div></div>
+          <div class="bar-label"><span>Experience (XP)</span><span id="sheet-xp-text">7 / 113</span></div>
+          <div class="bar-track"><div id="sheet-xp-bar" class="bar-fill" style="width:6%"></div></div>
         </div>
       </div>
 
       <div class="card" id="ambition-card">
         <h3 id="ambition-title">Core Ambition & Progression</h3>
         <div id="ambition-bars"></div>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4;">
+          Each power grows independently (+1–3%) through fitting trials: martial training & runes (Aura), arcane study & ley-lines (Magic), rivers, forests & graveyards (Spirits), or churches & acts of mercy (Holy Power).
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Companions & Pets (Bond Progression)</h3>
+        <div id="hero-companions-list"></div>
       </div>
 
       <div id="skills-container"></div>
@@ -824,52 +959,86 @@
       </div>
     </section>
 
-    <!-- TAB 4: JOURNAL, MAP & WORLD -->
+    <!-- TAB 4: WORLD, BEASTPEDIA & CHARACTERPEDIA -->
     <section id="tab-journal" class="tab-panel">
-      <div class="card">
-        <h3>
-          <span>World Clock & Explored Map</span>
-          <span style="font-size:11px;color:var(--emerald);" id="world-clock-badge">Day 1 · Morning</span>
-        </h3>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="world-weather-display">Cold Marsh Mist</div>
-        <div class="map-canvas">
-          <svg id="world-map-svg" width="100%" height="110" viewBox="0 0 420 110"></svg>
+      <div class="subtab-bar">
+        <button class="subtab-btn active" id="subbtn-atlas" onclick="switchWorldSubtab('atlas')">🗺️ Map & Lore</button>
+        <button class="subtab-btn" id="subbtn-beasts" onclick="switchWorldSubtab('beasts')">🐺 Beastpedia</button>
+        <button class="subtab-btn" id="subbtn-chars" onclick="switchWorldSubtab('chars')">🎭 Characters</button>
+      </div>
+
+      <!-- Subtab 1: Atlas & Ledger -->
+      <div id="world-sub-atlas">
+        <div class="card">
+          <h3>
+            <span>World Clock & Explored Map</span>
+            <span style="font-size:11px;color:var(--emerald);" id="world-clock-badge">Day 1 · Morning</span>
+          </h3>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="world-weather-display">Cold Marsh Mist</div>
+          <div class="map-canvas">
+            <svg id="world-map-svg" width="100%" height="110" viewBox="0 0 420 110"></svg>
+          </div>
+          <div class="loc-chips" id="discovered-locations-list"></div>
         </div>
-        <div class="loc-chips" id="discovered-locations-list"></div>
-      </div>
 
-      <div class="card">
-        <h3>World Setting & Lore</h3>
-        <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:4px;" id="world-name-display"></div>
-        <p style="font-size:13px;color:var(--muted);line-height:1.5;" id="world-lore-display"></p>
-      </div>
+        <div class="card">
+          <h3>World Setting & Lore</h3>
+          <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:4px;" id="world-name-display"></div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.5;" id="world-lore-display"></p>
+        </div>
 
-      <div class="card">
-        <h3>
-          <span>Campaign Memory Ledger (Editable)</span>
-          <button class="mini-btn" style="color:var(--emerald);border-color:var(--emerald);" onclick="saveEditedMemory()">Save Notes</button>
-        </h3>
-        <div class="field" style="margin-bottom:0;">
-          <textarea id="memory-ledger-editor" rows="5" style="font-size:12.5px;line-height:1.5;"></textarea>
+        <div class="card">
+          <h3>
+            <span>Campaign Memory Ledger (Editable)</span>
+            <button class="mini-btn" style="color:var(--emerald);border-color:var(--emerald);" onclick="saveEditedMemory()">Save Notes</button>
+          </h3>
+          <div class="field" style="margin-bottom:0;">
+            <textarea id="memory-ledger-editor" rows="5" style="font-size:12.5px;line-height:1.5;"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Quests & Leads</span>
+            <span style="font-size:10px;color:var(--muted);">Tap badge to cycle status</span>
+          </h3>
+          <div id="quests-list"></div>
         </div>
       </div>
 
-      <div class="card">
-        <h3>Party & Companions</h3>
-        <div id="companions-list"></div>
+      <!-- Subtab 2: Progressive Beastpedia -->
+      <div id="world-sub-beasts" style="display:none;">
+        <div class="card">
+          <h3>
+            <span>Bestiary & Monster Lore</span>
+            <div style="display:flex;gap:4px;">
+              <button class="mini-btn" onclick="exportCodexMarkdown('beasts')" title="Download readable Markdown file">📄 .MD</button>
+              <button class="mini-btn" onclick="exportCodexJson()" title="Export Codex JSON">💾 JSON</button>
+            </div>
+          </h3>
+          <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
+            Entries unlock progressively from first sighting (<strong style="color:var(--text);">???</strong>) to full anatomy, weaknesses, and visual art prompts as you survive encounters.
+          </p>
+          <div id="beastpedia-list"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>
-          <span>Quests & Leads</span>
-          <span style="font-size:10px;color:var(--muted);">Tap badge to cycle status</span>
-        </h3>
-        <div id="quests-list"></div>
-      </div>
-
-      <div class="card">
-        <h3>NPC Relationships & Factions</h3>
-        <div id="npcs-list"></div>
+      <!-- Subtab 3: Progressive Characterpedia -->
+      <div id="world-sub-chars" style="display:none;">
+        <div class="card">
+          <h3>
+            <span>Characterpedia & Bonds</span>
+            <div style="display:flex;gap:4px;">
+              <button class="mini-btn" onclick="exportCodexMarkdown('chars')" title="Download readable Markdown file">📄 .MD</button>
+              <button class="mini-btn" onclick="document.getElementById('codex-import-file').click()" title="Import Codex JSON">📥 Import</button>
+              <input type="file" id="codex-import-file" accept=".json" style="display:none;" onchange="importCodexJson(event)" />
+            </div>
+          </h3>
+          <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
+            Recruiting NPCs into your party unlocks their full stats; deepening trust unlocks <strong style="color:var(--pink);">Devoted</strong> & <strong style="color:var(--pink);">Significant Other</strong> bonds.
+          </p>
+          <div id="characterpedia-list"></div>
+        </div>
       </div>
     </section>
 
@@ -884,15 +1053,15 @@
         <div class="field">
           <label>Story GM Model</label>
           <select id="model-select">
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Best Free Tier)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Best Quality · 20/day free + auto-fallback)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (High Quota · 500/day free)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 Free Tier)</option>
             <option value="gemini-3-flash-preview">gemini-3-flash-preview (Fast Free Tier)</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra Fast Free Tier)</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Legacy)</option>
           </select>
         </div>
         <button class="btn-primary" onclick="saveSettings()">Save API Settings</button>
         <p style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.4;">
-          Stored in IndexedDB + localStorage on your phone. Get a free key at <strong>aistudio.google.com/apikey</strong>.
+          Stored in IndexedDB + localStorage on your phone. If <code>gemini-3.8-flash</code> hits its 20/day free limit, the app automatically switches to <code>gemini-3.5-flash-lite</code> (500/day) mid-session.
         </p>
       </div>
 
@@ -1000,16 +1169,21 @@
         <option value="Two Handed">Brute: Two-Handed</option>
         <option value="Ranged">Brute: Ranged</option>
         <option value="Acrobatics">Thief: Acrobatics</option>
+        <option value="Sleight Of Hand">Thief: Sleight Of Hand</option>
         <option value="Stealth">Thief: Stealth</option>
         <option value="Lockpicking">Thief: Lockpicking</option>
         <option value="Destruction">Magician: Destruction</option>
         <option value="Regeneration">Magician: Regeneration</option>
         <option value="Necromancy">Magician: Necromancy</option>
         <option value="Alteration">Magician: Alteration</option>
+        <option value="Bloodmancy">Magician: Bloodmancy</option>
         <option value="Illusion">Magician: Illusion</option>
         <option value="Persuasion">Silver Tongue: Persuasion</option>
         <option value="Intimidation">Silver Tongue: Intimidation</option>
         <option value="Deception">Silver Tongue: Deception</option>
+        <option value="Performance">Silver Tongue: Performance</option>
+        <option value="Seduction">Silver Tongue: Seduction</option>
+        <option value="Bartering">Silver Tongue: Bartering</option>
       </select>
       <input type="text" id="custom-input" placeholder="Type custom action..." />
       <button class="send-btn" onclick="submitCustomAction()">Act</button>
@@ -1110,13 +1284,13 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN LEVEL-UP MILESTONE MODAL -->
+  <!-- CONTEXT-AWARE LEVEL-UP MILESTONE MODAL -->
   <div id="levelup-modal" class="modal-backdrop">
     <div class="lvlup-box">
       <div style="text-align:center;margin-bottom:14px;">
         <div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800;">MILESTONE REACHED</div>
         <h2 style="font-family:var(--font-medieval);font-size:21px;color:var(--text);margin:4px 0;" id="lvlup-heading">Level 3 Achieved!</h2>
-        <p style="font-size:12.5px;color:var(--muted);">Choose +1 Skill Rank and a Heroic Boon to forge your path.</p>
+        <p style="font-size:12px;color:var(--muted);" id="lvlup-context-note">Shaped by your recent deeds in the field.</p>
       </div>
 
       <div class="field">
@@ -1125,24 +1299,26 @@
       </div>
 
       <div class="field">
-        <label style="color:var(--gold);font-weight:700;">2. Choose Heroic Boon</label>
-        <button type="button" class="perk-card picked" id="perk-hp" onclick="selectLevelPerk('hp')">
-          <div style="font-weight:700;color:var(--red);">♥ Iron Constitution (+5 Max HP & Full Heal)</div>
-          <div style="font-size:11.5px;color:var(--muted);">Endure heavier blows in brutal encounters.</div>
-        </button>
-        <button type="button" class="perk-card" id="perk-ac" onclick="selectLevelPerk('ac')">
-          <div style="font-weight:700;color:var(--blue);">🛡 Battle Reflexes (+1 Permanent Base AC)</div>
-          <div style="font-size:11.5px;color:var(--muted);">Harder to strike in close quarters or ambush.</div>
-        </button>
-        <button type="button" class="perk-card" id="perk-power" onclick="selectLevelPerk('power')">
-          <div style="font-weight:700;color:var(--purple);">✨ Soul Resonance (+10% All Ambition Tracks)</div>
-          <div style="font-size:11.5px;color:var(--muted);">Deepen mastery over your inner powers.</div>
-        </button>
+        <label style="color:var(--gold);font-weight:700;">2. Choose Context-Earned Boon</label>
+        <div id="lvlup-perks-container"></div>
       </div>
 
       <button class="btn-primary" style="background:var(--gold);color:#1a1102;" onclick="confirmLevelUp()">
         Confirm Level Up
       </button>
+    </div>
+  </div>
+
+  <!-- COMPANION / PET LEVEL-UP MODAL -->
+  <div id="comp-levelup-modal" class="modal-backdrop">
+    <div class="lvlup-box" style="border-color:var(--emerald);">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:11px;letter-spacing:2px;color:var(--emerald);font-weight:800;">COMPANION BOND EVOLVED</div>
+        <h2 style="font-family:var(--font-medieval);font-size:20px;color:var(--text);margin:4px 0;" id="comp-lvlup-heading">Crystal Reached Level 2!</h2>
+        <p style="font-size:12px;color:var(--muted);">Choose a new instinct or bond trait earned alongside you.</p>
+      </div>
+      <div id="comp-perks-container"></div>
+      <button class="btn-primary" onclick="confirmCompanionLevelUp()">Confirm Companion Trait</button>
     </div>
   </div>
 
@@ -1162,9 +1338,44 @@
   </div>
 
 <script>
-  const APP_STORAGE_KEY = 'antique_dals_inn_v6';
+  const APP_STORAGE_KEY = 'antique_dals_inn_v10';
   const IDB_NAME = 'AntiqueDalsInnDB';
   const IDB_STORE = 'stateStore';
+
+  const VALID_SKILLS = [
+    "Ranged", "One Handed", "Two Handed",
+    "Acrobatics", "Sleight Of Hand", "Stealth", "Lockpicking",
+    "Destruction", "Regeneration", "Necromancy", "Alteration", "Bloodmancy", "Illusion",
+    "Deception", "Persuasion", "Performance", "Intimidation", "Seduction", "Bartering"
+  ];
+
+  const SKILL_ALIASES = {
+    "athletics": "One Handed",
+    "melee": "One Handed",
+    "swordsmanship": "One Handed",
+    "arcana": "Destruction",
+    "detect magic": "Alteration",
+    "aura": "Alteration",
+    "spirit": "Necromancy",
+    "holy": "Regeneration",
+    "medicine": "Regeneration",
+    "perception": "Acrobatics",
+    "investigation": "Sleight Of Hand",
+    "diplomacy": "Persuasion",
+    "speech": "Persuasion"
+  };
+
+  function normalizeSkillName(raw) {
+    if (!raw || raw === 'No Roll') return 'No Roll';
+    const exact = VALID_SKILLS.find(s => s.toLowerCase() === String(raw).trim().toLowerCase());
+    if (exact) return exact;
+    const alias = SKILL_ALIASES[String(raw).trim().toLowerCase()];
+    return alias || "One Handed";
+  }
+
+  function calcMaxXpForLevel(lvl) {
+    return Math.round(40 * Math.pow(Math.max(1, lvl), 1.5));
+  }
 
   function idbSave(data) {
     try {
@@ -1261,8 +1472,8 @@
       level: 2,
       hp: 28,
       maxHp: 28,
-      xp: 7,
-      maxXp: 30,
+      xp: 18,
+      maxXp: calcMaxXpForLevel(2),
       baseAc: 10,
       ac: 12,
       currencyName: "Crowns",
@@ -1297,15 +1508,74 @@
       { name: "Frida Quenby's Bounty Parchment", desc: "20 Silver alive · Flooded cellar of drowned wheelhouse", qty: 1, healPct: 0 }
     ],
     companions: [
-      { name: "Crystal", status: "Invested", desc: "A large, unusually strong and intelligent white-and-golden tomcat with blue eyes. Aristocratic and fastidious—despises swamp mud and filth. Only lets Dal pet him." }
+      {
+        name: "Crystal",
+        role: "Feline Familiar · Scout",
+        level: 1,
+        xp: 6,
+        maxXp: 20,
+        status: "Devoted",
+        traits: ["Marsh-Fastidious (+1 Trap & Ambush Sense)"],
+        desc: "A large, unusually strong and intelligent white-and-golden tomcat with blue eyes. Aristocratic and fastidious—despises swamp mud and filth. Only lets Dal pet him."
+      }
     ],
     quests: [
       { id: "q_frida", status: "active", title: "Bounty: Frida Quenby (20 Silver alive / 5 location)", desc: "Wanted for burning Master Hemlock's winter rye. Fled to the flooded cellar of the drowned wheelhouse two leagues up North Fen Road. Bring rope and don't listen to her words." },
       { id: "q_saltmarch", status: "active", title: "Saltmarch Outriders (10 Crowns / head)", desc: "Merchant guild bounty for proof of whatever is killing caravan outriders east in the Saltmarch without leaving tracks." }
     ],
-    npcs: [
-      { name: "Jasper Ingram", attitude: "Curious", trust: 55, desc: "Crosshaven drayman; warned of subterranean bog-crawlers." },
-      { name: "Old Greg", attitude: "Warming", trust: 65, desc: "Three-fingered tavernkeeper in Crosshaven." }
+    beastpedia: [
+      {
+        id: "beast_bog_crawler",
+        name: "Subterranean Bog-Crawler",
+        tier: 1,
+        habitat: "Northern Marshes · North Fen Road",
+        summary: "Blind, calf-sized peat burrowers described by Jasper Ingram. Said to erupt from waterlogged reed-mats when disturbed.",
+        weaknesses: "???",
+        stats: "???",
+        visualPrompt: "Calf-sized blind subterranean marsh crustacean-insectoid with mottled gray chitin, milky sensory pits, and barbed legs emerging from black peat.",
+        imageUrl: ""
+      }
+    ],
+    characterpedia: [
+      {
+        id: "char_old_greg",
+        name: "Old Greg",
+        tier: 2,
+        attitude: "Warming",
+        trust: 65,
+        isPartner: false,
+        locationFound: "Old Greg's Tavern, Crosshaven",
+        summary: "Three-fingered tavernkeeper in Crosshaven. Gruff, practical, and sharp-eyed; warned Dal to bring rope for Frida Quenby and not to listen to her silver tongue.",
+        stats: "Unlocks if recruited to party",
+        visualPrompt: "Weathered middle-aged tavernkeeper missing two fingers, stained linen apron, scarred knuckles, warm lantern light in a dark timber inn.",
+        imageUrl: ""
+      },
+      {
+        id: "char_jasper_ingram",
+        name: "Jasper Ingram",
+        tier: 2,
+        attitude: "Curious",
+        trust: 55,
+        isPartner: false,
+        locationFound: "Crosshaven Square",
+        summary: "Mud-splattered Crosshaven drayman who hauls freight along the fen dykes. Warned Dal about blind subterranean bog-crawlers lurking under the peat.",
+        stats: "Unlocks if recruited to party",
+        visualPrompt: "Stocky mud-stained wagon drayman in heavy wool cloak, wary eyes, standing beside a draft cart on a misty road.",
+        imageUrl: ""
+      },
+      {
+        id: "char_frida_quenby",
+        name: "Frida Quenby",
+        tier: 1,
+        attitude: "Hostile",
+        trust: 10,
+        isPartner: false,
+        locationFound: "Drowned Wheelhouse (Bounty Lead)",
+        summary: "Wanted herbalist accused of burning Master Hemlock's winter rye and setting three hounds on town guards. Rumored to wield persuasive words or strange hedge-magic.",
+        stats: "???",
+        visualPrompt: "Wild-haired swamp herbalist in soot-stained shawl surrounded by medicinal pouches and eerie marsh smoke.",
+        imageUrl: ""
+      }
     ],
     highlightTerms: {
       hero: ["Dal", "Crystal", "Natural 20", "Nat 20"],
@@ -1337,11 +1607,18 @@
   let appState = loadLocalSync();
   let selectedGenre = "Gritty Dark Fantasy";
   let pendingTurnPayload = null;
-  let selectedLevelPerk = 'hp';
+  let currentLevelBoons = [];
+  let selectedLevelBoonIdx = 0;
+  let pendingCompanionLevelUpIdx = -1;
+  let currentCompPerks = [];
+  let selectedCompPerkIdx = 0;
+
+  // Render cache to avoid re-running regex highlighting over old entries on every render
+  const entryHtmlCache = new Map();
 
   function loadLocalSync() {
     try {
-      for (const key of [APP_STORAGE_KEY, 'antique_dals_inn_v5', 'antique_dals_inn_v4', 'antique_dals_inn_v3', 'ogt_multiverse_v1']) {
+      for (const key of [APP_STORAGE_KEY, 'antique_dals_inn_v6', 'antique_dals_inn_v5', 'antique_dals_inn_v4', 'ogt_multiverse_v1']) {
         const raw = localStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -1352,6 +1629,49 @@
       }
     } catch (e) {}
     return normalizeAppState(null);
+  }
+
+  function hydrateCampaignDefaults(c) {
+    c.hero = c.hero || {};
+    c.hero.baseAc = Number(c.hero.baseAc || 10);
+    c.hero.maxXp = Math.max(calcMaxXpForLevel(c.hero.level || 1), Number(c.hero.maxXp || 40));
+    c.hero.skillXp = c.hero.skillXp || {};
+    c.hero.conditions = c.hero.conditions || [];
+    c.companions = (c.companions || []).map(comp => ({
+      role: comp.role || (comp.name === 'Crystal' ? 'Feline Familiar · Scout' : 'Party Ally'),
+      level: comp.level || 1,
+      xp: comp.xp || 4,
+      maxXp: comp.maxXp || 20,
+      traits: Array.isArray(comp.traits) ? comp.traits : (comp.name === 'Crystal' ? ['Marsh-Fastidious (+1 Trap & Ambush Sense)'] : ['Loyal Companion']),
+      ...comp
+    }));
+    c.beastpedia = c.beastpedia || (c.id === 'camp_dal_default' ? JSON.parse(JSON.stringify(DAL_CAMPAIGN.beastpedia)) : []);
+    if (!c.characterpedia) {
+      c.characterpedia = (c.npcs || []).map((n, i) => ({
+        id: 'char_' + i + '_' + n.name.toLowerCase().replace(/\W+/g, '_'),
+        name: n.name,
+        tier: 2,
+        attitude: n.attitude || 'Curious',
+        trust: typeof n.trust === 'number' ? n.trust : 50,
+        isPartner: false,
+        locationFound: c.worldName,
+        summary: n.desc || '',
+        stats: 'Unlocks if recruited to party',
+        visualPrompt: `Fantasy RPG portrait of ${n.name}: ${n.desc || ''}`,
+        imageUrl: ''
+      }));
+    }
+    // Deduplicate quests by normalized prefix
+    if (Array.isArray(c.quests)) {
+      const seen = new Set();
+      c.quests = c.quests.filter(q => {
+        const key = String(q.title || '').split('(')[0].trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+    return c;
   }
 
   function normalizeAppState(parsed) {
@@ -1366,12 +1686,12 @@
         ambientOn: false,
         ttsOn: false,
         activeCampaignId: DAL_CAMPAIGN.id,
-        campaigns: [JSON.parse(JSON.stringify(DAL_CAMPAIGN))]
+        campaigns: [hydrateCampaignDefaults(JSON.parse(JSON.stringify(DAL_CAMPAIGN)))]
       };
     }
     return {
       apiKey: parsed.apiKey || '',
-      model: parsed.model || 'gemini-3.8-flash',
+      model: parsed.model === 'gemini-2.5-flash' ? 'gemini-3.8-flash' : (parsed.model || 'gemini-3.8-flash'),
       gmPersona: parsed.gmPersona || 'tavernkeeper',
       ttsVoiceUri: parsed.ttsVoiceUri || '',
       openMenuOnBoot: parsed.openMenuOnBoot !== undefined ? !!parsed.openMenuOnBoot : true,
@@ -1379,8 +1699,74 @@
       ambientOn: !!parsed.ambientOn,
       ttsOn: !!parsed.ttsOn,
       activeCampaignId: parsed.activeCampaignId || parsed.campaigns[0].id,
-      campaigns: parsed.campaigns
+      campaigns: parsed.campaigns.map(hydrateCampaignDefaults)
     };
+  }
+
+  function saveAppState() {
+    idbSave(appState);
+    try {
+      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      try {
+        const lite = JSON.parse(JSON.stringify(appState));
+        lite.campaigns.forEach(c => {
+          (c.entries || []).forEach(ent => { ent.imageUrl = ''; });
+          (c.beastpedia || []).forEach(b => { b.imageUrl = ''; });
+          (c.characterpedia || []).forEach(ch => { ch.imageUrl = ''; });
+        });
+        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(lite));
+      } catch (e2) {}
+    }
+  }
+
+  function getActiveCampaign() {
+    return appState.campaigns.find(c => c.id === appState.activeCampaignId) || appState.campaigns[0];
+  }
+
+  // 1-Tap Recalibration for saves that leveled too fast under old v9 math
+  function recalibrateLongCampaignStats() {
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    if (!confirm(`Recalibrate ${h.name} to a balanced long-campaign pace (Level 2, ~25–30% powers) while keeping all your Round ${camp.round} story, loot, and locations?`)) return;
+
+    h.level = 2;
+    h.xp = 32;
+    h.maxXp = calcMaxXpForLevel(2);
+    h.maxHp = 28;
+    h.hp = Math.min(28, h.hp);
+    h.baseAc = 10;
+    recalculateAc(camp);
+
+    if (h.skills && h.skills.Brute && h.skills.Brute["One Handed"] > 7) {
+      h.skills.Brute["One Handed"] = 7;
+    }
+    if (Array.isArray(h.tracks)) {
+      const defaults = { aura: 28, magic: 22, spirits: 24, holy: 30 };
+      h.tracks.forEach(t => {
+        if (defaults[t.key] !== undefined) t.val = defaults[t.key];
+      });
+    }
+
+    // Ensure Bog-Crawler is logged in Beastpedia if encountered
+    if (camp.round >= 11 && !(camp.beastpedia || []).some(b => b.name.toLowerCase().includes('bog-crawler'))) {
+      camp.beastpedia.push({
+        id: 'beast_bog_crawler',
+        name: 'Subterranean Bog-Crawler',
+        tier: 2,
+        habitat: 'The Sucking Reeds · North Fen Road',
+        summary: 'Calf-sized blind peat-burrowers with gray chitin and milky sensory pits. Its marrow draws upon stagnant, curdled remnants of the Original Power.',
+        weaknesses: 'Vulnerable between sensory pits and along soft underbelly plates.',
+        stats: 'HP ~24 · Blind Tremorsense · Acidic Bile',
+        visualPrompt: 'Calf-sized blind subterranean marsh beast with cracked gray chitin and milky sensory nodes in black peat.',
+        imageUrl: ''
+      });
+    }
+
+    entryHtmlCache.clear();
+    saveAppState();
+    renderAll();
+    showToast('⚖️ Recalibrated to balanced long-campaign pace!');
   }
 
   function toggleMainMenuBoot() {
@@ -1405,27 +1791,20 @@
     return `Round ${camp.round} · Level ${h.level} ${h.archetype} (${h.hp}/${h.maxHp} HP) at ${loc}${clock ? ' on ' + clock : ''}${comp}.${questClause} ${latestBeat ? 'Latest: "' + latestBeat + '"' : ''}`;
   }
 
-  function saveAppState() {
-    idbSave(appState);
-    try {
-      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
-    } catch (e) {
-      try {
-        const lite = JSON.parse(JSON.stringify(appState));
-        lite.campaigns.forEach(c => {
-          (c.entries || []).forEach(ent => { ent.imageUrl = ''; });
-        });
-        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(lite));
-      } catch (e2) {}
-    }
-  }
-
-  function getActiveCampaign() {
-    return appState.campaigns.find(c => c.id === appState.activeCampaignId) || appState.campaigns[0];
-  }
-
   function escapeRegex(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function addUniqueHighlight(camp, bucket, term) {
+    if (!term || typeof term !== 'string') return;
+    const clean = term.trim();
+    if (clean.length < 3) return;
+    camp.highlightTerms = camp.highlightTerms || { hero: [], npc: [], lore: [] };
+    camp.highlightTerms[bucket] = camp.highlightTerms[bucket] || [];
+    if (!camp.highlightTerms[bucket].some(x => x.toLowerCase() === clean.toLowerCase())) {
+      camp.highlightTerms[bucket].push(clean);
+      entryHtmlCache.clear();
+    }
   }
 
   function highlightText(rawText, camp) {
@@ -1435,11 +1814,11 @@
       .replace(/>/g, "&gt;");
 
     const ht = camp.highlightTerms || { hero: [camp.hero.name], npc: [], lore: [] };
-    const allTerms = [
+    const allTerms = Array.from(new Set([
       ...(ht.hero || []),
       ...(ht.npc || []),
       ...(ht.lore || [])
-    ].filter(Boolean).sort((a, b) => b.length - a.length);
+    ].filter(Boolean))).sort((a, b) => b.length - a.length);
 
     if (allTerms.length === 0) return escaped;
     const regex = new RegExp(`\\b(${allTerms.map(escapeRegex).join('|')})\\b`, 'g');
@@ -1452,9 +1831,10 @@
   }
 
   function getBaseSkillModifier(camp, skillName) {
+    const norm = normalizeSkillName(skillName);
     for (const front of Object.keys(camp.hero.skills)) {
-      if (Object.prototype.hasOwnProperty.call(camp.hero.skills[front], skillName)) {
-        return camp.hero.skills[front][skillName];
+      if (Object.prototype.hasOwnProperty.call(camp.hero.skills[front], norm)) {
+        return camp.hero.skills[front][norm];
       }
     }
     return 0;
@@ -1462,8 +1842,9 @@
 
   function getGearSkillBonus(camp, skillName) {
     let bonus = 0;
+    const norm = normalizeSkillName(skillName).toLowerCase();
     (camp.equipped || []).forEach(eq => {
-      if (eq.bonusSkill && eq.bonusSkill.toLowerCase() === skillName.toLowerCase()) {
+      if (eq.bonusSkill && normalizeSkillName(eq.bonusSkill).toLowerCase() === norm) {
         bonus += Number(eq.bonusVal || 0);
       }
     });
@@ -1483,27 +1864,35 @@
   }
 
   function getSkillXpReq(baseVal) {
-    return Math.max(2, (Math.abs(baseVal) + 2) * 2);
+    return Math.max(3, (Math.abs(baseVal) + 3) * 2);
   }
 
   function awardSkillXp(camp, skillName, amount) {
     if (!skillName || skillName === 'No Roll') return;
+    const norm = normalizeSkillName(skillName);
     camp.hero.skillXp = camp.hero.skillXp || {};
     for (const front of Object.keys(camp.hero.skills)) {
-      if (Object.prototype.hasOwnProperty.call(camp.hero.skills[front], skillName)) {
-        const curBase = camp.hero.skills[front][skillName];
+      if (Object.prototype.hasOwnProperty.call(camp.hero.skills[front], norm)) {
+        const curBase = camp.hero.skills[front][norm];
         const req = getSkillXpReq(curBase);
-        const nextXp = (camp.hero.skillXp[skillName] || 0) + amount;
+        const nextXp = (camp.hero.skillXp[norm] || 0) + amount;
         if (nextXp >= req) {
-          camp.hero.skills[front][skillName] = curBase + 1;
-          camp.hero.skillXp[skillName] = nextXp - req;
-          showToast(`✨ Skill Rank Up! ${skillName} is now +${curBase + 1}!`);
+          camp.hero.skills[front][norm] = curBase + 1;
+          camp.hero.skillXp[norm] = nextXp - req;
+          showToast(`✨ Skill Rank Up! ${norm} is now +${curBase + 1}!`);
         } else {
-          camp.hero.skillXp[skillName] = nextXp;
+          camp.hero.skillXp[norm] = nextXp;
         }
         return;
       }
     }
+  }
+
+  function switchWorldSubtab(subName) {
+    ['atlas', 'beasts', 'chars'].forEach(k => {
+      document.getElementById(`world-sub-${k}`).style.display = (k === subName) ? 'block' : 'none';
+      document.getElementById(`subbtn-${k}`).classList.toggle('active', k === subName);
+    });
   }
 
   function renderWorldMap(camp) {
@@ -1553,6 +1942,161 @@
     prepareAndExecuteTurn(`Travel back along known paths toward ${locName}.`, 'No Roll', 'No Roll', 0, null);
   }
 
+  function renderCodex(camp) {
+    // Beastpedia
+    const beastsDiv = document.getElementById('beastpedia-list');
+    const beasts = camp.beastpedia || [];
+    if (beasts.length === 0) {
+      beastsDiv.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">No beasts or monsters documented yet. Explore the wilds to uncover entries.</div>`;
+    } else {
+      beastsDiv.innerHTML = beasts.map((b, idx) => {
+        const tier = b.tier || 1;
+        const tierLabel = tier >= 3 ? 'Tier III · Mastered' : tier === 2 ? 'Tier II · Studied' : 'Tier I · Sighting';
+        const tierCls = tier >= 3 ? 't3' : tier === 1 ? 't1' : '';
+        const thumb = b.imageUrl || makeAvatarSvg(b.name.slice(0, 6), '#2a1618', '#0d090a', '#f87171');
+        return `
+          <div class="codex-card ${tier >= 3 ? 'tier-3' : ''}">
+            <div class="codex-top">
+              <img src="${thumb}" class="codex-thumb" alt="${b.name}" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <strong style="font-family:var(--font-medieval);font-size:14px;color:var(--text);">${b.name}</strong>
+                  <span class="tier-pill ${tierCls}">${tierLabel}</span>
+                </div>
+                <div style="font-size:11px;color:var(--gold);margin-top:2px;">📍 ${b.habitat || 'Unknown Habitat'}</div>
+                <p style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:4px;">${b.summary}</p>
+              </div>
+            </div>
+            ${tier >= 2
+              ? `<div class="codex-stats-box"><strong>Weaknesses & Traits:</strong> ${b.weaknesses || '???'}<br/><strong>Combat Profile:</strong> ${tier >= 3 ? (b.stats || 'Documented') : '??? (Defeat or study further)'}</div>`
+              : `<div class="codex-locked">🔒 Weaknesses & Stats: ??? (Encounter or study this creature to unlock)</div>`}
+            <div style="margin-top:7px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:10px;color:var(--muted);">Art prompt saved</span>
+              <button class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="paintCodexEntry('beast', ${idx})">🎨 Paint Beast</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // Characterpedia
+    const charsDiv = document.getElementById('characterpedia-list');
+    const chars = camp.characterpedia || [];
+    if (chars.length === 0) {
+      charsDiv.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">No characters chronicled yet.</div>`;
+    } else {
+      charsDiv.innerHTML = chars.map((ch, idx) => {
+        const tier = ch.tier || 1;
+        const att = (ch.attitude || 'Neutral').toLowerCase();
+        const isPartner = !!ch.isPartner || att.includes('partner') || att.includes('significant');
+        const attCls = isPartner ? 'att-partner' : att.includes('invest') || att.includes('devot') ? 'att-invested' : att.includes('warm') ? 'att-warming' : att.includes('hostil') ? 'att-hostile' : att.includes('curio') ? 'att-curious' : 'att-neutral';
+        const attText = isPartner ? '❤️ Significant Other' : `${ch.attitude || 'Neutral'} (${ch.trust ?? 50}%)`;
+        const thumb = ch.imageUrl || makeAvatarSvg(ch.name.slice(0, 6), '#1f1633', '#0c0914', '#c084fc');
+        const canRomance = (ch.trust ?? 50) >= 80 && !isPartner;
+
+        return `
+          <div class="codex-card ${isPartner ? 'partner-card' : tier >= 3 ? 'tier-3' : ''}">
+            <div class="codex-top">
+              <img src="${thumb}" class="codex-thumb" alt="${ch.name}" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <strong style="font-family:var(--font-medieval);font-size:14px;color:var(--text);">${ch.name}</strong>
+                  <span class="att-badge ${attCls}">${attText}</span>
+                </div>
+                <div style="font-size:11px;color:var(--emerald);margin-top:2px;">📍 Met at: ${ch.locationFound || camp.worldName} · Tier ${tier}/3</div>
+                <p style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:4px;">${ch.summary}</p>
+              </div>
+            </div>
+            ${tier >= 3
+              ? `<div class="codex-stats-box"><strong>Party Stats & Role:</strong> ${ch.stats || 'Trusted Ally'}</div>`
+              : `<div class="codex-locked">🔒 Full Stats & Secrets: ??? (Recruit into party or build deeper trust to unlock)</div>`}
+            <div style="margin-top:7px;display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap;">
+              ${canRomance ? `<button class="mini-btn" style="border-color:var(--pink);color:var(--pink);" onclick="declareSignificantOther(${idx})">❤️ Confess / Bond</button>` : ''}
+              <button class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="paintCodexEntry('char', ${idx})">🎨 Paint Portrait</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  function declareSignificantOther(idx) {
+    const camp = getActiveCampaign();
+    const ch = camp.characterpedia[idx];
+    if (!ch) return;
+    if (!confirm(`Deepen your bond with ${ch.name} as ${camp.hero.name}'s Significant Other?`)) return;
+    ch.isPartner = true;
+    ch.attitude = 'Significant Other';
+    ch.tier = 3;
+    ch.trust = 100;
+    camp.entries.push({
+      isMilestone: true,
+      location: 'HEARTBOND · MILESTONE',
+      title: `Significant Other: ${ch.name}`,
+      narrative: [`${camp.hero.name} and ${ch.name} share an unspoken vow amidst a harsh world—standing together not merely as allies, but as partners.`]
+    });
+    entryHtmlCache.clear();
+    saveAppState();
+    renderAll();
+    showToast(`❤️ ${ch.name} is now ${camp.hero.name}'s Significant Other!`);
+  }
+
+  function buildEntryHtml(entry, idx, camp) {
+    const h = camp.hero;
+    if (entry.isMilestone) {
+      return `
+        <div class="milestone-card">
+          <div class="milestone-tag">★ ${entry.title}</div>
+          <div>${highlightText(entry.narrative.join(' '), camp)}</div>
+        </div>`;
+    }
+    if (entry.isOoc) {
+      return `
+        <div class="ooc-card">
+          <div class="ooc-label">💬 OOC Whisper · You asked: "${highlightText(entry.oocQuestion, camp)}"</div>
+          <div>${highlightText(entry.narrative.join(' '), camp)}</div>
+        </div>`;
+    }
+    let actionHtml = '';
+    if (entry.action) {
+      const cardCls = entry.action.isNoRoll ? 'action-card noroll' : (entry.action.success ? 'action-card' : 'action-card fail');
+      const badgeCls = entry.action.isNoRoll ? 'badge-roll noroll' : (entry.action.success ? 'badge-roll' : 'badge-roll fail');
+      actionHtml = `
+        <div class="${cardCls}">
+          <div class="action-card-top">
+            <span style="color:var(--emerald);">${h.name}</span>
+            <span class="${badgeCls}">${entry.action.badge}</span>
+          </div>
+          <div style="font-size:13.5px;">${highlightText(entry.action.text, camp)}</div>
+        </div>`;
+    }
+    let powerHtml = '';
+    if (entry.powerCallout && entry.powerCallout.text) {
+      const pKey = entry.powerCallout.power || 'holy';
+      powerHtml = `
+        <div class="power-callout ${pKey}">
+          <span class="power-callout-tag">✦ ${entry.powerCallout.label || 'Resonance Awakened'}</span>
+          <div>${highlightText(entry.powerCallout.text, camp)}</div>
+        </div>`;
+    }
+    const imgHtml = entry.imageUrl ? `<img src="${entry.imageUrl}" class="scene-illustration" alt="${entry.title}" />` : '';
+    const paras = entry.narrative.map(p => `<p>${highlightText(p, camp)}</p>`).join('');
+    const btnsHtml = `
+      <div class="scene-actions">
+        <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="paintScene(${idx})" title="Paint Scene">🎨</button>
+        <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="speakEntry(${idx})" title="Read Aloud">🔊</button>
+        ${idx < camp.entries.length - 1 ? `<button class="mini-btn" style="padding:2px 6px;font-size:10.5px;color:var(--gold);" onclick="forkTimeline(${idx})" title="Fork Alternate Timeline Here">⑂ Fork</button>` : ''}
+      </div>`;
+
+    return `
+      <div class="story-entry">
+        ${actionHtml}
+        <div class="scene-header"><span>${entry.location}</span>${btnsHtml}</div>
+        <div class="scene-title">${entry.title}</div>
+        ${imgHtml}
+        ${paras}
+        ${powerHtml}
+      </div>`;
+  }
+
   function renderAll() {
     const camp = getActiveCampaign();
     const h = camp.hero;
@@ -1596,6 +2140,31 @@
     } else {
       ambCard.style.display = 'none';
     }
+
+    // Companions & Pets on Hero Tab
+    const heroCompDiv = document.getElementById('hero-companions-list');
+    heroCompDiv.innerHTML = (camp.companions || []).length > 0
+      ? camp.companions.map(c => {
+          const cLvl = c.level || 1;
+          const cXp = c.xp || 0;
+          const cMax = c.maxXp || 20;
+          const cPct = Math.min(100, Math.round((cXp / cMax) * 100));
+          const traitsHtml = (c.traits || []).map(tr => `<span class="cond-pill" style="background:var(--emerald-bg);color:var(--emerald);border-color:rgba(45,212,191,0.35);">🐾 ${tr}</span>`).join(' ');
+          return `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-family:var(--font-medieval);font-size:15px;color:var(--emerald);">${c.name} · Lvl ${cLvl}</strong>
+                <span style="font-size:11px;color:var(--gold);">${c.role || 'Companion'} (${c.status || 'Loyal'})</span>
+              </div>
+              <p style="font-size:12.5px;color:var(--muted);line-height:1.45;margin:4px 0;">${c.desc}</p>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin:5px 0;">${traitsHtml}</div>
+              <div class="bar-wrap" style="margin-top:4px;">
+                <div class="bar-label"><span>Bond & Instinct XP</span><span>${cXp} / ${cMax}</span></div>
+                <div class="bar-track"><div class="bar-fill gold" style="width:${cPct}%"></div></div>
+              </div>
+            </div>`;
+        }).join('')
+      : `<div style="font-size:13px;color:var(--muted);">Traveling solo.</div>`;
 
     // Skills with XP Progress Bars
     const skillsDiv = document.getElementById('skills-container');
@@ -1679,7 +2248,7 @@
       if (item.healPct > 0) {
         actionBtns += `<button class="mini-btn" style="border-color:var(--emerald);color:var(--emerald);" onclick="useConsumable(${idx})">Use</button>`;
       }
-      if (item.equipStat) {
+      if (item.equipStat && item.equipStat !== 'None') {
         actionBtns += `<button class="mini-btn" style="border-color:var(--gold);color:var(--gold);" onclick="equipFromInventory(${idx})">Equip</button>`;
       }
       actionBtns += `<button class="mini-btn" style="color:var(--muted);" onclick="dropItem(${idx})" title="Drop">✕</button>`;
@@ -1694,22 +2263,15 @@
         </div>`;
     });
 
-    // Journal, Map & World
+    // Journal, Map, Beastpedia & Characterpedia
     document.getElementById('world-clock-badge').textContent = `Day ${camp.worldClock.day} · ${camp.worldClock.timeOfDay}`;
     document.getElementById('world-weather-display').textContent = `Weather: ${camp.worldClock.weather} · Current: ${camp.currentLocation || camp.worldName}`;
     renderWorldMap(camp);
+    renderCodex(camp);
 
     document.getElementById('world-name-display').textContent = `${camp.worldName} (${camp.genre})`;
     document.getElementById('world-lore-display').textContent = camp.worldLore;
     document.getElementById('memory-ledger-editor').value = camp.memoryLedger || "";
-
-    document.getElementById('companions-list').innerHTML = (camp.companions || []).length > 0
-      ? camp.companions.map(c => `
-          <div style="margin-bottom:8px;">
-            <div style="font-weight:700;color:var(--emerald);font-size:14.5px;">${c.name} <span style="font-size:11px;color:var(--gold);">(${c.status})</span></div>
-            <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px;">${c.desc}</p>
-          </div>`).join('')
-      : `<div style="font-size:13px;color:var(--muted);">Traveling solo.</div>`;
 
     document.getElementById('quests-list').innerHTML = (camp.quests || []).map((q, qi) => {
       const st = q.status || 'active';
@@ -1723,64 +2285,17 @@
         </div>`;
     }).join('');
 
-    document.getElementById('npcs-list').innerHTML = (camp.npcs || []).length > 0
-      ? camp.npcs.map(n => {
-          const att = (n.attitude || 'Neutral').toLowerCase();
-          const attCls = att.includes('invest') ? 'att-invested' : att.includes('warm') ? 'att-warming' : att.includes('hostil') ? 'att-hostile' : att.includes('curio') ? 'att-curious' : 'att-neutral';
-          const trustPct = typeof n.trust === 'number' ? n.trust : 50;
-          return `
-            <div class="item-row">
-              <div style="flex:1;">
-                <div><strong>${n.name}</strong><span class="att-badge ${attCls}">${n.attitude || 'Neutral'} (${trustPct}%)</span></div>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px;">${n.desc}</div>
-              </div>
-            </div>`;
-        }).join('')
-      : `<div style="font-size:13px;color:var(--muted);">No notable NPCs met yet.</div>`;
-
-    // Story Feed
+    // Cached Story Feed rendering
     const feed = document.getElementById('story-feed');
-    feed.innerHTML = '';
-    camp.entries.forEach((entry, idx) => {
-      if (entry.isOoc) {
-        feed.innerHTML += `
-          <div class="ooc-card">
-            <div class="ooc-label">💬 OOC Whisper · You asked: "${highlightText(entry.oocQuestion, camp)}"</div>
-            <div>${highlightText(entry.narrative.join(' '), camp)}</div>
-          </div>`;
-        return;
-      }
-      let actionHtml = '';
-      if (entry.action) {
-        const cardCls = entry.action.isNoRoll ? 'action-card noroll' : (entry.action.success ? 'action-card' : 'action-card fail');
-        const badgeCls = entry.action.isNoRoll ? 'badge-roll noroll' : (entry.action.success ? 'badge-roll' : 'badge-roll fail');
-        actionHtml = `
-          <div class="${cardCls}">
-            <div class="action-card-top">
-              <span style="color:var(--emerald);">${h.name}</span>
-              <span class="${badgeCls}">${entry.action.badge}</span>
-            </div>
-            <div style="font-size:13.5px;">${highlightText(entry.action.text, camp)}</div>
-          </div>`;
-      }
-      const imgHtml = entry.imageUrl ? `<img src="${entry.imageUrl}" class="scene-illustration" alt="${entry.title}" />` : '';
-      const paras = entry.narrative.map(p => `<p>${highlightText(p, camp)}</p>`).join('');
-      const btnsHtml = `
-        <div class="scene-actions">
-          <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="paintScene(${idx})" title="Paint Scene">🎨</button>
-          <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="speakEntry(${idx})" title="Read Aloud">🔊</button>
-          ${idx < camp.entries.length - 1 ? `<button class="mini-btn" style="padding:2px 6px;font-size:10.5px;color:var(--gold);" onclick="forkTimeline(${idx})" title="Fork Alternate Timeline Here">⑂ Fork</button>` : ''}
-        </div>`;
-
-      feed.innerHTML += `
-        <div class="story-entry">
-          ${actionHtml}
-          <div class="scene-header"><span>${entry.location}</span>${btnsHtml}</div>
-          <div class="scene-title">${entry.title}</div>
-          ${imgHtml}
-          ${paras}
-        </div>`;
+    const isLastForkHidden = camp.entries.length;
+    const htmlChunks = camp.entries.map((entry, idx) => {
+      const cacheKey = `${camp.id}_${idx}_${entry.title}_${entry.imageUrl ? 1 : 0}_${idx === isLastForkHidden - 1 ? 1 : 0}`;
+      if (entryHtmlCache.has(cacheKey)) return entryHtmlCache.get(cacheKey);
+      const html = buildEntryHtml(entry, idx, camp);
+      entryHtmlCache.set(cacheKey, html);
+      return html;
     });
+    feed.innerHTML = htmlChunks.join('');
 
     // Active Combat HUD & Quick Consumables
     const combatHud = document.getElementById('combat-hud');
@@ -1819,7 +2334,8 @@
     grid.innerHTML = '';
     camp.choices.forEach((ch, idx) => {
       const isNoRoll = ch.front === 'No Roll' || ch.skill === 'No Roll';
-      const mod = isNoRoll ? 0 : getTotalSkillModifier(camp, ch.skill);
+      const cleanSkill = isNoRoll ? 'No Roll' : normalizeSkillName(ch.skill);
+      const mod = isNoRoll ? 0 : getTotalSkillModifier(camp, cleanSkill);
       const sign = mod >= 0 ? `+${mod}` : `${mod}`;
       let tagCls = 'tag-noroll';
       if (ch.front === 'Brute') tagCls = 'tag-brute';
@@ -1829,7 +2345,7 @@
 
       const tagLabel = isNoRoll
         ? (ch.presetNat ? 'Queued Nat 20 · No Roll' : 'No Roll · Direct Action')
-        : `${ch.front} · ${ch.skill} (${sign}) · DC ${ch.dc}`;
+        : `${ch.front} · ${cleanSkill} (${sign}) · DC ${ch.dc}`;
 
       grid.innerHTML += `
         <button class="choice-btn" onclick="selectChoice(${idx})">
@@ -1862,10 +2378,287 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2800);
+    setTimeout(() => t.classList.remove('show'), 2900);
   }
 
-  // 1. OOC "Ask the GM" & Skill Respec Modal
+  // Context-Aware Level-Up Milestone Overlay
+  function buildContextLevelBoons(camp) {
+    const recentActions = camp.entries.slice(-3).map(e => (e.action?.text || '') + ' ' + (e.narrative || []).join(' ')).join(' ').toLowerCase();
+    const boons = [];
+
+    if (recentActions.includes('sword') || recentActions.includes('blade') || recentActions.includes('strike') || recentActions.includes('cleave') || recentActions.includes('pommel')) {
+      boons.push({
+        id: 'blade_edge',
+        color: 'var(--red)',
+        title: '⚔️ Battle-Tempered Edge (+3 Max HP & +1 One Handed XP)',
+        desc: 'Earned from recent steel-to-flesh combat in the field.',
+        apply: (c) => { c.hero.maxHp += 3; c.hero.hp = c.hero.maxHp; awardSkillXp(c, 'One Handed', 3); }
+      });
+    } else {
+      boons.push({
+        id: 'iron_grit',
+        color: 'var(--red)',
+        title: '♥ Survivor’s Constitution (+4 Max HP & Full Heal)',
+        desc: 'Hardened endurance against harsh elements and ambushes.',
+        apply: (c) => { c.hero.maxHp += 4; c.hero.hp = c.hero.maxHp; }
+      });
+    }
+
+    if (recentActions.includes('church') || recentActions.includes('prayer') || recentActions.includes('holy') || recentActions.includes('help') || recentActions.includes('mercy')) {
+      boons.push({
+        id: 'holy_grace',
+        color: 'var(--gold)',
+        title: '✦ Sanctified Vessel (+3% Holy Power Resonance)',
+        desc: 'The holy light answers your devotion and mercy.',
+        apply: (c) => {
+          const t = (c.hero.tracks || []).find(x => x.key === 'holy');
+          if (t) t.val = Math.min(100, t.val + 3);
+        }
+      });
+    } else if (recentActions.includes('spirit') || recentActions.includes('marsh') || recentActions.includes('grave') || recentActions.includes('forest') || recentActions.includes('river')) {
+      boons.push({
+        id: 'spirit_attune',
+        color: 'var(--blue)',
+        title: '👻 Liminal Sight (+3% Spirits Resonance)',
+        desc: 'Communing with wild, haunted waters sharpens your spirit-sense.',
+        apply: (c) => {
+          const t = (c.hero.tracks || []).find(x => x.key === 'spirits');
+          if (t) t.val = Math.min(100, t.val + 3);
+        }
+      });
+    } else {
+      boons.push({
+        id: 'battle_reflex',
+        color: 'var(--blue)',
+        title: '🛡 Battle Reflexes (+1 Permanent Base AC)',
+        desc: 'Quick footwork and defensive awareness in close quarters.',
+        apply: (c) => { c.hero.baseAc = Number(c.hero.baseAc || 10) + 1; recalculateAc(c); }
+      });
+    }
+
+    boons.push({
+      id: 'companion_bond',
+      color: 'var(--emerald)',
+      title: '🐾 Kindred Instinct (+5 Companion Bond XP & +2 Max HP)',
+      desc: 'Deepen trust with your companion while toughening your stride.',
+      apply: (c) => {
+        c.hero.maxHp += 2;
+        c.hero.hp = c.hero.maxHp;
+        if (c.companions && c.companions[0]) c.companions[0].xp = (c.companions[0].xp || 0) + 5;
+      }
+    });
+
+    return boons;
+  }
+
+  function openLevelUpModal() {
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    document.getElementById('lvlup-heading').textContent = `Level ${h.level} Achieved!`;
+    const sel = document.getElementById('lvlup-skill-select');
+    sel.innerHTML = '';
+    for (const [front, skills] of Object.entries(h.skills)) {
+      for (const [name, mod] of Object.entries(skills)) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `${front}: ${name} (currently ${mod >= 0 ? '+' : ''}${mod})`;
+        sel.appendChild(opt);
+      }
+    }
+
+    currentLevelBoons = buildContextLevelBoons(camp);
+    selectedLevelBoonIdx = 0;
+    const container = document.getElementById('lvlup-perks-container');
+    container.innerHTML = currentLevelBoons.map((b, i) => `
+      <button type="button" class="perk-card ${i === 0 ? 'picked' : ''}" id="lvlboon-${i}" onclick="selectLevelBoon(${i})">
+        <div style="font-weight:700;color:${b.color};">${b.title}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${b.desc}</div>
+      </button>
+    `).join('');
+
+    document.getElementById('levelup-modal').classList.add('open');
+  }
+
+  function selectLevelBoon(idx) {
+    selectedLevelBoonIdx = idx;
+    currentLevelBoons.forEach((_, i) => {
+      const el = document.getElementById(`lvlboon-${i}`);
+      if (el) el.classList.toggle('picked', i === idx);
+    });
+  }
+
+  function confirmLevelUp() {
+    const camp = getActiveCampaign();
+    const h = camp.hero;
+    const chosenSkill = document.getElementById('lvlup-skill-select').value;
+    for (const front of Object.keys(h.skills)) {
+      if (Object.prototype.hasOwnProperty.call(h.skills[front], chosenSkill)) {
+        h.skills[front][chosenSkill] += 1;
+        break;
+      }
+    }
+    const chosenBoon = currentLevelBoons[selectedLevelBoonIdx];
+    if (chosenBoon && typeof chosenBoon.apply === 'function') {
+      chosenBoon.apply(camp);
+    }
+
+    // Append permanent milestone card in the story feed
+    camp.entries.push({
+      isMilestone: true,
+      location: 'CHRONICLE MILESTONE',
+      title: `${h.name} Reached Level ${h.level}`,
+      narrative: [`Allocated +1 ${chosenSkill} and unlocked ${chosenBoon ? chosenBoon.title.replace(/^[^\w]+/, '') : 'Heroic Grit'}.`]
+    });
+    entryHtmlCache.clear();
+
+    document.getElementById('levelup-modal').classList.remove('open');
+    saveAppState();
+    renderAll();
+    const main = document.getElementById('main-scroll');
+    main.scrollTop = main.scrollHeight;
+    showToast(`Level ${h.level} build logged to chronicle!`);
+  }
+
+  // Companion / Pet Level-Up Modal (Crystal & Party)
+  function openCompanionLevelUp(compIdx) {
+    const camp = getActiveCampaign();
+    const comp = camp.companions[compIdx];
+    if (!comp) return;
+    pendingCompanionLevelUpIdx = compIdx;
+    document.getElementById('comp-lvlup-heading').textContent = `${comp.name} Reached Level ${comp.level}!`;
+
+    const isCrystal = comp.name.toLowerCase() === 'crystal';
+    currentCompPerks = isCrystal ? [
+      {
+        title: '🐾 Keen Marsh-Whiskers (+1 Trap, Ambush & Stealth Sense)',
+        desc: 'Crystal’s ears twitch at the faintest ripple beneath peat or floorboards.',
+        trait: 'Keen Marsh-Whiskers (+1 Ambush Sense)',
+        apply: (c) => { awardSkillXp(c, 'Stealth', 2); }
+      },
+      {
+        title: '⚡ Aristocratic Pounce (Flanking Distraction in Combat)',
+        desc: 'Crystal lunges at enemy eyes and ankles, creating openings for Dal’s blade.',
+        trait: 'Aristocratic Pounce (Combat Flanking)',
+        apply: (c) => { awardSkillXp(c, 'One Handed', 2); }
+      },
+      {
+        title: '✨ Spirit-Touched Coat (+2% Spirits Resonance)',
+        desc: 'Crystal’s blue eyes pierce lingering spirits and unseen wards.',
+        trait: 'Spirit-Touched Coat (+2% Spirits)',
+        apply: (c) => {
+          const t = (c.hero.tracks || []).find(x => x.key === 'spirits');
+          if (t) t.val = Math.min(100, t.val + 2);
+        }
+      }
+    ] : [
+      {
+        title: '🛡️ Shield-Brother Guard (+1 Party Defense)',
+        desc: 'Watches your blindside during chaotic skirmishes.',
+        trait: 'Shield-Brother Guard (+1 Defense)',
+        apply: (c) => { c.hero.maxHp += 2; c.hero.hp = Math.min(c.hero.maxHp, c.hero.hp + 2); }
+      },
+      {
+        title: '🗣️ Seasoned Back-Up (+1 Persuasion & Intimidation XP)',
+        desc: 'Lends weight to your words in tense negotiations.',
+        trait: 'Seasoned Back-Up (+Social Support)',
+        apply: (c) => { awardSkillXp(c, 'Persuasion', 2); }
+      }
+    ];
+
+    selectedCompPerkIdx = 0;
+    document.getElementById('comp-perks-container').innerHTML = currentCompPerks.map((p, i) => `
+      <button type="button" class="perk-card ${i === 0 ? 'picked' : ''}" id="compboon-${i}" onclick="selectCompBoon(${i})">
+        <div style="font-weight:700;color:var(--emerald);">${p.title}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${p.desc}</div>
+      </button>
+    `).join('');
+
+    document.getElementById('comp-levelup-modal').classList.add('open');
+  }
+
+  function selectCompBoon(idx) {
+    selectedCompPerkIdx = idx;
+    currentCompPerks.forEach((_, i) => {
+      const el = document.getElementById(`compboon-${i}`);
+      if (el) el.classList.toggle('picked', i === idx);
+    });
+  }
+
+  function confirmCompanionLevelUp() {
+    const camp = getActiveCampaign();
+    const comp = camp.companions[pendingCompanionLevelUpIdx];
+    const perk = currentCompPerks[selectedCompPerkIdx];
+    if (comp && perk) {
+      comp.traits = comp.traits || [];
+      comp.traits.push(perk.trait);
+      if (typeof perk.apply === 'function') perk.apply(camp);
+      camp.entries.push({
+        isMilestone: true,
+        location: 'COMPANION BOND · MILESTONE',
+        title: `${comp.name} Reached Level ${comp.level}`,
+        narrative: [`${comp.name} gained a new instinct: ${perk.trait}.`]
+      });
+      entryHtmlCache.clear();
+    }
+    document.getElementById('comp-levelup-modal').classList.remove('open');
+    saveAppState();
+    renderAll();
+    showToast(`🐾 ${comp ? comp.name : 'Companion'} evolved!`);
+  }
+
+  // Export & Import Codex (Beastpedia & Characterpedia as Markdown or JSON)
+  function exportCodexMarkdown(kind) {
+    const camp = getActiveCampaign();
+    let md = `# ${camp.worldName} — ${kind === 'beasts' ? 'Beastpedia' : 'Characterpedia'}\n_Exported at Round ${camp.round}_\n\n`;
+    if (kind === 'beasts') {
+      (camp.beastpedia || []).forEach(b => {
+        md += `## ${b.name} (Tier ${b.tier || 1})\n- **Habitat:** ${b.habitat || 'Unknown'}\n- **Observation:** ${b.summary}\n- **Weaknesses:** ${b.tier >= 2 ? (b.weaknesses || 'Unknown') : '???'}\n- **Combat Stats:** ${b.tier >= 3 ? (b.stats || 'Unknown') : '???'}\n- **Visual Prompt:** ${b.visualPrompt || ''}\n\n`;
+      });
+    } else {
+      (camp.characterpedia || []).forEach(c => {
+        md += `## ${c.name} (${c.isPartner ? 'Significant Other' : c.attitude || 'Neutral'} · ${c.trust ?? 50}%)\n- **Met At:** ${c.locationFound || camp.worldName}\n- **Notes:** ${c.summary}\n- **Stats:** ${c.tier >= 3 ? (c.stats || 'Ally') : '???'}\n- **Visual Prompt:** ${c.visualPrompt || ''}\n\n`;
+      });
+    }
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dals-inn-${kind}-r${camp.round}.md`;
+    a.click();
+    showToast(`📄 Exported ${kind}.md!`);
+  }
+
+  function exportCodexJson() {
+    const camp = getActiveCampaign();
+    const payload = { beastpedia: camp.beastpedia || [], characterpedia: camp.characterpedia || [] };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dals-inn-codex-r${camp.round}.json`;
+    a.click();
+    showToast('💾 Exported Codex JSON!');
+  }
+
+  function importCodexJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const camp = getActiveCampaign();
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.beastpedia)) camp.beastpedia = data.beastpedia;
+        if (Array.isArray(data.characterpedia)) camp.characterpedia = data.characterpedia;
+        saveAppState();
+        renderAll();
+        showToast('📥 Codex imported!');
+      } catch (err) {
+        showToast('Invalid Codex JSON');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // OOC "Ask the GM" & Skill Respec Modal
   function openOocModal() {
     document.getElementById('ooc-reply-box').style.display = 'none';
     document.getElementById('ooc-modal').classList.add('open');
@@ -1914,11 +2707,11 @@
     const camp = getActiveCampaign();
     const h = camp.hero;
     const prompt = `You are the Game Master for The Antique Dal's Inn responding OUT-OF-CHARACTER (OOC) to the player. Do NOT advance the story turn.
-CURRENT HERO: ${h.name} (${h.archetype}, Level ${h.level}, HP ${h.hp}/${h.maxHp}, ${h.currency} ${h.currencyName}).
+HERO: ${h.name} (${h.archetype}, Level ${h.level}, HP ${h.hp}/${h.maxHp}, ${h.currency} ${h.currencyName}).
 SKILLS: ${JSON.stringify(h.skills)}
 WORLD & MEMORY: ${camp.worldName} — ${camp.memoryLedger}
 PLAYER OOC MESSAGE: "${q}"
-Answer clearly and concisely in "gmReply". If the player requested a valid skill respec or mechanical tweak, populate "skillAdjustments" (e.g. [{"skillName": "Necromancy", "delta": -2}, {"skillName": "Destruction", "delta": 2}]), "hpDelta", "currencyDelta", or "updatedMemoryLedger" (or return empty string/0/[] if no changes needed).`;
+Answer concisely in "gmReply". If the player requested a valid skill respec or tweak, populate "skillAdjustments" using ONLY valid skills (${VALID_SKILLS.join(', ')}).`;
 
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
@@ -1940,9 +2733,10 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
 
       if (Array.isArray(res.skillAdjustments)) {
         res.skillAdjustments.forEach(adj => {
+          const norm = normalizeSkillName(adj.skillName);
           for (const front of Object.keys(h.skills)) {
-            if (Object.prototype.hasOwnProperty.call(h.skills[front], adj.skillName)) {
-              h.skills[front][adj.skillName] += Number(adj.delta || 0);
+            if (Object.prototype.hasOwnProperty.call(h.skills[front], norm)) {
+              h.skills[front][norm] += Number(adj.delta || 0);
             }
           }
         });
@@ -1972,7 +2766,7 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
     }
   }
 
-  // 2. Death Save & Inn Respawn Loop (0 HP Consequence)
+  // Death Save & Inn Respawn Loop (0 HP Consequence)
   function triggerDeathSaveModal() {
     const camp = getActiveCampaign();
     document.getElementById('death-heading').textContent = `${camp.hero.name} Has Fallen!`;
@@ -2007,7 +2801,7 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
         location: (camp.currentLocation || camp.worldName).toUpperCase(),
         title: "Back From the Brink",
         action: { isNoRoll: false, success: true, badge: `Death Save (${total}/12)`, text: "Fight off the encroaching darkness and stagger upright." },
-        narrative: [`Through sheer grit and a flicker of inner grace, ${h.name} gasps back to consciousness in the dirt, bruised and bleeding (` + recoverHp + ` HP), refusing to yield the field.`]
+        narrative: [`Through sheer grit and a flicker of inner grace, ${h.name} gasps back to consciousness in the dirt, bruised and bleeding (${recoverHp} HP), refusing to yield the field.`]
       });
     } else {
       const safeHub = (camp.locations && camp.locations.length > 0) ? camp.locations[0].name : "Old Greg's Tavern";
@@ -2038,11 +2832,11 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
     }, 1700);
   }
 
-  // 3. Shareable Campaign Seed & Illustrated Hero Card PNG
+  // Shareable Campaign Seed & Illustrated Hero Card PNG
   function copyShareSeed() {
     const camp = getActiveCampaign();
     const seedObj = {
-      v: 6,
+      v: 10,
       worldName: camp.worldName,
       genre: camp.genre,
       worldLore: camp.worldLore,
@@ -2052,7 +2846,8 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
       spells: camp.spells,
       companions: camp.companions,
       quests: camp.quests,
-      npcs: camp.npcs,
+      beastpedia: camp.beastpedia,
+      characterpedia: camp.characterpedia,
       opening: camp.entries[camp.entries.length - 1],
       choices: camp.choices
     };
@@ -2073,7 +2868,7 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
     try {
       const jsonStr = decodeURIComponent(escape(atob(raw.trim().slice(9))));
       const s = JSON.parse(jsonStr);
-      const newCamp = {
+      const newCamp = hydrateCampaignDefaults({
         id: 'camp_seed_' + Date.now(),
         worldName: s.worldName || 'Shared Realm',
         genre: s.genre || 'Gritty Dark Fantasy',
@@ -2092,12 +2887,13 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
         inventory: [{ name: 'Traveler Draught', desc: 'Restores +25% HP', qty: 1, healPct: 0.25 }],
         companions: s.companions || [],
         quests: s.quests || [],
-        npcs: s.npcs || [],
-        highlightTerms: { hero: [s.hero?.name], npc: (s.npcs || []).map(n => n.name), lore: [s.worldName] },
+        beastpedia: s.beastpedia || [],
+        characterpedia: s.characterpedia || [],
+        highlightTerms: { hero: [s.hero?.name], npc: (s.characterpedia || []).map(n => n.name), lore: [s.worldName] },
         entries: s.opening ? [{ ...s.opening, imageUrl: '' }] : [],
         choices: s.choices || DAL_CAMPAIGN.choices,
         historySnapshots: []
-      };
+      });
       appState.campaigns.unshift(newCamp);
       appState.activeCampaignId = newCamp.id;
       saveAppState();
@@ -2149,7 +2945,6 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
       ctx.fillText(`HP ${h.hp}/${h.maxHp}  |  AC ${h.ac}  |  ${h.currency} ${h.currencyName}  |  Round ${camp.round}`, 176, 134);
       ctx.fillText(`Realm: ${camp.worldName}`, 176, 156);
 
-      // Top 4 skills
       const flatSkills = [];
       for (const front of Object.keys(h.skills)) {
         for (const [k, v] of Object.entries(h.skills[front])) {
@@ -2185,70 +2980,18 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
     img.src = camp.avatar;
   }
 
-  // Interactive Level-Up Milestone Overlay
-  function openLevelUpModal() {
-    const camp = getActiveCampaign();
-    const h = camp.hero;
-    document.getElementById('lvlup-heading').textContent = `Level ${h.level} Achieved!`;
-    const sel = document.getElementById('lvlup-skill-select');
-    sel.innerHTML = '';
-    for (const [front, skills] of Object.entries(h.skills)) {
-      for (const [name, mod] of Object.entries(skills)) {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = `${front}: ${name} (currently ${mod >= 0 ? '+' : ''}${mod})`;
-        sel.appendChild(opt);
-      }
-    }
-    selectedLevelPerk = 'hp';
-    selectLevelPerk('hp');
-    document.getElementById('levelup-modal').classList.add('open');
-  }
-
-  function selectLevelPerk(perkKey) {
-    selectedLevelPerk = perkKey;
-    ['hp', 'ac', 'power'].forEach(k => {
-      document.getElementById(`perk-${k}`).classList.toggle('picked', k === perkKey);
-    });
-  }
-
-  function confirmLevelUp() {
-    const camp = getActiveCampaign();
-    const h = camp.hero;
-    const chosenSkill = document.getElementById('lvlup-skill-select').value;
-    for (const front of Object.keys(h.skills)) {
-      if (Object.prototype.hasOwnProperty.call(h.skills[front], chosenSkill)) {
-        h.skills[front][chosenSkill] += 1;
-        break;
-      }
-    }
-    if (selectedLevelPerk === 'hp') {
-      h.maxHp += 5;
-      h.hp = h.maxHp;
-    } else if (selectedLevelPerk === 'ac') {
-      h.baseAc = Number(h.baseAc || 10) + 1;
-      recalculateAc(camp);
-    } else if (selectedLevelPerk === 'power' && Array.isArray(h.tracks)) {
-      h.tracks.forEach(t => { t.val = Math.min(100, t.val + 10); });
-    }
-    document.getElementById('levelup-modal').classList.remove('open');
-    saveAppState();
-    renderAll();
-    showToast(`Level ${h.level} build confirmed!`);
-  }
-
   // Interactive Gear, Merchant, Quests & Timeline Forking
   function equipFromInventory(idx) {
     const camp = getActiveCampaign();
     const item = camp.inventory[idx];
-    if (!item || !item.equipStat) return;
+    if (!item || !item.equipStat || item.equipStat === 'None') return;
     camp.equipped = camp.equipped || [];
     camp.equipped.push({
       name: item.name,
       sub: item.desc,
       stat: item.equipStat,
       acBonus: Number(item.acBonus || 0),
-      bonusSkill: item.bonusSkill || '',
+      bonusSkill: item.bonusSkill ? normalizeSkillName(item.bonusSkill) : '',
       bonusVal: Number(item.bonusVal || 0),
       color: 'var(--gold)'
     });
@@ -2308,7 +3051,7 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
       healPct: mi.healPct || 0,
       equipStat: mi.equipStat || '',
       acBonus: mi.acBonus || 0,
-      bonusSkill: mi.bonusSkill || '',
+      bonusSkill: mi.bonusSkill ? normalizeSkillName(mi.bonusSkill) : '',
       bonusVal: mi.bonusVal || 0
     });
     camp.merchant.items.splice(idx, 1);
@@ -2353,12 +3096,13 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
     forked.historySnapshots = [];
     appState.campaigns.unshift(forked);
     appState.activeCampaignId = forked.id;
+    entryHtmlCache.clear();
     saveAppState();
     renderAll();
     showToast('Timeline forked! Choose your new path.');
   }
 
-  // AI Portrait & Scene Painting (with automatic Free-Tier Vector Art fallback on 429 quota)
+  // AI Portrait, Scene & Codex Painting (Free-Tier Vector Art Fallback)
   async function callGeminiSvgArtFallback(promptText, aspectRatio) {
     const isWide = aspectRatio === "16:9";
     const vb = isWide ? "0 0 512 288" : "0 0 256 256";
@@ -2366,7 +3110,7 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
 Use layered SVG gradients, silhouettes, dramatic rim lighting, atmospheric mist/embers, and fine details.
 Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">...</svg> markup with no markdown fences or explanation.`;
 
-    const modelId = appState.model || 'gemini-3.8-flash';
+    const modelId = appState.model || 'gemini-3.5-flash-lite';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
     const response = await fetch(url, {
       method: 'POST',
@@ -2386,31 +3130,8 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
   }
 
   async function callGeminiImageGen(promptText, aspectRatio) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: {
-          responseModalities: ["IMAGE"],
-          imageConfig: { aspectRatio: aspectRatio || "1:1" }
-        }
-      })
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      const msg = (data.error?.message || '').toLowerCase();
-      if (response.status === 429 || msg.includes('quota') || msg.includes('limit')) {
-        // Free-tier keys have 0 image quota; seamlessly fall back to free text-model SVG illustration
-        return await callGeminiSvgArtFallback(promptText, aspectRatio);
-      }
-      throw new Error(data.error?.message || 'Image API error');
-    }
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
-    if (!imgPart) return await callGeminiSvgArtFallback(promptText, aspectRatio);
-    return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+    // Directly use free-tier SVG illustration so free API keys never waste a 429 quota hit
+    return await callGeminiSvgArtFallback(promptText, aspectRatio);
   }
 
   function compressDataUrl(dataUrl, maxW, maxH) {
@@ -2440,7 +3161,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
     btn.disabled = true;
     btn.textContent = '⏳ Painting...';
     try {
-      const prompt = `Atmospheric dark oil-painting fantasy RPG character portrait of ${h.name}, ${h.archetype}. ${h.bio}. Moody emerald and warm torchlight rim lighting, painterly brushwork, no text or borders.`;
+      const prompt = `Dark fantasy RPG character portrait of ${h.name}, ${h.archetype}. ${h.bio}. Moody emerald and warm torchlight rim lighting.`;
       const rawUrl = await callGeminiImageGen(prompt, "1:1");
       camp.avatar = await compressDataUrl(rawUrl, 256, 256);
       saveAppState();
@@ -2465,14 +3186,38 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
     if (!entry) return;
     showToast('🎨 Painting scene illustration...');
     try {
-      const prompt = `Atmospheric oil-painted RPG concept art scene: ${entry.title} (${entry.location}) in ${camp.worldName} (${camp.genre}). ${entry.narrative.join(' ').slice(0, 350)}. Rich moody lighting, no text or UI.`;
+      const prompt = `Dark fantasy RPG scene: ${entry.title} (${entry.location}) in ${camp.worldName}. ${entry.narrative.join(' ').slice(0, 260)}.`;
       const rawUrl = await callGeminiImageGen(prompt, "16:9");
       entry.imageUrl = await compressDataUrl(rawUrl, 512, 288);
+      entryHtmlCache.clear();
       saveAppState();
       renderAll();
       showToast('Scene painted!');
     } catch (err) {
       showToast(`Scene Paint Error: ${err.message}`);
+    }
+  }
+
+  async function paintCodexEntry(kind, idx) {
+    if (!appState.apiKey) {
+      showToast('Paste your Gemini API key in Settings first!');
+      switchTab('settings');
+      return;
+    }
+    const camp = getActiveCampaign();
+    const list = kind === 'beast' ? camp.beastpedia : camp.characterpedia;
+    const item = list[idx];
+    if (!item) return;
+    showToast(`🎨 Painting ${item.name}...`);
+    try {
+      const prompt = item.visualPrompt || `${kind === 'beast' ? 'Dark fantasy monster' : 'Fantasy RPG character portrait'} of ${item.name}: ${item.summary}`;
+      const rawUrl = await callGeminiImageGen(prompt, "1:1");
+      item.imageUrl = await compressDataUrl(rawUrl, 240, 240);
+      saveAppState();
+      renderAll();
+      showToast(`Painted ${item.name}!`);
+    } catch (err) {
+      showToast(`Art Error: ${err.message}`);
     }
   }
 
@@ -2627,6 +3372,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
   function switchCampaign(id) {
     appState.activeCampaignId = id;
     pendingTurnPayload = null;
+    entryHtmlCache.clear();
     document.getElementById('retry-banner').classList.remove('show');
     saveAppState();
     renderAll();
@@ -2643,6 +3389,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
     if (appState.activeCampaignId === id) {
       appState.activeCampaignId = appState.campaigns[0].id;
     }
+    entryHtmlCache.clear();
     saveAppState();
     renderCampaignList();
     renderAll();
@@ -2652,7 +3399,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
     type: "OBJECT",
     properties: {
       front: { type: "STRING", enum: ["No Roll", "Brute", "Thief", "Magician", "Silver Tongue"] },
-      skill: { type: "STRING" },
+      skill: { type: "STRING", enum: ["No Roll", ...VALID_SKILLS] },
       dc: { type: "INTEGER" },
       text: { type: "STRING" }
     },
@@ -2749,6 +3496,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
         }
       },
       companionName: { type: "STRING" },
+      companionRole: { type: "STRING" },
       companionDesc: { type: "STRING" },
       questTitle: { type: "STRING" },
       questDesc: { type: "STRING" },
@@ -2759,7 +3507,7 @@ Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">..
       openingNarrative: { type: "ARRAY", items: { type: "STRING" } },
       choices: { type: "ARRAY", items: CHOICE_ITEM_SCHEMA }
     },
-    required: ["worldName", "worldLore", "startingLocation", "startingWeather", "memoryLedger", "heroName", "archetype", "bio", "maxHp", "currencyName", "currency", "ambitionTitle", "tracks", "bruteSkills", "thiefSkills", "magicianSkills", "silverSkills", "equipped", "spells", "inventory", "companionName", "companionDesc", "questTitle", "questDesc", "npcName", "npcDesc", "openingLocation", "openingTitle", "openingNarrative", "choices"]
+    required: ["worldName", "worldLore", "startingLocation", "startingWeather", "memoryLedger", "heroName", "archetype", "bio", "maxHp", "currencyName", "currency", "ambitionTitle", "tracks", "bruteSkills", "thiefSkills", "magicianSkills", "silverSkills", "equipped", "spells", "inventory", "companionName", "companionRole", "companionDesc", "questTitle", "questDesc", "npcName", "npcDesc", "openingLocation", "openingTitle", "openingNarrative", "choices"]
   };
 
   async function generateNewCampaign() {
@@ -2784,7 +3532,7 @@ USER INPUTS:
 - Name: ${nameInput || "Invent a memorable fitting name"}
 - Archetype/Class: ${classInput || "Invent an evocative original class/archetype"}
 - Concept/Backstory/World Seed: ${conceptInput || "Surprise me with an original, atmospheric world, personal ambition, and immediate gripping opening hook."}
-Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide ${targetChoiceCount} choices: choices[0] MUST have front="No Roll" and skill="No Roll", and choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} distinct fronts.`;
+Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choices[0] MUST have front="No Roll" and skill="No Roll", and choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} distinct fronts.`;
 
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
@@ -2813,7 +3561,7 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
       ];
       const pal = colors[appState.campaigns.length % colors.length];
 
-      const newCamp = {
+      const newCamp = hydrateCampaignDefaults({
         id: 'camp_' + Date.now(),
         worldName: gen.worldName,
         genre: selectedGenre,
@@ -2834,7 +3582,7 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
           hp: gen.maxHp || 26,
           maxHp: gen.maxHp || 26,
           xp: 0,
-          maxXp: 25,
+          maxXp: calcMaxXpForLevel(1),
           baseAc: 10,
           ac: 10,
           currencyName: gen.currencyName || "Crowns",
@@ -2856,9 +3604,22 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
         })),
         spells: gen.spells || [],
         inventory: (gen.inventory || []).map(it => ({ ...it, equipSlot: '' })),
-        companions: gen.companionName ? [{ name: gen.companionName, status: "Loyal", desc: gen.companionDesc }] : [],
+        companions: gen.companionName ? [{ name: gen.companionName, role: gen.companionRole || "Companion", level: 1, xp: 0, maxXp: 20, status: "Loyal", traits: ["Keen Senses (+1 Trap Sense)"], desc: gen.companionDesc }] : [],
         quests: [{ id: "q1", status: "active", title: gen.questTitle, desc: gen.questDesc }],
-        npcs: gen.npcName ? [{ name: gen.npcName, attitude: "Curious", trust: 50, desc: gen.npcDesc }] : [],
+        beastpedia: [],
+        characterpedia: gen.npcName ? [{
+          id: 'char_start',
+          name: gen.npcName,
+          tier: 2,
+          attitude: 'Curious',
+          trust: 50,
+          isPartner: false,
+          locationFound: gen.startingLocation || gen.worldName,
+          summary: gen.npcDesc,
+          stats: 'Unlocks if recruited to party',
+          visualPrompt: `Fantasy RPG portrait of ${gen.npcName}: ${gen.npcDesc}`,
+          imageUrl: ''
+        }] : [],
         highlightTerms: {
           hero: [gen.heroName, gen.companionName].filter(Boolean),
           npc: [gen.npcName].filter(Boolean),
@@ -2873,11 +3634,12 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
         }],
         choices: (gen.choices || []).slice(0, targetChoiceCount),
         historySnapshots: []
-      };
+      });
 
       recalculateAc(newCamp);
       appState.campaigns.unshift(newCamp);
       appState.activeCampaignId = newCamp.id;
+      entryHtmlCache.clear();
       saveAppState();
       renderAll();
       closeWorldsModal();
@@ -2993,14 +3755,15 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
 
     const camp = getActiveCampaign();
     const isNoRoll = front === 'No Roll' || skillName === 'No Roll';
+    const cleanSkill = isNoRoll ? 'No Roll' : normalizeSkillName(skillName);
     let rollSummary = 'No Roll (Automatic / Narrative Action)';
     let actionMeta = { text: actionText, isNoRoll: true, success: true, badge: 'No Roll' };
     let skillXpAwarded = 0;
 
     if (!isNoRoll) {
-      const mod = getTotalSkillModifier(camp, skillName);
-      const res = await runDiceAnimation(skillName, mod, dc, presetNat);
-      rollSummary = `${skillName} check: d20 (${res.nat}) + (${mod}) = ${res.total} vs DC ${dc} -> ${res.isCritSuccess ? 'CRITICAL SUCCESS (Nat 20)' : res.success ? 'SUCCESS' : 'FAILURE'}`;
+      const mod = getTotalSkillModifier(camp, cleanSkill);
+      const res = await runDiceAnimation(cleanSkill, mod, dc, presetNat);
+      rollSummary = `${cleanSkill} check: d20 (${res.nat}) + (${mod}) = ${res.total} vs DC ${dc} -> ${res.isCritSuccess ? 'CRITICAL SUCCESS (Nat 20)' : res.success ? 'SUCCESS' : 'FAILURE'}`;
       actionMeta = {
         text: actionText,
         isNoRoll: false,
@@ -3013,7 +3776,7 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
     pendingTurnPayload = {
       campaignId: camp.id,
       actionText,
-      skillName,
+      skillName: cleanSkill,
       rollSummary,
       actionMeta,
       skillXpAwarded
@@ -3031,16 +3794,17 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
   function getPersonaPrompt(personaKey) {
     switch (personaKey) {
       case 'heroic':
-        return "GM VOICE: Epic, mythic, and emotionally resonant high-fantasy narrator. Emphasize courage, ancient oaths, and sweeping atmosphere.";
+        return "GM VOICE: Epic, mythic, and emotionally resonant high-fantasy narrator.";
       case 'eldritch':
-        return "GM VOICE: Unsettling cosmic-horror narrator. Emphasize sensory dread, creeping paranoia, and uncanny details.";
+        return "GM VOICE: Unsettling cosmic-horror narrator. Emphasize sensory dread and uncanny details.";
       case 'noir':
-        return "GM VOICE: Hardboiled, cynical noir narrator. Short punchy prose, dry wit, and morally gray motives.";
+        return "GM VOICE: Hardboiled, cynical noir narrator. Short punchy prose and dry wit.";
       default:
-        return "GM VOICE (OGT TAVERNKEEPER): You speak like a weathered, sharp-tongued, pragmatic tavernkeeper with dark wit. NPCs are cynical, self-interested, and guarded until earned; Natural 1s bring blunt, darkly humorous consequences; Natural 20s feel earned and visceral. Never sound like a polite assistant.";
+        return "GM VOICE (OGT TAVERNKEEPER): Weathered, sharp-tongued, pragmatic dark-fantasy narrator. NPCs are self-interested until earned; Nat 1s bring blunt consequences; Nat 20s feel visceral.";
     }
   }
 
+  // Streamlined, token-efficient Structured Output Schema
   const TURN_RESPONSE_SCHEMA = {
     type: "OBJECT",
     properties: {
@@ -3055,12 +3819,22 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
       hpDelta: { type: "INTEGER" },
       xpDelta: { type: "INTEGER" },
       currencyDelta: { type: "INTEGER" },
+      companionXpDelta: { type: "INTEGER" },
+      powerGain: {
+        type: "OBJECT",
+        properties: {
+          power: { type: "STRING", enum: ["none", "aura", "magic", "spirits", "holy"] },
+          amount: { type: "INTEGER" },
+          callout: { type: "STRING" }
+        },
+        required: ["power", "amount", "callout"]
+      },
       conditions: { type: "ARRAY", items: { type: "STRING" } },
       combatActive: { type: "BOOLEAN" },
       enemyName: { type: "STRING" },
       enemyHp: { type: "INTEGER" },
       enemyMaxHp: { type: "INTEGER" },
-      memorySummary: { type: "STRING" },
+      turnSummaryBullet: { type: "STRING" },
       questUpdateTitle: { type: "STRING" },
       questUpdateStatus: { type: "STRING", enum: ["none", "active", "completed", "failed"] },
       questUpdateDesc: { type: "STRING" },
@@ -3071,11 +3845,25 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
       newItemAcBonus: { type: "INTEGER" },
       newItemBonusSkill: { type: "STRING" },
       newItemBonusVal: { type: "INTEGER" },
-      npcUpdateName: { type: "STRING" },
-      npcUpdateAttitude: { type: "STRING" },
-      npcUpdateTrustDelta: { type: "INTEGER" },
-      npcUpdateDesc: { type: "STRING" },
-      npcJoinedParty: { type: "BOOLEAN" },
+      codexDelta: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            kind: { type: "STRING", enum: ["beast", "char"] },
+            name: { type: "STRING" },
+            tier: { type: "INTEGER" },
+            attitude: { type: "STRING" },
+            trustDelta: { type: "INTEGER" },
+            joinedParty: { type: "BOOLEAN" },
+            summary: { type: "STRING" },
+            weaknesses: { type: "STRING" },
+            stats: { type: "STRING" },
+            visualPrompt: { type: "STRING" }
+          },
+          required: ["kind", "name", "tier", "attitude", "trustDelta", "joinedParty", "summary", "weaknesses", "stats", "visualPrompt"]
+        }
+      },
       merchantShopName: { type: "STRING" },
       merchantItems: {
         type: "ARRAY",
@@ -3096,8 +3884,37 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
       },
       choices: { type: "ARRAY", items: CHOICE_ITEM_SCHEMA }
     },
-    required: ["location", "title", "discoveredPlaceName", "discoveredPlaceNote", "dayNumber", "timeOfDay", "weather", "narrative", "hpDelta", "xpDelta", "currencyDelta", "conditions", "combatActive", "enemyName", "enemyHp", "enemyMaxHp", "memorySummary", "questUpdateTitle", "questUpdateStatus", "questUpdateDesc", "newItemName", "newItemDesc", "newItemHealPct", "newItemEquipStat", "newItemAcBonus", "newItemBonusSkill", "newItemBonusVal", "npcUpdateName", "npcUpdateAttitude", "npcUpdateTrustDelta", "npcUpdateDesc", "npcJoinedParty", "merchantShopName", "merchantItems", "choices"]
+    required: ["location", "title", "discoveredPlaceName", "discoveredPlaceNote", "dayNumber", "timeOfDay", "weather", "narrative", "hpDelta", "xpDelta", "currencyDelta", "companionXpDelta", "powerGain", "conditions", "combatActive", "enemyName", "enemyHp", "enemyMaxHp", "turnSummaryBullet", "questUpdateTitle", "questUpdateStatus", "questUpdateDesc", "newItemName", "newItemDesc", "newItemHealPct", "newItemEquipStat", "newItemAcBonus", "newItemBonusSkill", "newItemBonusVal", "codexDelta", "merchantShopName", "merchantItems", "choices"]
   };
+
+  async function fetchStreamWithAutoFallback(modelId, systemInstruction, userPrompt) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(appState.apiKey)}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: TURN_RESPONSE_SCHEMA,
+          temperature: 0.85
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      const msg = errData.error?.message || `HTTP ${response.status}`;
+      // Auto-fallback to gemini-3.5-flash-lite (500 RPD free tier) if 3.8-flash hits 20 RPD free quota
+      if (response.status === 429 && modelId !== 'gemini-3.5-flash-lite') {
+        showToast('⚡ Switching to Gemini 3.5 Flash-Lite (500/day free quota)...');
+        return await fetchStreamWithAutoFallback('gemini-3.5-flash-lite', systemInstruction, userPrompt);
+      }
+      throw new Error(msg);
+    }
+    return response;
+  }
 
   async function dispatchTurnRequest() {
     if (!pendingTurnPayload) return;
@@ -3122,54 +3939,41 @@ Customize the skill modifiers (between -2 and +7) to fit the archetype. Provide 
     const main = document.getElementById('main-scroll');
     main.scrollTop = main.scrollHeight;
 
-    const recentContext = camp.entries.filter(e => !e.isOoc).slice(-3).map(e => e.narrative.join('\n')).join('\n---\n');
-    const companionsTxt = (camp.companions || []).map(c => `${c.name}: ${c.desc}`).join('; ') || 'None';
-    const questsTxt = (camp.quests || []).map(q => `[${q.status || 'active'}] ${q.title}: ${q.desc}`).join('; ') || 'Open exploration';
-    const npcsTxt = (camp.npcs || []).map(n => `${n.name} (${n.attitude}, trust ${n.trust || 50}%)`).join('; ') || 'None';
+    // Token-optimized compact context
+    const recentContext = camp.entries.filter(e => !e.isOoc && !e.isMilestone).slice(-2).map(e => e.narrative.join('\n')).join('\n---\n');
+    const companionsTxt = (camp.companions || []).map(c => `${c.name} (Lvl ${c.level || 1}, ${c.role || 'Ally'})`).join('; ') || 'None';
+    const questsTxt = (camp.quests || []).filter(q => q.status === 'active').map(q => `${q.title}: ${q.desc}`).join('; ') || 'Open exploration';
+    const localCodex = [
+      ...(camp.characterpedia || []).slice(0, 4).map(c => `${c.name} [${c.isPartner ? 'Significant Other' : c.attitude}, ${c.trust ?? 50}%]`),
+      ...(camp.beastpedia || []).slice(0, 3).map(b => `${b.name} [Tier ${b.tier}]`)
+    ].join('; ');
     const combatTxt = (camp.combat && camp.combat.active) ? `ACTIVE COMBAT vs ${camp.combat.enemyName} (${camp.combat.enemyHp}/${camp.combat.enemyMaxHp} HP)` : 'Not in combat';
 
     const targetChoiceCount = Math.random() < 0.5 ? 3 : 4;
-    const systemInstruction = `You are the AI Game Master for The Antique Dal's Inn, running an immersive solo text RPG in the "${camp.genre}" world of "${camp.worldName}".
+    const systemInstruction = `You are the AI Game Master for The Antique Dal's Inn ("${camp.genre}" in "${camp.worldName}").
 ${getPersonaPrompt(appState.gmPersona)}
-WORLD LORE: ${camp.worldLore}
-CURRENT CLOCK & LOCATION: Day ${camp.worldClock.day}, ${camp.worldClock.timeOfDay}, Weather: ${camp.worldClock.weather}, Place: ${camp.currentLocation || camp.worldName}
-LONG-TERM MEMORY LEDGER:
+LORE: ${camp.worldLore}
+CLOCK & PLACE: Day ${camp.worldClock.day}, ${camp.worldClock.timeOfDay}, ${camp.worldClock.weather} @ ${camp.currentLocation || camp.worldName}
+MEMORY LEDGER:
 ${camp.memoryLedger || 'Beginning of campaign.'}
-HERO: ${h.name} (${h.archetype}, Level ${h.level}, HP ${h.hp}/${h.maxHp}, AC ${h.ac}, ${h.currency} ${h.currencyName}). Bio: ${h.bio}
-COMPANIONS: ${companionsTxt}
-KNOWN NPCs: ${npcsTxt}
-QUESTS: ${questsTxt}
-COMBAT STATUS: ${combatTxt}
-RULES:
-- Write 2-3 vivid, grounded paragraphs in "narrative".
-- Advance "dayNumber", "timeOfDay", and "weather" naturally as time passes; set "discoveredPlaceName" whenever entering a distinct named landmark.
-- Use "npcUpdateName", "npcUpdateAttitude" (Stranger, Curious, Warming, Invested, or Hostile), and "npcUpdateTrustDelta" (-20 to +20) when interacting with an NPC; set "npcJoinedParty": true if an NPC officially joins Dal's party.
-- Set "combatActive": true whenever a fight starts or continues, updating "enemyName", "enemyHp", and "enemyMaxHp".
-- Use empty string "" or 0 or [] or false when optional fields do not apply, and set questUpdateStatus="none" if no quest changed.
-- Provide ${targetChoiceCount} choices: choices[0] MUST have front="No Roll" and skill="No Roll"; choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} DIFFERENT fronts from Brute, Thief, Magician, Silver Tongue.`;
+HERO: ${h.name} (${h.archetype} Lvl ${h.level}, HP ${h.hp}/${h.maxHp}, AC ${h.ac}, ${h.currency} ${h.currencyName}).
+PARTY: ${companionsTxt} | CODEX: ${localCodex || 'None'}
+ACTIVE QUESTS: ${questsTxt} | COMBAT: ${combatTxt}
+STRICT RULES:
+1. Write 2-3 vivid paragraphs in "narrative".
+2. PACING & XP: Keep "xpDelta" small for a long campaign: 1 for travel/talk, 2-3 for fights/discoveries, 4-6 ONLY for completing a major quest.
+3. 4 POWERS ("powerGain"): Set power="none", amount=0, callout="" on normal turns. ONLY award amount 1..3 to ONE matching power when genuinely earned:
+   - "aura": martial sparring, weapon mastery, warrior runes, extreme physical endurance.
+   - "magic": studying arcane tomes, ley-lines, spellcraft breakthroughs.
+   - "spirits": graveyards, deep ancient forests, rivers/marshes, spirit communion.
+   - "holy": churches, prayer, purifying corruption, or helping people in need (include an evocative callout like "The holy light shines upon you...").
+4. CODEX & PARTY ("codexDelta"): Emit ONLY creatures ("beast") or NPCs ("char") newly encountered or updated this turn (empty [] otherwise). Set joinedParty=true if an NPC joins the party. Award "companionXpDelta" (0..2) when companions assist.
+5. CHOICES: Provide ${targetChoiceCount} choices. choices[0] MUST be front="No Roll", skill="No Roll". choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} DIFFERENT fronts and ONLY valid skills: ${VALID_SKILLS.join(', ')}.`;
 
-    const userPrompt = `RECENT STORY:\n${recentContext}\n\nPLAYER ACTION: ${payload.actionText}\nRESOLUTION: ${payload.rollSummary}\nContinue the story vividly.`;
+    const userPrompt = `RECENT:\n${recentContext}\n\nACTION: ${payload.actionText}\nROLL: ${payload.rollSummary}`;
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(appState.apiKey)}`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: TURN_RESPONSE_SCHEMA,
-            temperature: 0.85
-          }
-        })
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `HTTP ${response.status}`);
-      }
+      const response = await fetchStreamWithAutoFallback(appState.model, systemInstruction, userPrompt);
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
@@ -3198,10 +4002,16 @@ RULES:
             if (titleMatch) streamTitle.textContent = titleMatch[1];
             const narrMatch = fullJsonText.match(/"narrative"\s*:\s*\[([\s\S]*)/);
             if (narrMatch) {
-              const rawNarr = narrMatch[1].split(/\]\s*,/)[0];
-              const cleanPreview = rawNarr.replace(/\\n/g, ' ').replace(/\\"/g, '"').replace(/^"|"$/g, '');
-              if (cleanPreview.length > 4) {
-                streamBody.innerHTML = `<p>${highlightText(cleanPreview, camp)}</p>`;
+              const rawSlice = narrMatch[1].split(/\]\s*,/)[0];
+              // Extract completed quoted strings cleanly without showing raw JSON commas
+              const completedParas = [];
+              const strRegex = /"((?:\\.|[^"\\])*)"/g;
+              let m;
+              while ((m = strRegex.exec(rawSlice)) !== null) {
+                completedParas.push(m[1].replace(/\\n/g, ' ').replace(/\\"/g, '"'));
+              }
+              if (completedParas.length > 0) {
+                streamBody.innerHTML = completedParas.map(p => `<p>${highlightText(p, camp)}</p>`).join('');
                 main.scrollTop = main.scrollHeight;
               }
             }
@@ -3211,7 +4021,7 @@ RULES:
 
       const parsed = JSON.parse(fullJsonText);
 
-      // Save Rewind snapshot right before committing
+      // O(1) lightweight undo snapshot (stores entriesCount instead of duplicating entire narrative array)
       camp.historySnapshots = camp.historySnapshots || [];
       camp.historySnapshots.push(JSON.stringify({
         round: camp.round,
@@ -3220,14 +4030,15 @@ RULES:
         inventory: camp.inventory,
         companions: camp.companions,
         quests: camp.quests,
-        npcs: camp.npcs,
+        beastpedia: camp.beastpedia,
+        characterpedia: camp.characterpedia,
         combat: camp.combat,
         merchant: camp.merchant,
         worldClock: camp.worldClock,
         currentLocation: camp.currentLocation,
         locations: camp.locations,
         memoryLedger: camp.memoryLedger,
-        entries: camp.entries,
+        entriesCount: camp.entries.length,
         choices: camp.choices
       }));
       if (camp.historySnapshots.length > 15) camp.historySnapshots.shift();
@@ -3236,18 +4047,57 @@ RULES:
       h.hp = Math.max(0, Math.min(h.maxHp, h.hp + (parsed.hpDelta || 0)));
       h.currency = Math.max(0, h.currency + (parsed.currencyDelta || 0));
       h.conditions = Array.isArray(parsed.conditions) ? parsed.conditions.filter(Boolean) : [];
-      h.xp += (parsed.xpDelta || 2);
+
+      // Clamped long-campaign XP progression
+      const clampedXp = Math.max(0, Math.min(6, Number(parsed.xpDelta || 1)));
+      h.xp += clampedXp;
 
       let triggeredLevelUp = false;
       if (h.xp >= h.maxXp) {
         h.level += 1;
         h.xp -= h.maxXp;
-        h.maxXp += 15;
+        h.maxXp = calcMaxXpForLevel(h.level);
         triggeredLevelUp = true;
       }
 
       if (payload.skillXpAwarded > 0) {
         awardSkillXp(camp, payload.skillName, payload.skillXpAwarded);
+      }
+
+      // Independent 4-Power Progression & Diegetic Callout Banner
+      let powerCalloutObj = null;
+      if (parsed.powerGain && parsed.powerGain.power && parsed.powerGain.power !== 'none' && Number(parsed.powerGain.amount) > 0) {
+        const pKey = parsed.powerGain.power;
+        const pAmt = Math.max(1, Math.min(3, Number(parsed.powerGain.amount)));
+        const track = (h.tracks || []).find(t => t.key === pKey);
+        if (track) {
+          track.val = Math.min(100, track.val + pAmt);
+          const niceName = track.label || (pKey.charAt(0).toUpperCase() + pKey.slice(1));
+          const calloutMsg = parsed.powerGain.callout || `Your ${niceName} deepens through trial (+${pAmt}%).`;
+          powerCalloutObj = {
+            power: pKey,
+            label: `${niceName} +${pAmt}%`,
+            text: calloutMsg
+          };
+          showToast(`✦ ${niceName} +${pAmt}%!`);
+        }
+      }
+
+      // Companion / Pet XP & Level-Up Check
+      let leveledCompanionIdx = -1;
+      const compXpGain = Math.max(0, Math.min(3, Number(parsed.companionXpDelta || 0)));
+      if (compXpGain > 0 && Array.isArray(camp.companions) && camp.companions.length > 0) {
+        camp.companions.forEach((comp, ci) => {
+          comp.level = comp.level || 1;
+          comp.xp = (comp.xp || 0) + compXpGain;
+          comp.maxXp = comp.maxXp || (20 * comp.level);
+          if (comp.xp >= comp.maxXp && leveledCompanionIdx === -1) {
+            comp.level += 1;
+            comp.xp -= comp.maxXp;
+            comp.maxXp = Math.round(comp.maxXp * 1.5);
+            leveledCompanionIdx = ci;
+          }
+        });
       }
 
       // World Clock & Fog-of-War Locations
@@ -3261,8 +4111,7 @@ RULES:
         camp.locations = camp.locations || [];
         if (!camp.locations.some(l => l.name.toLowerCase() === parsed.discoveredPlaceName.toLowerCase())) {
           camp.locations.push({ name: parsed.discoveredPlaceName, note: parsed.discoveredPlaceNote || '' });
-          camp.highlightTerms.lore = camp.highlightTerms.lore || [];
-          camp.highlightTerms.lore.push(parsed.discoveredPlaceName);
+          addUniqueHighlight(camp, 'lore', parsed.discoveredPlaceName);
           showToast(`🧭 Discovered: ${parsed.discoveredPlaceName}`);
         }
       }
@@ -3281,13 +4130,20 @@ RULES:
         showToast(`🛒 ${parsed.merchantShopName} opened in Gear tab!`);
       }
 
-      if (parsed.memorySummary) {
-        camp.memoryLedger = parsed.memorySummary.slice(0, 1600);
+      // Incremental Memory Ledger Rollup (compact & token-light)
+      if (parsed.turnSummaryBullet) {
+        const bullet = `• R${camp.round}: ${parsed.turnSummaryBullet.replace(/^[•\-*\s]+/, '')}`;
+        const existingLines = (camp.memoryLedger || '').split('\n').filter(Boolean);
+        existingLines.push(bullet);
+        // Keep last 12 bullets max so prompt stays lean
+        camp.memoryLedger = existingLines.slice(-12).join('\n').slice(0, 1500);
       }
 
+      // Fuzzy Quest Deduplication & Update
       if (parsed.questUpdateStatus !== 'none' && parsed.questUpdateTitle) {
         camp.quests = camp.quests || [];
-        const existingQ = camp.quests.find(q => q.title === parsed.questUpdateTitle);
+        const newKey = parsed.questUpdateTitle.split('(')[0].trim().toLowerCase();
+        const existingQ = camp.quests.find(q => q.title.split('(')[0].trim().toLowerCase() === newKey);
         if (existingQ) {
           existingQ.status = parsed.questUpdateStatus;
           if (parsed.questUpdateDesc) existingQ.desc = parsed.questUpdateDesc;
@@ -3310,45 +4166,90 @@ RULES:
           healPct: parsed.newItemHealPct || 0,
           equipStat: parsed.newItemEquipStat || '',
           acBonus: parsed.newItemAcBonus || 0,
-          bonusSkill: parsed.newItemBonusSkill || '',
+          bonusSkill: parsed.newItemBonusSkill ? normalizeSkillName(parsed.newItemBonusSkill) : '',
           bonusVal: parsed.newItemBonusVal || 0
         });
         showToast(`Acquired: ${parsed.newItemName}`);
       }
 
-      // Dynamic NPC Relationship & Party Recruitment
-      if (parsed.npcUpdateName) {
-        camp.npcs = camp.npcs || [];
-        let npc = camp.npcs.find(n => n.name.toLowerCase() === parsed.npcUpdateName.toLowerCase());
-        const delta = Number(parsed.npcUpdateTrustDelta || 0);
-        if (npc) {
-          npc.trust = Math.max(0, Math.min(100, (npc.trust ?? 50) + delta));
-          if (parsed.npcUpdateAttitude && npc.attitude !== parsed.npcUpdateAttitude) {
-            npc.attitude = parsed.npcUpdateAttitude;
-            showToast(`${npc.name} is now ${npc.attitude}`);
-          }
-          if (parsed.npcUpdateDesc) npc.desc = parsed.npcUpdateDesc;
-        } else {
-          npc = {
-            name: parsed.npcUpdateName,
-            attitude: parsed.npcUpdateAttitude || 'Curious',
-            trust: Math.max(0, Math.min(100, 50 + delta)),
-            desc: parsed.npcUpdateDesc || ''
-          };
-          camp.npcs.push(npc);
-          camp.highlightTerms.npc = camp.highlightTerms.npc || [];
-          camp.highlightTerms.npc.push(parsed.npcUpdateName);
-        }
+      // Progressive Beastpedia & Characterpedia Delta Merge
+      if (Array.isArray(parsed.codexDelta)) {
+        parsed.codexDelta.forEach(cd => {
+          if (!cd || !cd.name) return;
+          if (cd.kind === 'beast') {
+            camp.beastpedia = camp.beastpedia || [];
+            let b = camp.beastpedia.find(x => x.name.toLowerCase() === cd.name.toLowerCase());
+            if (b) {
+              b.tier = Math.max(b.tier || 1, Math.min(3, cd.tier || 2));
+              if (cd.summary) b.summary = cd.summary;
+              if (cd.weaknesses && cd.weaknesses !== '???') b.weaknesses = cd.weaknesses;
+              if (cd.stats && cd.stats !== '???') b.stats = cd.stats;
+              if (cd.visualPrompt) b.visualPrompt = cd.visualPrompt;
+            } else {
+              camp.beastpedia.unshift({
+                id: 'beast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                name: cd.name,
+                tier: Math.max(1, Math.min(3, cd.tier || 1)),
+                habitat: camp.currentLocation || camp.worldName,
+                summary: cd.summary || 'Encountered in the wild.',
+                weaknesses: cd.weaknesses || '???',
+                stats: cd.stats || '???',
+                visualPrompt: cd.visualPrompt || `Dark fantasy monster ${cd.name}`,
+                imageUrl: ''
+              });
+              addUniqueHighlight(camp, 'lore', cd.name);
+              showToast(`🐺 Beastpedia unlocked: ${cd.name}`);
+            }
+          } else if (cd.kind === 'char') {
+            camp.characterpedia = camp.characterpedia || [];
+            let ch = camp.characterpedia.find(x => x.name.toLowerCase() === cd.name.toLowerCase());
+            const delta = Number(cd.trustDelta || 0);
+            if (ch) {
+              ch.trust = Math.max(0, Math.min(100, (ch.trust ?? 50) + delta));
+              ch.tier = Math.max(ch.tier || 1, Math.min(3, cd.tier || 2));
+              if (!ch.isPartner && cd.attitude) ch.attitude = cd.attitude;
+              if (cd.summary) ch.summary = cd.summary;
+              if (cd.stats && cd.stats !== '???') ch.stats = cd.stats;
+              if (cd.visualPrompt) ch.visualPrompt = cd.visualPrompt;
+            } else {
+              ch = {
+                id: 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                name: cd.name,
+                tier: Math.max(1, Math.min(3, cd.tier || 1)),
+                attitude: cd.attitude || 'Curious',
+                trust: Math.max(0, Math.min(100, 50 + delta)),
+                isPartner: false,
+                locationFound: camp.currentLocation || camp.worldName,
+                summary: cd.summary || 'Encountered on the road.',
+                stats: cd.stats || 'Unlocks if recruited to party',
+                visualPrompt: cd.visualPrompt || `Fantasy RPG portrait of ${cd.name}`,
+                imageUrl: ''
+              };
+              camp.characterpedia.unshift(ch);
+              addUniqueHighlight(camp, 'npc', cd.name);
+              showToast(`🎭 Characterpedia added: ${cd.name}`);
+            }
 
-        if (parsed.npcJoinedParty) {
-          camp.companions = camp.companions || [];
-          if (!camp.companions.some(c => c.name.toLowerCase() === npc.name.toLowerCase())) {
-            camp.companions.push({ name: npc.name, status: npc.attitude || 'Allied', desc: npc.desc });
-            camp.highlightTerms.hero = camp.highlightTerms.hero || [];
-            camp.highlightTerms.hero.push(npc.name);
-            showToast(`🤝 ${npc.name} joined your party!`);
+            if (cd.joinedParty) {
+              ch.tier = 3;
+              camp.companions = camp.companions || [];
+              if (!camp.companions.some(c => c.name.toLowerCase() === ch.name.toLowerCase())) {
+                camp.companions.push({
+                  name: ch.name,
+                  role: 'Party Companion',
+                  level: 1,
+                  xp: 0,
+                  maxXp: 20,
+                  status: ch.attitude || 'Allied',
+                  traits: ['Party Solidarity (+1 Support)'],
+                  desc: ch.summary
+                });
+                addUniqueHighlight(camp, 'hero', ch.name);
+                showToast(`🤝 ${ch.name} joined your party!`);
+              }
+            }
           }
-        }
+        });
       }
 
       camp.entries.push({
@@ -3356,11 +4257,15 @@ RULES:
         title: parsed.title || "Next Chapter",
         imageUrl: "",
         action: payload.actionMeta,
+        powerCallout: powerCalloutObj,
         narrative: parsed.narrative
       });
 
       if (Array.isArray(parsed.choices) && parsed.choices.length >= 2) {
-        camp.choices = parsed.choices.slice(0, targetChoiceCount);
+        camp.choices = parsed.choices.slice(0, targetChoiceCount).map(c => ({
+          ...c,
+          skill: c.front === 'No Roll' ? 'No Roll' : normalizeSkillName(c.skill)
+        }));
       }
 
       pendingTurnPayload = null;
@@ -3373,6 +4278,8 @@ RULES:
         triggerDeathSaveModal();
       } else if (triggeredLevelUp) {
         openLevelUpModal();
+      } else if (leveledCompanionIdx !== -1) {
+        openCompanionLevelUp(leveledCompanionIdx);
       } else if (appState.ttsOn) {
         speakEntry(camp.entries.length - 1);
       }
@@ -3395,16 +4302,22 @@ RULES:
     camp.inventory = prev.inventory;
     camp.companions = prev.companions;
     camp.quests = prev.quests;
-    camp.npcs = prev.npcs;
+    camp.beastpedia = prev.beastpedia || camp.beastpedia;
+    camp.characterpedia = prev.characterpedia || camp.characterpedia;
     camp.combat = prev.combat;
     camp.merchant = prev.merchant;
     camp.worldClock = prev.worldClock;
     camp.currentLocation = prev.currentLocation;
     camp.locations = prev.locations;
     camp.memoryLedger = prev.memoryLedger;
-    camp.entries = prev.entries;
+    if (typeof prev.entriesCount === 'number') {
+      camp.entries = camp.entries.slice(0, prev.entriesCount);
+    } else if (Array.isArray(prev.entries)) {
+      camp.entries = prev.entries;
+    }
     camp.choices = prev.choices;
     pendingTurnPayload = null;
+    entryHtmlCache.clear();
     document.getElementById('retry-banner').classList.remove('show');
     saveAppState();
     renderAll();
@@ -3512,11 +4425,12 @@ RULES:
     const reader = new FileReader();
     reader.onload = function(e) {
       try {
-        const imported = JSON.parse(e.target.result);
+        const imported = hydrateCampaignDefaults(JSON.parse(e.target.result));
         if (!imported.hero || !imported.entries) throw new Error('Invalid');
         imported.id = 'camp_' + Date.now();
         appState.campaigns.unshift(imported);
         appState.activeCampaignId = imported.id;
+        entryHtmlCache.clear();
         saveAppState();
         renderAll();
         showToast(`Imported ${imported.hero.name}'s campaign!`);
@@ -3534,6 +4448,7 @@ RULES:
   idbLoad().then(idbState => {
     if (idbState && Array.isArray(idbState.campaigns) && idbState.campaigns.length > 0) {
       appState = normalizeAppState(idbState);
+      entryHtmlCache.clear();
       renderAll();
       if (appState.openMenuOnBoot) {
         openWorldsModal();
