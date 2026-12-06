@@ -805,9 +805,10 @@
         <div class="field">
           <label>Story GM Model</label>
           <select id="model-select">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Latest Flash)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra Fast)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Best Free Tier)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Fast Free Tier)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra Fast Free Tier)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Legacy)</option>
           </select>
         </div>
         <button class="btn-primary" onclick="saveSettings()">Save API Settings</button>
@@ -1265,7 +1266,7 @@
     if (!parsed || !Array.isArray(parsed.campaigns) || parsed.campaigns.length === 0) {
       return {
         apiKey: '',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         gmPersona: 'tavernkeeper',
         ttsVoiceUri: '',
         showCustomBar: false,
@@ -1277,7 +1278,7 @@
     }
     return {
       apiKey: parsed.apiKey || '',
-      model: parsed.model || 'gemini-2.5-flash',
+      model: parsed.model || 'gemini-3.8-flash',
       gmPersona: parsed.gmPersona || 'tavernkeeper',
       ttsVoiceUri: parsed.ttsVoiceUri || '',
       showCustomBar: !!parsed.showCustomBar,
@@ -1723,7 +1724,7 @@
 
     // Settings
     document.getElementById('api-key-input').value = appState.apiKey || '';
-    document.getElementById('model-select').value = appState.model || 'gemini-2.5-flash';
+    document.getElementById('model-select').value = appState.model || 'gemini-3.8-flash';
     document.getElementById('gm-persona-select').value = appState.gmPersona || 'tavernkeeper';
     document.getElementById('toggle-custom-bar').checked = !!appState.showCustomBar;
     document.getElementById('toggle-ambient-setting').checked = !!appState.ambientOn;
@@ -2240,7 +2241,33 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
     showToast('Timeline forked! Choose your new path.');
   }
 
-  // AI Portrait & Scene Painting
+  // AI Portrait & Scene Painting (with automatic Free-Tier Vector Art fallback on 429 quota)
+  async function callGeminiSvgArtFallback(promptText, aspectRatio) {
+    const isWide = aspectRatio === "16:9";
+    const vb = isWide ? "0 0 512 288" : "0 0 256 256";
+    const svgPrompt = `Generate a rich, atmospheric, painterly SVG illustration (${vb}) for: ${promptText}.
+Use layered SVG gradients, silhouettes, dramatic rim lighting, atmospheric mist/embers, and fine details.
+Return ONLY valid raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">...</svg> markup with no markdown fences or explanation.`;
+
+    const modelId = appState.model || 'gemini-3.8-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: svgPrompt }] }],
+        generationConfig: { temperature: 0.85 }
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || 'Art generation error');
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    raw = raw.replace(/```svg|```xml|```/gi, '').trim();
+    const svgMatch = raw.match(/<svg[\s\S]*<\/svg>/i);
+    if (!svgMatch) throw new Error('Could not parse illustrated SVG');
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svgMatch[0]);
+  }
+
   async function callGeminiImageGen(promptText, aspectRatio) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
     const response = await fetch(url, {
@@ -2255,10 +2282,17 @@ Answer clearly and concisely in "gmReply". If the player requested a valid skill
       })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error?.message || 'Image API error');
+    if (!response.ok) {
+      const msg = (data.error?.message || '').toLowerCase();
+      if (response.status === 429 || msg.includes('quota') || msg.includes('limit')) {
+        // Free-tier keys have 0 image quota; seamlessly fall back to free text-model SVG illustration
+        return await callGeminiSvgArtFallback(promptText, aspectRatio);
+      }
+      throw new Error(data.error?.message || 'Image API error');
+    }
     const parts = data.candidates?.[0]?.content?.parts || [];
     const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
-    if (!imgPart) throw new Error('No image returned');
+    if (!imgPart) return await callGeminiSvgArtFallback(promptText, aspectRatio);
     return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
   }
 
