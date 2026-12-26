@@ -39,6 +39,7 @@
         <div class="mm-foot">Your tales and key stay on this device</div>
       </div>`;
     document.body.appendChild(root);
+    root.appendChild($('[data-id="share"]'));   // a corner button, not a main choice
     root.querySelectorAll('.mm-item').forEach((b) => {
       b.addEventListener('mouseenter', () => choose(+b.dataset.i));
       b.addEventListener('focus', () => choose(+b.dataset.i));
@@ -57,7 +58,7 @@
     else if (e.key === 'Escape') { close(); }
   }
   function layout() {
-    const W = root.clientWidth, H = root.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = root.clientWidth, H = root.clientHeight, dpr = W > 900 ? 1 : 0.5; // soft glows: more pixels cost CPU, not looks
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const s = Math.max(W / ART.w, H / ART.h), iw = ART.w * s, ih = ART.h * s;
     // desktop: Dal sits right of the menu column; narrow screens: centre him
@@ -69,8 +70,9 @@
     parts = [];
     POWERS.forEach((p, pi) => { for (let i = 0; i < 26; i++) parts.push({ p, a: Math.random() * 6.28, r: 6 + Math.random() * 46, sp: (0.15 + Math.random() * 0.35) * (Math.random() < .5 ? -1 : 1), rise: 4 + Math.random() * 10, ph: Math.random() * 6.28, sz: 0.8 + Math.random() * 1.8 }); });
   }
+  let lastDraw = 0;
   function frame(ts) {
-    if (!open) return; raf = requestAnimationFrame(frame); if (!t0) t0 = ts; const t = (ts - t0) / 1000;
+    if (!open) return; raf = requestAnimationFrame(frame); if (ts - lastDraw < 50) return; lastDraw = ts; if (!t0) t0 = ts; const t = (ts - t0) / 1000;
     const W = root.clientWidth, H = root.clientHeight; cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
     const k = geo.iw / ART.w;   // art pixels -> screen pixels
     POWERS.forEach((p, i) => {
@@ -115,8 +117,7 @@
     show, close,
     back() { document.getElementById('worlds-modal').classList.remove('open', 'over-menu'); },
     openSheet(toNew) {
-      openWorldsModalCore(); const m = document.getElementById('worlds-modal'); m.classList.add('over-menu');
-      if (toNew) setTimeout(() => { const h = Array.from(m.querySelectorAll('h3')).find((x) => /new tale/i.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); }, 60);
+      openWorldsModalCore(); const m = document.getElementById('worlds-modal'); m.classList.add('over-menu'); m.classList.toggle('to-new', !!toNew);
     },
   };
 })();

@@ -4,6 +4,90 @@
 
 // ============================================================================
 
+  // ---- waiting and errors --------------------------------------------------
+  // One request at a time, with an elapsed clock and Cancel. A turn that was not
+  // narrated yet lives in camp.pendingTurn (saved), so a reload cannot lose its roll.
+  let turnJob = null, createJob = null;
+  const turnLocked = () => !!(turnJob || (getActiveCampaign() || {}).pendingTurn);
+  const cancelledError = () => Object.assign(new Error('Cancelled.'), { kind: 'cancel' });
+  function waitClock(render) {
+    const t0 = Date.now(), tick = () => render(Math.floor((Date.now() - t0) / 1000));
+    const id = setInterval(tick, 500); tick();
+    return () => clearInterval(id);
+  }
+  // settles with `work`, or at once when the player cancels (the late reply is ignored)
+  function abortable(work, ctl) {
+    work.catch(() => {});
+    return new Promise((res, rej) => {
+      if (ctl.signal.aborted) return rej(cancelledError());
+      ctl.signal.addEventListener('abort', () => rej(cancelledError()));
+      work.then(res, rej);
+    });
+  }
+  function statusLine(id, after, cancelId, onCancel) {
+    let el = document.getElementById(id);
+    if (el) return el;
+    el = document.createElement('div'); el.id = id; el.className = 'wait-line'; el.setAttribute('role', 'status');
+    el.innerHTML = `<span class="wait-text"></span><button type="button" class="mini-btn" id="${cancelId}">Cancel</button>`;
+    el.querySelector('button').addEventListener('click', onCancel);
+    after.insertAdjacentElement('afterend', el);
+    return el;
+  }
+  function turnClock(secs) {
+    const job = turnJob; if (!job || !job.sending) return;
+    const msg = job.writing ? 'Writing the story' : secs < 6 ? 'Waiting for the narrator' : secs < 15 ? 'The narrator is thinking' : secs < 30 ? 'Still waiting. Free models can be slow' : 'Very slow. Cancel keeps your roll';
+    const line = statusLine('wait-status', document.getElementById('stream-body'), 'wait-cancel', () => turnJob && turnJob.ctl.abort());
+    line.querySelector('.wait-text').textContent = `${msg} · ${secs} s`;
+    let pill = document.getElementById('wait-pill');
+    if (!pill) {
+      pill = document.createElement('button'); pill.type = 'button'; pill.id = 'wait-pill'; document.body.appendChild(pill);
+      pill.addEventListener('click', () => switchTab('story'));
+    }
+    pill.textContent = `Narrator writing · ${secs} s`;
+    pill.hidden = document.getElementById('tab-story').classList.contains('active');
+  }
+  // the retry banner and the locked choices always follow the saved state
+  function syncTurnUi() {
+    const p = !turnJob && (getActiveCampaign() || {}).pendingTurn;
+    document.body.classList.toggle('turn-locked', turnLocked());
+    const banner = document.getElementById('retry-banner');
+    if (!p) { banner.classList.remove('show'); return; }
+    let drop = document.getElementById('retry-drop');
+    if (!drop) {
+      drop = document.createElement('button'); drop.type = 'button'; drop.id = 'retry-drop'; drop.className = 'mini-btn';
+      drop.textContent = 'Change action'; drop.addEventListener('click', dropPendingTurn); banner.appendChild(drop);
+    }
+    // a rolled action can only be swapped after it failed twice, so Cancel is not a free reroll
+    drop.hidden = !(p.fails > 1 || (p.actionMeta.isNoRoll && !p.preEngine && !p.before));
+    document.getElementById('retry-msg').textContent = `${p.error || 'Your last action has not been narrated yet.'} Your action${p.actionMeta.isNoRoll ? ' is' : ' and roll are'} saved.`;
+    const fresh = !banner.classList.contains('show');
+    banner.classList.add('show');
+    if (fresh) banner.scrollIntoView({ block: 'nearest' });
+  }
+  function dropPendingTurn() {
+    const camp = getActiveCampaign(), p = camp.pendingTurn;
+    if (!p || turnJob) return;
+    const undo = p.preEngine || p.before;
+    if (undo) { const pre = JSON.parse(undo); camp.hero = pre.hero; camp.combat = pre.combat; if (pre.worldClock) camp.worldClock = pre.worldClock; }
+    delete camp.pendingTurn;
+    saveAppState();
+    renderAll();
+  }
+  // rewind and campaign switch call this: the reply in flight must not land
+  function stopTurn() { if (turnJob) turnJob.ctl.abort(); }
+  async function runTurnJob(work) {
+    if (turnJob) { showToast('Still working on your last action.'); return; }
+    turnJob = { ctl: new AbortController() };
+    document.body.classList.add('turn-locked');
+    try { await work(); } finally {
+      if (turnJob.stopClock) turnJob.stopClock();
+      turnJob = null;
+      const pill = document.getElementById('wait-pill'); if (pill) pill.hidden = true;
+      syncTurnUi();
+    }
+  }
+  DalsHooks.on('afterRender', syncTurnUi);
+
   // OOC "Ask the GM" & Skill Respec Modal
   function openOocModal() {
     document.getElementById('ooc-reply-box').style.display = 'none';
@@ -46,8 +130,9 @@
     if (!q) return;
 
     const btn = document.getElementById('ooc-send-btn');
+    if (btn.disabled) return;
     btn.disabled = true;
-    btn.textContent = '⏳ Consulting GM...';
+    const stopClock = waitClock((s) => { btn.textContent = `Asking the GM · ${s} s`; });
 
     const camp = getActiveCampaign();
     const h = camp.hero;
@@ -89,8 +174,10 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
       saveAppState();
       renderAll();
     } catch (err) {
-      showToast(`OOC Error: ${DalsNet.friendly(err)}`);
+      document.getElementById('ooc-reply-text').textContent = `${DalsNet.friendly(err)} Your question is still in the box.`;
+      document.getElementById('ooc-reply-box').style.display = 'block';
     } finally {
+      stopClock();
       btn.disabled = false;
       btn.textContent = 'Send to GM';
     }
@@ -611,6 +698,14 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
     }
   });
 
+  // what was typed for a new tale survives a reload or a failed attempt
+  const TALE_DRAFT_KEY = 'dals_new_tale_draft';
+  const TALE_FIELDS = ['new-char-name', 'new-char-class', 'new-char-concept'];
+  function saveTaleDraft() {
+    try { localStorage.setItem(TALE_DRAFT_KEY, JSON.stringify(TALE_FIELDS.map((id) => document.getElementById(id).value))); } catch (e) { /* draft only */ }
+  }
+  try { (JSON.parse(localStorage.getItem(TALE_DRAFT_KEY)) || []).forEach((v, i) => { document.getElementById(TALE_FIELDS[i]).value = v; }); } catch (e) { /* draft only */ }
+
   async function generateNewCampaign() {
     if (!appState.apiKey) {
       closeWorldsModal();
@@ -624,9 +719,16 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
     const conceptInput = document.getElementById('new-char-concept').value.trim();
     const modeInput = (document.getElementById('new-campaign-mode') || {}).value === 'realistic' ? 'realistic' : 'story';
     const btn = document.getElementById('create-world-btn');
+    if (createJob) return;
 
     btn.disabled = true;
     btn.textContent = '⏳ Forging World & Character...';
+    saveTaleDraft();
+    const job = createJob = new AbortController();
+    const line = statusLine('create-status', btn, 'create-cancel', () => createJob && createJob.abort());
+    const say = (text, busy) => { line.querySelector('.wait-text').textContent = text; line.querySelector('button').hidden = !busy; };
+    const show = () => line.scrollIntoView({ block: 'nearest' });
+    const stopClock = waitClock((s) => say(`${s < 20 ? 'Creating your hero and world' : 'Still creating. This can take a minute'} · ${s} s`, true));
 
     const targetChoiceCount = Math.random() < 0.5 ? 3 : 4;
     const prompt = `Create a brand-new, richly detailed solo RPG campaign in the "${selectedGenre}" genre for The Antique Dal's Inn rules.${/Classic Fantasy/i.test(selectedGenre) ? ' The world should feel like a whole Earth in miniature: coasts and farmland, bustling towns, deserts, mountains, forests and marshes, with cheerful, sad, comic and dangerous places side by side. Do not make everything grim.' : ''}
@@ -636,8 +738,9 @@ USER INPUTS:
 - Concept/Backstory/World Seed: ${conceptInput || "Surprise me with an original, atmospheric world, personal ambition, and immediate gripping opening hook."}
 Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choices[0] MUST have front="No Roll" and skill="No Roll", and choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} distinct fronts.`;
 
+    say('Creating your hero and world · 0 s', true); show();
     try {
-      const gen = await callUnifiedJsonLlm('', prompt, 0.9);
+      const gen = await abortable(callUnifiedJsonLlm('', prompt, 0.9, undefined, job.signal), job);
       const colors = [
         ["#1e1b4b", "#090d16", "#c084fc"],
         ["#3b1d14", "#120907", "#f59e0b"],
@@ -724,6 +827,9 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
       });
 
       recalculateAc(newCamp);
+      stopTurn();
+      stopClock(); line.remove();
+      try { localStorage.removeItem(TALE_DRAFT_KEY); } catch (e) { /* draft only */ }
       appState.campaigns.unshift(newCamp);
       appState.activeCampaignId = newCamp.id;
       entryHtmlCache.clear();
@@ -737,8 +843,11 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
       showToast(`Created ${newCamp.hero.name} in ${newCamp.worldName}!`);
       if (appState.ttsOn) speakEntry(0);
     } catch (err) {
-      showToast(`Generation Error: ${DalsNet.friendly(err)}`);
+      stopClock();
+      say(err.kind === 'cancel' ? 'Cancelled. Nothing was created.' : `${DalsNet.friendly(err)} What you typed is kept.`, false);
+      show();
     } finally {
+      createJob = null;
       btn.disabled = false;
       btn.textContent = '🎲 Generate Character & World (Round 1)';
     }
@@ -830,7 +939,7 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
   async function submitCustomAction() {
     const input = document.getElementById('custom-input');
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || turnLocked()) return;
     const skill = document.getElementById('custom-skill').value;
     const dcVal = Number(document.getElementById('custom-dc')?.value || 13);
     input.value = '';
@@ -838,7 +947,13 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     await prepareAndExecuteTurn(text, skill === 'No Roll' ? 'No Roll' : 'Custom', skill, dcVal, null);
   }
 
-  async function prepareAndExecuteTurn(actionText, front, skillName, dc, presetNat, combatAction = 'none') {
+  async function prepareAndExecuteTurn(...args) {
+    if (turnLocked()) { showToast(turnJob ? 'Still working on your last action.' : 'Retry your last action first.'); return; }
+    await runTurnJob(() => prepareTurn(...args));
+  }
+
+  // staged: optional function that applies engine effects (a night's rest) once the turn is sure to run, and returns the text for the AI
+  async function prepareTurn(actionText, front, skillName, dc, presetNat, combatAction = 'none', staged = null) {
     if (!appState.apiKey) {
       showToast('Paste your API key in Settings first!');
       switchTab('settings');
@@ -907,7 +1022,10 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
       if (g) setTimeout(() => showToast(`📈 ${g}`), 400);
     }
 
-    pendingTurnPayload = {
+    const before = staged ? JSON.stringify({ hero: camp.hero, combat: camp.combat, worldClock: camp.worldClock }) : null;
+    if (staged) actionText = staged();
+
+    camp.pendingTurn = {
       campaignId: camp.id,
       actionText,
       skillName: cleanSkill,
@@ -918,7 +1036,8 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
       isFail,
       engineText: engineResult ? engineResult.promptText : '',
       engineOutcome: engineResult ? engineResult.outcome : null,
-      preEngine
+      preEngine,
+      before
     };
 
     saveAppState();
@@ -926,9 +1045,8 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
   }
 
   async function retryPendingTurn() {
-    if (!pendingTurnPayload) return;
-    document.getElementById('retry-banner').classList.remove('show');
-    await dispatchTurnRequest();
+    if (!getActiveCampaign().pendingTurn) return;
+    await runTurnJob(dispatchTurnRequest);
   }
 
   function getPersonaPrompt(personaKey) {
@@ -1041,19 +1159,16 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
   const TURN_HINTS = { narrative: 'array of 2-3 paragraphs: about 80-120 words in fights and quick actions, 180-250 words for new places and discoveries' };
   const providerOpts = (extra) => Object.assign({ provider: appState.provider || 'gemini', apiKey: appState.apiKey, model: appState.model, endpoint: getOpenAiCompatibleEndpoint() }, extra);
 
-  async function callUnifiedJsonLlm(systemInstruction, userPrompt, temperature = 0.85, schema = NEW_CAMPAIGN_SCHEMA) {
-    return DalsNet.requestJson(providerOpts({ system: systemInstruction, user: userPrompt, schema, temperature, timeout: 90000 }));
+  async function callUnifiedJsonLlm(systemInstruction, userPrompt, temperature = 0.85, schema = NEW_CAMPAIGN_SCHEMA, signal) {
+    return DalsNet.requestJson(providerOpts({ system: systemInstruction, user: userPrompt, schema, temperature, signal, timeout: 90000 }));
   }
 
 
-  async function fetchTurnStream(modelId, systemInstruction, userPrompt) {
-    const slow = setTimeout(() => { try { showToast('Still waiting for the model…'); } catch (e) { /* toast is optional */ } }, 15000);
-    try {
-      return await DalsNet.request(providerOpts({
-        model: modelId, system: systemInstruction, user: userPrompt, schema: TURN_RESPONSE_SCHEMA, hints: TURN_HINTS, stream: true,
-        onQuota: (fast) => { appState.model = fast; saveAppState(); showToast(`Quota reached: switched to ${fast}.`); }
-      }));
-    } finally { clearTimeout(slow); }
+  async function fetchTurnStream(modelId, systemInstruction, userPrompt, signal) {
+    return DalsNet.request(providerOpts({
+      model: modelId, system: systemInstruction, user: userPrompt, schema: TURN_RESPONSE_SCHEMA, hints: TURN_HINTS, stream: true, signal,
+      onQuota: (fast) => { appState.model = fast; saveAppState(); showToast(`Quota reached: switched to ${fast}.`); }
+    }));
   }
 
   function renderLiveStreamingNarrative(fullJsonText, streamLoc, streamTitle, streamBody, camp, main) {
@@ -1087,10 +1202,11 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
   }
 
   async function dispatchTurnRequest() {
-    if (!pendingTurnPayload) return;
-    const payload = pendingTurnPayload;
     const camp = getActiveCampaign();
-    if (camp.id !== payload.campaignId) return;
+    const payload = camp.pendingTurn;
+    const job = turnJob;
+    if (!payload || !job) return;
+    delete payload.error;
     const h = camp.hero;
     camp.worldClock = camp.worldClock || { day: 1, timeOfDay: "Morning", weather: "Clear" };
 
@@ -1101,10 +1217,12 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     const streamLoc = document.getElementById('stream-location');
     const streamTitle = document.getElementById('stream-title');
     const streamBody = document.getElementById('stream-body');
-    streamLoc.textContent = 'WEAVING FATE...';
+    streamLoc.textContent = 'What happens next';
     streamTitle.textContent = payload.actionMeta.badge;
     streamBody.innerHTML = '<p style="color:var(--muted);">Consulting the chronicles...</p>';
     streamBox.style.display = 'block';
+    job.sending = true;
+    job.stopClock = waitClock(turnClock);
 
     const main = document.getElementById('main-scroll');
     main.scrollTop = main.scrollHeight;
@@ -1163,19 +1281,23 @@ ACTION: ${payload.actionText}
 ROLL: ${payload.rollSummary}${failTag}${engineTag}`;
 
     try {
-      const { response, format } = await fetchTurnStream(appState.model, systemInstruction, userPrompt);
-      const fullJsonText = await DalsNet.readStream(response, format, (txt) => {
-        try { renderLiveStreamingNarrative(txt, streamLoc, streamTitle, streamBody, camp, main); } catch (e) { /* live preview only */ }
-      });
+      const fullJsonText = await abortable((async () => {
+        const { response, format } = await fetchTurnStream(appState.model, systemInstruction, userPrompt, job.ctl.signal);
+        return DalsNet.readStream(response, format, (txt) => {
+          if (job.ctl.signal.aborted) return;
+          job.writing = true;
+          try { renderLiveStreamingNarrative(txt, streamLoc, streamTitle, streamBody, camp, main); } catch (e) { /* live preview only */ }
+        });
+      })(), job.ctl);
       const raw = safeJsonParse(fullJsonText);
       const parsed = DalsSchema.normalize(TURN_RESPONSE_SCHEMA, raw);
       // a key the model left out means "no change", not "false"
-      if (raw.combatActive === undefined) parsed.combatActive = bridge.inCombat(camp);
+      if (raw.combatActive === undefined || payload.before) parsed.combatActive = bridge.inCombat(camp);
       if (!parsed.narrative.length) throw new Error('The model sent an empty reply.');
 
       // O(1) lightweight undo snapshot
       camp.historySnapshots = camp.historySnapshots || [];
-      const preEngine = payload.preEngine ? JSON.parse(payload.preEngine) : null;
+      const preEngine = payload.preEngine || payload.before ? JSON.parse(payload.preEngine || payload.before) : null;
       camp.historySnapshots.push(JSON.stringify({
         round: camp.round,
         hero: preEngine ? preEngine.hero : camp.hero,
@@ -1187,7 +1309,7 @@ ROLL: ${payload.rollSummary}${failTag}${engineTag}`;
         characterpedia: camp.characterpedia,
         combat: preEngine ? preEngine.combat : camp.combat,
         merchant: camp.merchant,
-        worldClock: camp.worldClock,
+        worldClock: (preEngine && preEngine.worldClock) || camp.worldClock,
         currentLocation: camp.currentLocation,
         locations: camp.locations,
         memoryLedger: camp.memoryLedger,
@@ -1469,8 +1591,10 @@ ROLL: ${payload.rollSummary}${failTag}${engineTag}`;
         }
       }
 
-      pendingTurnPayload = null;
+      delete camp.pendingTurn;
       streamBox.style.display = 'none';
+      job.stopClock(); turnJob.sending = false;
+      document.body.classList.remove('turn-locked');
       saveAppState();
       renderAll();
       scrollToLatestStory();
@@ -1486,8 +1610,12 @@ ROLL: ${payload.rollSummary}${failTag}${engineTag}`;
       }
     } catch (err) {
       streamBox.style.display = 'none';
-      document.getElementById('retry-msg').textContent = `${DalsNet.friendly(err)} Your roll is preserved.`;
-      document.getElementById('retry-banner').classList.add('show');
+      // rewind removes the pending turn itself: nothing to report then
+      if (camp.pendingTurn === payload) {
+        payload.fails = (payload.fails || 0) + (err.kind === 'cancel' ? 0 : 1);
+        payload.error = err.kind === 'cancel' ? 'You cancelled the wait.' : DalsNet.friendly(err);
+        saveAppState();
+      }
     } finally {
       document.querySelectorAll('.choice-btn, .send-btn').forEach(b => b.disabled = false);
     }

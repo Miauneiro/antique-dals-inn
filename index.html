@@ -12,14 +12,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=24" />
+  <link rel="stylesheet" href="./styles.css?v=25" />
+  <link rel="stylesheet" href="./v25.css?v=25" />
   <title>The Antique Dal's Inn — AI RPG Engine</title>
 </head>
 
 
   <div id="scene-backdrop"><div class="bd"></div><div class="bd"></div></div>
   <div id="scene-scrim"></div>
-  <div id="tod-tint"></div>
   <canvas id="fx-canvas"></canvas>
   <div id="vignette"></div>
 
@@ -69,9 +69,10 @@
     <!-- TAB 1: STORY -->
     <section id="tab-story" class="tab-panel active">
       <div id="duel-board"></div>
+      <div id="story-scroll">
       <div id="story-feed"></div>
       <div id="streaming-box" class="story-entry" style="display:none;">
-        <div class="scene-header"><span id="stream-location">WEAVING FATE...</span></div>
+        <div class="scene-header"><span id="stream-location">What happens next</span></div>
         <div class="scene-title" id="stream-title">...</div>
         <div id="stream-body" style="color:var(--text);"></div>
       </div>
@@ -79,6 +80,74 @@
         <span id="retry-msg">Network interrupted—your dice roll is saved.</span>
         <button class="mini-btn" style="border-color:var(--red);color:var(--red);font-weight:700;" onclick="retryPendingTurn()">↻ Retry Turn</button>
       </div>
+      </div>
+  <!-- PREDEFINED CHOICES & ACTIVE ENCOUNTER DOCK -->
+  <div id="choices-dock" class="choices-dock">
+    <!-- Active Combat Encounter HUD -->
+    <div id="combat-hud" class="combat-hud">
+      <div class="combat-top">
+        <span style="color:var(--red);" id="enemy-name-label">⚔️ Enemy</span>
+        <span id="enemy-dist-label" style="font-size:11px;color:#fde68a;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.35);padding:1px 6px;border-radius:4px;display:none;">10 paces</span>
+        <span id="enemy-hp-label">20 / 20 HP</span>
+      </div>
+      <div class="enemy-bar-track">
+        <div id="enemy-hp-bar" class="enemy-bar-fill" style="width:100%"></div>
+      </div>
+      <div class="combat-quick-bar" id="combat-quick-bar"></div>
+    </div>
+
+    <!-- Active Hero Status Conditions -->
+    <div id="status-strip" class="status-strip"></div>
+
+    <div class="dock-toolbar">
+      <span id="round-label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Round 10 · Day 1 Morning</span>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+        <button id="ooc-whisper-btn" class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="openOocModal()" title="Ask GM or Adjust Rules Out-of-Character">💬 OOC</button>
+        <button id="shop-shortcut-btn" class="mini-btn" style="display:none;border-color:var(--gold);color:var(--gold);" onclick="switchTab('gear')">🛒 Shop</button>
+        <button id="rewind-btn" class="mini-btn" onclick="rewindTurn()" title="Rewind Turn">↶ Rewind</button>
+      </div>
+    </div>
+
+    <div id="choices-grid" class="choices-grid"></div>
+
+    <div id="custom-row" class="custom-row">
+      <select id="custom-skill">
+        <option value="No Roll">No Roll</option>
+        <option value="One Handed">Brute: One-Handed</option>
+        <option value="Two Handed">Brute: Two-Handed</option>
+        <option value="Ranged">Brute: Ranged</option>
+        <option value="Acrobatics">Thief: Acrobatics</option>
+        <option value="Sleight Of Hand">Thief: Sleight Of Hand</option>
+        <option value="Stealth">Thief: Stealth</option>
+        <option value="Lockpicking">Thief: Lockpicking</option>
+        <option value="Destruction">Magician: Destruction</option>
+        <option value="Regeneration">Magician: Regeneration</option>
+        <option value="Necromancy">Magician: Necromancy</option>
+        <option value="Alteration">Magician: Alteration</option>
+        <option value="Bloodmancy">Magician: Bloodmancy</option>
+        <option value="Illusion">Magician: Illusion</option>
+        <option value="Persuasion">Silver Tongue: Persuasion</option>
+        <option value="Intimidation">Silver Tongue: Intimidation</option>
+        <option value="Deception">Silver Tongue: Deception</option>
+        <option value="Performance">Silver Tongue: Performance</option>
+        <option value="Seduction">Silver Tongue: Seduction</option>
+        <option value="Bartering">Silver Tongue: Bartering</option>
+        <option value="Aura Mastery">Spirit &amp; Holy: Aura Mastery</option>
+        <option value="Spirit Power">Spirit &amp; Holy: Spirit Power</option>
+        <option value="Holy Power">Spirit &amp; Holy: Holy Power</option>
+        <option value="Sanctification">Spirit &amp; Holy: Sanctification</option>
+      </select>
+      <select id="custom-dc" style="max-width:76px;" title="Situational Parabola Difficulty">
+        <option value="7">DC 7 (Easy)</option>
+        <option value="10">DC 10 (Low)</option>
+        <option value="13" selected>DC 13 (Mid)</option>
+        <option value="16">DC 16 (Hard)</option>
+        <option value="19">DC 19 (Heroic)</option>
+      </select>
+      <input type="text" id="custom-input" enterkeyhint="send" placeholder="Type custom action..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomAction();}" />
+      <button type="button" id="custom-send-btn" class="send-btn" onclick="submitCustomAction()">Act</button>
+    </div>
+  </div>
     </section>
 
     <!-- TAB 2: HERO, COMPANIONS & SKILLS -->
@@ -198,12 +267,12 @@
           <div class="atlas-viewport" id="atlas-viewport">
             <span class="atlas-hint">✥ Drag to pan · Pinch or +/- to zoom</span>
             <svg id="world-map-svg" width="100%" height="250" viewBox="0 0 520 250"></svg>
+          </div>
             <div class="atlas-controls">
               <button type="button" class="mini-btn" onclick="zoomAtlas(0.82)">＋</button>
               <button type="button" class="mini-btn" onclick="zoomAtlas(1.22)">－</button>
               <button type="button" class="mini-btn" onclick="resetAtlasView()">⟲</button>
             </div>
-          </div>
           <div style="display:flex;gap:5px;margin-bottom:8px;">
             <input type="text" id="custom-pin-input" placeholder="Pin a rumor, ruin, or landmark..." style="flex:1;background:#0a0907;border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:8px;font-size:13px;" />
             <button type="button" class="mini-btn" style="border-color:var(--brass);color:#f3d28e;" onclick="addCustomMapPin()">📍 Pin</button>
@@ -310,20 +379,14 @@
           </select>
           <input type="text" id="custom-model-input" placeholder="e.g. meta-llama/llama-3.3-70b-instruct:free, gpt-4o-mini..." style="display:none;margin-top:6px;" />
         </div>
-        <div class="field">
-          <label>AI Portrait &amp; Scene Image Engine</label>
-          <select id="image-provider-select" onchange="saveSettings()">
-            <option value="horde">AI Horde (Free Raster Painting · No Polygons, No Key Needed)</option>
-            <option value="gemini">Google Gemini Image (Requires Paid Billing on API Key)</option>
-            <option value="openai">OpenAI Image (Uses OpenAI Key above)</option>
-          </select>
-        </div>
         <button class="btn-primary" onclick="saveSettings()">Save API Settings</button>
         <p style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4;">
           All saves, heroes, and API keys stay privately on each player's own device—share the app link with friends so they can play with their own free key!
         </p>
       </div>
 
+      <details class="more" id="advanced-settings">
+        <summary>Advanced: narrator, voice, pictures, sound</summary>
       <div class="card">
         <h3>Narrator Voice & Gameplay</h3>
         <div class="field">
@@ -371,23 +434,32 @@
             <div style="font-size:14.5px;font-weight:600;">Show Custom Action Bar</div>
             <div style="font-size:12px;color:var(--muted);">Off by default to keep focus on the predefined choices</div>
           </div>
-          <input type="checkbox" id="toggle-custom-bar" onchange="toggleCustomBar()" style="width:20px;height:20px;accent-color:var(--emerald);" />
+          <input type="checkbox" id="toggle-custom-bar" onchange="toggleCustomBar()" />
         </div>
         <div class="toggle-row">
           <div>
             <div style="font-size:14.5px;font-weight:600;">Ambient Web Audio Soundscape</div>
             <div style="font-size:12px;color:var(--muted);">Procedural tavern hearth, marsh wind, or combat tension</div>
           </div>
-          <input type="checkbox" id="toggle-ambient-setting" onchange="toggleAmbientAudio(this.checked)" style="width:20px;height:20px;accent-color:var(--emerald);" />
+          <input type="checkbox" id="toggle-ambient-setting" onchange="toggleAmbientAudio(this.checked)" />
         </div>
         <div class="toggle-row">
           <div>
             <div style="font-size:14.5px;font-weight:600;">Auto-Read Narrative (Voice TTS)</div>
             <div style="font-size:12px;color:var(--muted);">Speaks new story turns aloud using your selected voice</div>
           </div>
-          <input type="checkbox" id="toggle-tts-setting" onchange="toggleTtsNarration(this.checked)" style="width:20px;height:20px;accent-color:var(--emerald);" />
+          <input type="checkbox" id="toggle-tts-setting" onchange="toggleTtsNarration(this.checked)" />
+        </div>
+        <div class="field">
+          <label>AI Portrait &amp; Scene Image Engine</label>
+          <select id="image-provider-select" onchange="saveSettings()">
+            <option value="horde">AI Horde (Free Raster Painting · No Polygons, No Key Needed)</option>
+            <option value="gemini">Google Gemini Image (Requires Paid Billing on API Key)</option>
+            <option value="openai">OpenAI Image (Uses OpenAI Key above)</option>
+          </select>
         </div>
       </div>
+      </details>
 
       <div class="card">
         <h3>Current Character Portrait</h3>
@@ -410,74 +482,6 @@
       </div>
     </section>
   </main>
-
-  <!-- PREDEFINED CHOICES & ACTIVE ENCOUNTER DOCK -->
-  <div id="choices-dock" class="choices-dock">
-    <!-- Active Combat Encounter HUD -->
-    <div id="combat-hud" class="combat-hud">
-      <div class="combat-top">
-        <span style="color:var(--red);" id="enemy-name-label">⚔️ Enemy</span>
-        <span id="enemy-dist-label" style="font-size:11px;color:#fde68a;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.35);padding:1px 6px;border-radius:4px;display:none;">10 paces</span>
-        <span id="enemy-hp-label">20 / 20 HP</span>
-      </div>
-      <div class="enemy-bar-track">
-        <div id="enemy-hp-bar" class="enemy-bar-fill" style="width:100%"></div>
-      </div>
-      <div class="combat-quick-bar" id="combat-quick-bar"></div>
-    </div>
-
-    <!-- Active Hero Status Conditions -->
-    <div id="status-strip" class="status-strip"></div>
-
-    <div class="dock-toolbar">
-      <span id="round-label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Round 10 · Day 1 Morning</span>
-      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-        <button id="ooc-whisper-btn" class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="openOocModal()" title="Ask GM or Adjust Rules Out-of-Character">💬 OOC</button>
-        <button id="shop-shortcut-btn" class="mini-btn" style="display:none;border-color:var(--gold);color:var(--gold);" onclick="switchTab('gear')">🛒 Shop</button>
-        <button id="rewind-btn" class="mini-btn" onclick="rewindTurn()" title="Rewind Turn">↶ Rewind</button>
-      </div>
-    </div>
-
-    <div id="choices-grid" class="choices-grid"></div>
-
-    <div id="custom-row" class="custom-row">
-      <select id="custom-skill">
-        <option value="No Roll">No Roll</option>
-        <option value="One Handed">Brute: One-Handed</option>
-        <option value="Two Handed">Brute: Two-Handed</option>
-        <option value="Ranged">Brute: Ranged</option>
-        <option value="Acrobatics">Thief: Acrobatics</option>
-        <option value="Sleight Of Hand">Thief: Sleight Of Hand</option>
-        <option value="Stealth">Thief: Stealth</option>
-        <option value="Lockpicking">Thief: Lockpicking</option>
-        <option value="Destruction">Magician: Destruction</option>
-        <option value="Regeneration">Magician: Regeneration</option>
-        <option value="Necromancy">Magician: Necromancy</option>
-        <option value="Alteration">Magician: Alteration</option>
-        <option value="Bloodmancy">Magician: Bloodmancy</option>
-        <option value="Illusion">Magician: Illusion</option>
-        <option value="Persuasion">Silver Tongue: Persuasion</option>
-        <option value="Intimidation">Silver Tongue: Intimidation</option>
-        <option value="Deception">Silver Tongue: Deception</option>
-        <option value="Performance">Silver Tongue: Performance</option>
-        <option value="Seduction">Silver Tongue: Seduction</option>
-        <option value="Bartering">Silver Tongue: Bartering</option>
-        <option value="Aura Mastery">Spirit &amp; Holy: Aura Mastery</option>
-        <option value="Spirit Power">Spirit &amp; Holy: Spirit Power</option>
-        <option value="Holy Power">Spirit &amp; Holy: Holy Power</option>
-        <option value="Sanctification">Spirit &amp; Holy: Sanctification</option>
-      </select>
-      <select id="custom-dc" style="max-width:76px;" title="Situational Parabola Difficulty">
-        <option value="7">DC 7 (Easy)</option>
-        <option value="10">DC 10 (Low)</option>
-        <option value="13" selected>DC 13 (Mid)</option>
-        <option value="16">DC 16 (Hard)</option>
-        <option value="19">DC 19 (Heroic)</option>
-      </select>
-      <input type="text" id="custom-input" enterkeyhint="send" placeholder="Type custom action..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomAction();}" />
-      <button type="button" id="custom-send-btn" class="send-btn" onclick="submitCustomAction()">Act</button>
-    </div>
-  </div>
 
   <nav>
     <button class="nav-btn active" data-tab="story" onclick="switchTab('story')"><span class="nav-icon">📖</span>Story</button>
@@ -512,30 +516,14 @@
 
   <!-- MAIN MENU & CHARACTER CHRONICLE SELECTOR MODAL -->
   <div id="worlds-modal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:480px;">
+    <div class="modal-box">
       <div class="menu-hero-banner">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:11px;letter-spacing:1.8px;color:var(--gold);font-weight:700;">Chronicles</span>
-          <button class="mini-btn" onclick="DalsMenu.back()">Back</button>
-        </div>
+        <button class="mini-btn" onclick="DalsMenu.back()">Back</button>
         <h2 class="menu-title-medieval">The Antique Dal's Inn</h2>
-        <p style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4;">
-          Your chronicles and API key stay on this device. Continue a tale or begin another.
-        </p>
-        <div style="margin-top:9px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="mini-btn" style="border-color:var(--brass);color:#f3d28e;" onclick="shareAppWithFriends()">🔗 Share</button>
-        </div>
       </div>
 
-      <div id="campaign-list"></div>
-
-      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-
-      <h3 style="font-size:14.5px;color:var(--gold);margin-bottom:8px;">Begin a new tale</h3>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
-        Choose a tone and describe your hero, or leave it blank for a surprise. Any world you describe below is respected.
-      </p>
-
+      <section id="new-tale">
+        <h3>Begin a new tale</h3>
       <div class="genre-chips" id="genre-chips">
         <button type="button" class="chip selected" onclick="selectGenre(this, 'Classic Fantasy (a varied world)')">Classic Fantasy</button>
         <button type="button" class="chip" onclick="selectGenre(this, 'Gritty Dark Fantasy')">Dark &amp; Gritty</button>
@@ -549,6 +537,11 @@
         <input type="text" id="new-char-name" placeholder="e.g., Kaelen, Lyra, or leave blank..." />
       </div>
 
+      <button id="create-world-btn" class="btn-primary" onclick="generateNewCampaign()">
+        🎲 Begin the tale
+      </button>
+      <details class="more" id="more-tale">
+        <summary>More: class, backstory, game mode</summary>
       <div class="field">
         <label>Archetype / Class Concept</label>
         <input type="text" id="new-char-class" placeholder="e.g., Shadow Ronin, Blood Alchemist, Wandering Knight..." />
@@ -567,9 +560,10 @@
         </select>
       </div>
 
-      <button id="create-world-btn" class="btn-primary" onclick="generateNewCampaign()">
-        🎲 Begin the tale
-      </button>
+      </details>
+      </section>
+
+      <div id="campaign-list"></div>
     </div>
   </div>
 
@@ -584,46 +578,35 @@
   </div>
 
   <!-- CAMP & REST MODAL -->
-  <div id="camp-modal" class="modal-backdrop">
-    <div class="modal-box" style="border-color:var(--brass);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="font-family:var(--font-medieval);font-size:17px;color:#f3d28e;">🏕️ Make camp</h2>
-        <button class="mini-btn" onclick="closeCampModal()">✕ Close</button>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.45;">
-        Resting restores vitality and advances the world clock. Beware of wilderness ambushes in dangerous territories!
-      </p>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="btn-primary" style="background:linear-gradient(180deg,#223d32,#132820);border-color:var(--emerald);color:var(--emerald);" onclick="executeRestAction('safe')">
-          🌙 Rest at Safe Inn / Haven (Free or 2 Crowns)
-        </button>
-        <button class="btn-primary" style="background:linear-gradient(180deg,#3b2d14,#21180b);border-color:var(--gold);color:var(--gold);" onclick="executeRestAction('wild')">
-          🔥 Pitch Camp in Wilds (Consumes Rations/Wood · Watch Vigil)
-        </button>
-      </div>
+  <div id="camp-modal" class="modal-backdrop scene-modal">
+    <div class="modal-box">
+      <h2>Make camp</h2>
+      <button class="btn-primary rest" id="rest-inn" onclick="executeRestAction('safe')"><b>Sleep at the inn</b><small id="rest-inn-note"></small></button>
+      <button class="btn-primary rest wild" onclick="executeRestAction('wild')"><b>Camp in the wild</b><small id="rest-wild-note"></small></button>
+      <p id="rest-late" role="status" hidden></p>
+      <button class="mini-btn" onclick="document.getElementById('camp-modal').classList.remove('open')">Not yet</button>
     </div>
   </div>
 
   <!-- CONTEXT-AWARE LEVEL-UP MILESTONE MODAL -->
-  <div id="levelup-modal" class="modal-backdrop">
+  <div id="levelup-modal" class="modal-backdrop scene-modal">
     <div class="lvlup-box">
-      <div style="text-align:center;margin-bottom:14px;">
-        <div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;">MILESTONE REACHED</div>
-        <h2 style="font-family:var(--font-medieval);font-size:19.5px;color:var(--text);margin:4px 0;" id="lvlup-heading">Level 3 Achieved!</h2>
-        <p style="font-size:12px;color:var(--muted);" id="lvlup-context-note">Shaped by your recent deeds in the field.</p>
+      <div class="lvl-art" aria-hidden="true"></div>
+      <h2 id="lvlup-heading">Level 3 Achieved!</h2>
+      <p id="lvlup-context-note">Shaped by your recent deeds in the field.</p>
+
+      <div class="field">
+        <label>+1 to a skill</label>
+        <select id="lvlup-skill-select" hidden></select>
+        <div id="lvlup-skill-chips" class="skill-chips"></div>
       </div>
 
       <div class="field">
-        <label style="color:var(--emerald);font-weight:700;">1. Allocate +1 Skill Point</label>
-        <select id="lvlup-skill-select"></select>
-      </div>
-
-      <div class="field">
-        <label style="color:var(--gold);font-weight:700;">2. Choose Context-Earned Boon</label>
+        <label>Choose a boon</label>
         <div id="lvlup-perks-container"></div>
       </div>
 
-      <button class="btn-primary" style="background:var(--gold);color:#1a1102;" onclick="confirmLevelUp()">
+      <button class="btn-primary" id="lvlup-confirm" onclick="confirmLevelUp()">
         Confirm Level Up
       </button>
     </div>
@@ -643,15 +626,14 @@
   </div>
 
   <!-- DEATH SAVE & INN RESPAWN MODAL -->
-  <div id="death-modal" class="modal-backdrop">
+  <div id="death-modal" class="modal-backdrop scene-modal">
     <div class="death-box">
-      <div style="font-size:11px;letter-spacing:2px;color:var(--red);font-weight:700;">0 HP · MORTAL PERIL</div>
-      <h2 style="font-family:var(--font-medieval);font-size:19.5px;color:var(--text);margin:6px 0;" id="death-heading">Dal Has Fallen!</h2>
-      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;" id="death-desc">
+      <h2 id="death-heading">Dal Has Fallen!</h2>
+      <p id="death-desc">
         Darkness closes in around the edges of your vision. Roll a d20 Death Save (DC 12) to cling to consciousness—or be dragged back to safety at a bitter price.
       </p>
-      <div id="death-roll-result" style="font-size:14.5px;font-weight:700;margin-bottom:12px;min-height:22px;"></div>
-      <button id="death-roll-btn" class="btn-primary" style="background:var(--red);color:#1f0708;" onclick="rollDeathSave()">
+      <div id="death-roll-result"></div>
+      <button id="death-roll-btn" class="btn-primary" onclick="rollDeathSave()">
         🎲 Roll Death Save (DC 12)
       </button>
     </div>
@@ -700,24 +682,27 @@
     </div>
   </div>
 
-  <script src="./engine/combat.js?v=24"></script>
-  <script src="./engine/health.js?v=24"></script>
-  <script src="./engine/modes.js?v=24"></script>
-  <script src="./engine/bestiary.js?v=24"></script>
-  <script src="./engine/threat.js?v=24"></script>
-  <script src="./engine/growth.js?v=24"></script>
-  <script src="./engine/bridge.js?v=24"></script>
-  <script src="./hooks.js?v=24"></script>
-  <script src="./aischema.js?v=24"></script>
-  <script src="./net.js?v=24"></script>
-  <script src="./state.js?v=24"></script>
-  <script src="./voice.js?v=24"></script>
-  <script src="./ai.js?v=24"></script>
-  <script src="./ui.js?v=24"></script>
-  <script src="./world.js?v=24"></script>
-  <script src="./dice3d.js?v=24"></script>
-  <script src="./visuals.js?v=24"></script>
-  <script src="./menu.js?v=24"></script>
+  <script src="./engine/combat.js?v=25"></script>
+  <script src="./engine/health.js?v=25"></script>
+  <script src="./engine/modes.js?v=25"></script>
+  <script src="./engine/bestiary.js?v=25"></script>
+  <script src="./engine/threat.js?v=25"></script>
+  <script src="./engine/growth.js?v=25"></script>
+  <script src="./engine/bridge.js?v=25"></script>
+  <script src="./hooks.js?v=25"></script>
+  <script src="./aischema.js?v=25"></script>
+  <script src="./net.js?v=25"></script>
+  <script src="./state.js?v=25"></script>
+  <script src="./voice.js?v=25"></script>
+  <script src="./ai.js?v=25"></script>
+  <script src="./ui.js?v=25"></script>
+  <script src="./world.js?v=25"></script>
+  <script src="./dice3d.js?v=25"></script>
+  <script src="./visuals.js?v=25"></script>
+  <script src="./menu.js?v=25"></script>
+  <script src="./feel.js?v=25"></script>
+  <script src="./rest.js?v=25"></script>
+  <script src="./screens.js?v=25"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

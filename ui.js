@@ -150,7 +150,8 @@
     }
   }
 
-  function quickTravelTo(locName) { return DalsHooks.use('travel', quickTravelToCore, locName); }
+  // travel moves the clock first, so it must not start while a turn is open
+  function quickTravelTo(locName) { if (turnLocked()) { showToast('Finish your last action first.'); return; } return DalsHooks.use('travel', quickTravelToCore, locName); }
   function quickTravelToCore(locName) {
     switchTab('story');
     prepareAndExecuteTurn(`Travel back along known paths toward ${locName}.`, 'No Roll', 'No Roll', 0, null);
@@ -171,7 +172,7 @@
         return `
           <div class="codex-card ${tier >= 3 ? 'tier-3' : ''}">
             <div class="codex-top">
-              <img src="${thumb}" class="codex-thumb" alt="${b.name}" />
+              <img src="${thumb}" class="codex-thumb" loading="lazy" alt="${b.name}" />
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
                   <strong style="font-family:var(--font-medieval);font-size:14.5px;color:var(--text);">${b.name}</strong>
@@ -210,7 +211,7 @@
         return `
           <div class="codex-card ${isPartner ? 'partner-card' : tier >= 3 ? 'tier-3' : ''}">
             <div class="codex-top">
-              <img src="${thumb}" class="codex-thumb" alt="${ch.name}" />
+              <img src="${thumb}" class="codex-thumb" loading="lazy" alt="${ch.name}" />
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
                   <strong style="font-family:var(--font-medieval);font-size:14.5px;color:var(--text);">${ch.name}</strong>
@@ -663,7 +664,9 @@
       entryHtmlCache.set(cacheKey, html);
       return html;
     });
-    feed.innerHTML = htmlChunks.join('');
+    // rebuilding 200 unchanged turns costs more than everything else here
+    const feedHtml = htmlChunks.join('');
+    if (feed.dalsHtml !== feedHtml) feed.innerHTML = feed.dalsHtml = feedHtml;
 
     // Active Combat HUD & Quick Consumables
     const combatHud = document.getElementById('combat-hud');
@@ -760,11 +763,13 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.add('active');
     document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
+    DalsHooks.run('tabShown', tabName);
     document.getElementById('choices-dock').style.display = (tabName === 'story') ? 'flex' : 'none';
     if (tabName === 'story') scrollToLatestStory();
   }
 
   function showToast(msg) {
+    const hold = DalsHooks.filter('toastDelay', 0); if (hold > 0) return setTimeout(() => showToast(msg), hold);
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
@@ -1333,7 +1338,7 @@
       return `
         <div class="campaign-card ${isActive ? 'active-camp' : ''}">
           <div class="camp-header-row">
-            <img src="${c.avatar}" class="camp-thumb" alt="${c.hero.name}" />
+            <img src="${c.avatar}" class="camp-thumb" loading="lazy" alt="${c.hero.name}" />
             <div style="flex:1;min-width:0;">
               <div style="font-family:var(--font-medieval);font-weight:700;font-size:16px;color:var(--text);">${c.hero.name}</div>
               <div style="font-size:12px;color:var(--emerald);font-weight:600;">${c.hero.archetype} · Level ${c.hero.level}</div>
@@ -1351,7 +1356,7 @@
 
   function switchCampaign(id) {
     appState.activeCampaignId = id;
-    pendingTurnPayload = null;
+    stopTurn();
     entryHtmlCache.clear();
     document.getElementById('retry-banner').classList.remove('show');
     saveAppState();

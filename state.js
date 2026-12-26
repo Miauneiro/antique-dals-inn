@@ -303,7 +303,6 @@
 
   let appState = loadLocalSync();
   let selectedGenre = "Classic Fantasy (a varied world)";
-  let pendingTurnPayload = null;
   let currentLevelBoons = [];
   let selectedLevelBoonIdx = 0;
   let pendingCompanionLevelUpIdx = -1;
@@ -439,7 +438,9 @@
     };
   }
 
-  function scrollToLatestStory() {
+  // screens.js jumps to the top of the newest turn instead (hook scrollLatest)
+  function scrollToLatestStory() { return DalsHooks.use('scrollLatest', scrollToBottomCore); }
+  function scrollToBottomCore() {
     const main = document.getElementById('main-scroll');
     if (!main) return;
     requestAnimationFrame(() => {
@@ -798,7 +799,8 @@
     }
     camp.choices = prev.choices;
     delete camp.heroDead;
-    pendingTurnPayload = null;
+    stopTurn();
+    delete camp.pendingTurn;
     entryHtmlCache.clear();
     document.getElementById('retry-banner').classList.remove('show');
     saveAppState();
@@ -899,21 +901,9 @@
     }
   }
 
-  // Floating Combat Popups & Vignette Flash
+  // Coin changes float up; health changes are shown once, by feel.js
   function triggerFloatingFeedback(hpDelta, currencyDelta) {
-    if (hpDelta < 0) {
-      document.body.classList.remove('hit-flash');
-      void document.body.offsetWidth;
-      document.body.classList.add('hit-flash');
-      spawnFloatingPill(`${hpDelta} HP`, 'dmg');
-    } else if (hpDelta > 0) {
-      spawnFloatingPill(`+${hpDelta} HP`, 'heal');
-    }
-    if (currencyDelta && currencyDelta !== 0) {
-      setTimeout(() => {
-        spawnFloatingPill(`${currencyDelta > 0 ? '+' : ''}${currencyDelta} Coin`, 'coin');
-      }, hpDelta !== 0 ? 350 : 0);
-    }
+    if (currencyDelta) spawnFloatingPill(`${currencyDelta > 0 ? '+' : ''}${currencyDelta} Coin`, 'coin');
   }
 
   function spawnFloatingPill(text, cls) {

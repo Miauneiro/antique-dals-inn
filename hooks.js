@@ -10,7 +10,10 @@
 //   afterRender(camp)                 after every full redraw            (visuals.js)
 //   entryHtml(html, entry, idx, camp) filter for one story entry's HTML  (visuals.js)
 //   worldsClosed()                    the campaign sheet was closed      (menu.js)
+//   tabShown(name)                     a bottom tab was opened             (world.js)
 //   providerChanged()                 AI provider changed in Settings    (menu.js)
+//   scrollLatest(core)                provided: where the story scrolls to (screens.js)
+//   toastDelay(0)                     filter: ms to hold a toast back    (feel.js)
 // Features provided to the core (each receives the core version as last argument):
 //   worldMap(camp, core)              draws the atlas                    (world.js)
 //   atlasReset(core)                  centres the atlas                  (world.js)

@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DAL's Inn — how the code fits together</title>
+<style>body{margin:0;background:#faf8f4;color:#1d1a16;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif} main{max-width:900px;margin:0 auto;padding:28px 22px 60px}
+h1{font-size:24px} h2{font-size:18px;margin-top:30px;border-top:2px solid #1d1a16;padding-top:12px} table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #e4ded4}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #e4ded4;vertical-align:top} th{background:#f1ede6} code{background:#f1ede6;padding:1px 5px;border-radius:4px;font-size:13.5px} li{margin:5px 0}</style>
+</head><body><main><h1>How the code fits together (v25)</h1>
+<p>Plain scripts, loaded in this order by <code>index.html</code>. Each file has a header saying what it owns.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Owns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine/*.js</code></td>
+<td>Rules: combat, health, modes, bestiary, threat, growth. <code>bridge.js</code> connects them to a campaign. No UI, no AI.</td>
+</tr>
+<tr>
+<td><code>hooks.js</code></td>
+<td><code>DalsHooks</code>: how add-on files plug into the core (list of hooks in its header).</td>
+</tr>
+<tr>
+<td><code>aischema.js</code></td>
+<td><code>DalsSchema</code>: turns each AI reply schema into required lists, prompt key lists and a reply cleaner; tolerant JSON parsing.</td>
+</tr>
+<tr>
+<td><code>net.js</code></td>
+<td><code>DalsNet</code>: every AI request. Timeouts, readable errors, Gemini 400 fallback chain, stream reading.</td>
+</tr>
+<tr>
+<td><code>state.js</code></td>
+<td>Saved state: defaults, loading, saving (IndexedDB + localStorage backup), campaign data helpers.</td>
+</tr>
+<tr>
+<td><code>voice.js</code></td>
+<td>Optional neural narrator.</td>
+</tr>
+<tr>
+<td><code>ai.js</code></td>
+<td>Prompts, reply schemas, turn processing (applies the reply to the campaign).</td>
+</tr>
+<tr>
+<td><code>ui.js</code></td>
+<td>Core screens and <code>renderAll()</code>. Starts the game on <code>DOMContentLoaded</code>.</td>
+</tr>
+<tr>
+<td><code>world.js</code></td>
+<td>Terrain, places, travel time, clock, atlas (provides <code>worldMap</code>, <code>atlasReset</code>, <code>travel</code>).</td>
+</tr>
+<tr>
+<td><code>dice3d.js</code></td>
+<td>3D d20.</td>
+</tr>
+<tr>
+<td><code>visuals.js</code></td>
+<td>Art matching, gauges, choice cards, story plates (listens to <code>afterRender</code>, <code>entryHtml</code>; provides <code>rollDice</code>).</td>
+</tr>
+<tr>
+<td><code>rest.js</code></td>
+<td>Make camp: inn or wild, ambush. Rules in one pure function (<code>sims/rest.test.js</code>) and its screen.</td>
+</tr>
+<tr>
+<td><code>feel.js</code></td>
+<td>Game feel: every hit, miss, heal, critical, victory and defeat goes through <code>DalsFeel.fire</code>, plus the one-line round result (<code>sims/feel.test.js</code>). Reads <code>camp.pendingTurn</code>; never changes rules.</td>
+</tr>
+<tr>
+<td><code>screens.js</code></td>
+<td>Layout behaviour: scene paintings and place colour, the fight screen, where the story scrolls, keyboard play, level-up chips, hero, pack and journal touches.</td>
+</tr>
+<tr>
+<td><code>v25.css</code></td>
+<td>The v25 look, loaded after <code>styles.css</code>. Place colours are <code>body[data-place]</code>.</td>
+</tr>
+<tr>
+<td><code>menu.js</code></td>
+<td>Main menu page and key links (provides <code>worldsOpen</code>).</td>
+</tr>
+</tbody>
+</table>
+<h2>Hooks added in v24 and v25</h2>
+<ul>
+<li><code>tabShown(name)</code>: a bottom tab was opened (the atlas is drawn then).</li>
+<li><code>toastDelay(0)</code>: filter, milliseconds to hold a toast back (so it does not give away a roll).</li>
+<li><code>scrollLatest(core)</code>: where the story scrolls to; provided by <code>screens.js</code>.</li>
+</ul>
+<h2>An open turn</h2>
+<p><code>camp.pendingTurn</code> is saved with the campaign from the moment an action is resolved until the narrator's reply is applied: roll, engine report, state before the engine, error and fail count. While it exists or a request runs, <code>body</code> has the class <code>turn-locked</code>. <code>feel.js</code> marks it <code>shown</code> so a retry does not replay the blows.</p>
+<h2>Rules that keep it working</h2>
+<ol>
+<li><strong>AI reply fields are defined once</strong>, in the schema in <code>ai.js</code>. Never write a key list or <code>required</code> list by hand; <code>aischema.js</code> derives them. Extra wording for one field goes in <code>TURN_HINTS</code>.</li>
+<li><strong>Every AI call goes through <code>DalsNet</code>.</strong> No bare <code>fetch</code> to a provider; show errors with <code>DalsNet.friendly(err)</code>.</li>
+<li><strong>Never replace another file's function</strong> (<code>window.x = function…</code>). Fire or listen to a hook in <code>hooks.js</code> instead; add new hooks there with a line in its header.</li>
+<li><strong>Every reply is cleaned</strong> with <code>DalsSchema.normalize</code> before use: code can rely on every key existing with the right type.</li>
+<li><strong>Saves carry <code>savedAt</code></strong>; on start the newer of the two copies wins.</li>
+<li><strong>Version bump</strong>: replace <code>?v=N</code> in <code>index.html</code> and <code>sw.js</code> and the cache name in <code>sw.js</code> together.</li>
+</ol></main></body></html>

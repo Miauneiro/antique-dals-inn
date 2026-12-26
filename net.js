@@ -15,7 +15,7 @@
   function fetchT(url, opts = {}, ms = 60000) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), ms);
-    if (opts.signal) opts.signal.addEventListener('abort', () => ctl.abort());
+    if (opts.signal) { if (opts.signal.aborted) ctl.abort(); else opts.signal.addEventListener('abort', () => ctl.abort()); }
     return fetch(url, Object.assign({}, opts, { signal: ctl.signal }))
       .catch((e) => {
         if (e && e.name === 'AbortError') throw Object.assign(new Error(`No answer within ${Math.round(ms / 1000)} seconds.`), { kind: 'timeout' });
@@ -28,10 +28,10 @@
   function friendly(err) {
     const m = String((err && err.message) || err || '');
     const kind = err && err.kind;
-    if (kind === 'timeout' || /within \d+ seconds|stopped responding/i.test(m)) return `${m} Press Retry, or pick ${FAST_MODEL} in Settings (faster).`;
-    if (kind === 'network' || /failed to fetch|networkerror|load failed/i.test(m)) return 'No connection to the AI provider. Check your internet and press Retry.';
+    if (kind === 'timeout' || /within \d+ seconds|stopped responding/i.test(m)) return `${m} Press Retry, or pick a faster model in Settings.`;
+    if (kind === 'network' || /failed to fetch|network ?error|load failed/i.test(m)) return 'No connection to the AI provider. Check your internet and press Retry.';
     if (/api key not valid|invalid api key|incorrect api key|unauthori[sz]ed|permission_denied|401|403/i.test(m)) return 'The API key was refused. Check it in Settings → AI provider & key.';
-    if (/quota|rate limit|resource_exhausted|429|too many requests/i.test(m)) return 'The free quota for this model is used up for now. Wait a minute, or pick another model in Settings.';
+    if (/quota|rate limit|resource_exhausted|429|too many requests/i.test(m)) return 'The free quota for this model is used up for now. Wait a minute, or pick another model in Settings. If it still fails, today\'s quota may be spent.';
     if (/not found|is not supported|404/i.test(m) && /model/i.test(m)) return 'This model is not available for your key. Pick another model in Settings.';
     if (/invalid argument/i.test(m)) return 'The provider refused the request format. Press Retry; if it repeats, pick another model in Settings.';
     if (/garbled|without any JSON|empty reply|Unterminated|Unexpected token|JSON/i.test(m)) return 'The model\'s reply came back broken. Press Retry.';
@@ -60,7 +60,7 @@
     const body = { contents: [{ role: 'user', parts: [{ text: o.user }] }], generationConfig: cfg };
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     const url = `${GEMINI}${encodeURIComponent(o.model)}:${o.stream ? 'streamGenerateContent?alt=sse&' : 'generateContent?'}key=${encodeURIComponent(o.apiKey)}`;
-    const response = await fetchT(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, o.timeout);
+    const response = await fetchT(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: o.signal }, o.timeout);
     if (!response.ok) {
       const err = await errorFrom(response);
       if (response.status === 400 && mode < 4 && /thinking|invalid argument|schema/i.test(err.message)) return geminiRequest(o, mode + 1);
@@ -74,6 +74,7 @@
   async function openaiRequest(o) {
     const response = await fetchT(o.endpoint, {
       method: 'POST',
+      signal: o.signal,
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${o.apiKey}` },
       body: JSON.stringify({
         model: o.model,

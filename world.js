@@ -320,10 +320,15 @@
 
   // ---- hook into the atlas ------------------------------------------------------
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  // painting the atlas is the heaviest thing at start, so it waits until the Journal is open
+  const atlasHidden = () => !document.getElementById('tab-journal').classList.contains('active');
+  let atlasStale = false;
+  DalsHooks.on('tabShown', (tab) => { if (tab === 'journal' && atlasStale) { atlasStale = false; renderWorldMap(getActiveCampaign()); } });
   DalsHooks.provide('worldMap', function (camp, core) {
     core(camp); // the core fills the place chips; this adds terrain, routes and times
     try {
-      placeAll(camp); const svg = document.getElementById('world-map-svg'); const img = drawMap(camp); if (!svg) return; const locs = (camp.locations || []).filter((l) => l.cell);
+      placeAll(camp); if (atlasHidden()) { atlasStale = true; return; }
+      const svg = document.getElementById('world-map-svg'); const img = drawMap(camp); if (!svg) return; const locs = (camp.locations || []).filter((l) => l.cell);
       const cur = curLoc(camp); let routes = '', nodes = '';
       locs.forEach((l, i) => { if (i && !l.isPin) { const prev = locs.slice(0, i).reverse().find((q) => !q.isPin); if (prev) { const r = route(camp, cellOf(prev), cellOf(l)); if (r) routes += `<polyline points="${r.path.map(([x, y]) => `${(x + .5) * PX},${(y + .5) * PX}`).join(' ')}" fill="none" stroke="#6a2b1f" stroke-width="2.2" stroke-dasharray="1 5.5" stroke-linecap="round" opacity=".85"/>`; } } });
       locs.forEach((l) => {
@@ -356,6 +361,7 @@
   });
 
   DalsHooks.provide('atlasReset', function (core) {
+    if (atlasHidden()) return;
     try { const camp = getActiveCampaign(); placeAll(camp); const cur = curLoc(camp); const cx = cur ? (cur.cell[0] + .5) * PX : W * PX / 2, cy = cur ? (cur.cell[1] + .5) * PX : H * PX / 2; const vw = 520, vh = 250; atlasView = { x: Math.round(Math.max(0, Math.min(W * PX - vw, cx - vw / 2))), y: Math.round(Math.max(0, Math.min(H * PX - vh, cy - vh / 2))), w: vw, h: vh }; applyAtlasViewBox(); } catch (e) { core(); }
   });
 
@@ -378,5 +384,5 @@
   });
 
 
-  window.DalsWorld = { placeAll, travelTo, promptFacts, afterTurn, advanceClock, deadlineInfo, activeQuests, fmtHours, curLoc, surroundings, nearestTown, terrainAt, requirement, route, W, H };
+  window.DalsWorld = { hourOf, risksOnArrival, placeAll, travelTo, promptFacts, afterTurn, advanceClock, deadlineInfo, activeQuests, fmtHours, curLoc, surroundings, nearestTown, terrainAt, requirement, route, W, H };
 })();

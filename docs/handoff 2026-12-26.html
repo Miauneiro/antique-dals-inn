@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAL's Inn: handoff 26 Dec 2026 (v24)</title>
+<style>
+body{margin:0;background:#faf8f4;color:#1d1a16;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 22px 60px} h1{font-size:24px;margin:0 0 4px} .sub{color:#6b645a;margin:0 0 18px}
+h2{font-size:18px;margin:30px 0 8px;padding-top:12px;border-top:2px solid #1d1a16}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #e4ded4;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #e4ded4;vertical-align:top} th{background:#f1ede6} tbody th{width:170px}
+code{background:#f1ede6;padding:1px 5px;border-radius:4px;font-size:13px;overflow-wrap:anywhere} li{margin:4px 0}
+pre{background:#fff;border:1px solid #e4ded4;border-left:4px solid #8a5a1c;border-radius:6px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Consolas,monospace}
+button{font:600 14px system-ui;padding:8px 14px;border:1px solid #8a5a1c;background:#8a5a1c;color:#fff;border-radius:6px;cursor:pointer}
+</style></head><body><main>
+<h1>DAL's Inn: handoff (v24)</h1>
+<p class="sub">26 Dec 2026. Closes the chat that took the game from v18 to v24.</p>
+
+<h2>Prompt for Claude Code</h2>
+<p>Open Claude Code in <code>C:\Users\joaof\Desktop\DAL's Inn\antique-dals-inn</code> and paste this. Sonnet is enough for it.</p>
+<p><button id="c">Copy prompt</button></p><pre id="p">Project: DAL's Inn, my free AI-driven solo RPG. Plain HTML/JS PWA, no build step. Current version: v24.
+Folder: C:\Users\joaof\Desktop\DAL's Inn\antique-dals-inn
+Repo: github.com/Miauneiro/antique-dals-inn (public). Live at https://miauneiro.github.io/antique-dals-inn/
+
+Read these first, in this order:
+1. docs\handoff 2026-12-26.html (state, open items, next steps)
+2. docs\architecture.html (which file owns what, and 6 rules to follow)
+3. docs\tracker\DalsInn tracker.xlsx (sheets Roadmap and Decisions; do not reopen a decision marked Agreed)
+4. docs\game-design\README.md, then the design doc for the area you touch
+
+Task 1: sync git without losing anything.
+- The files on disk are the truth. The PC is on branch docs/game-design-v0.1, and the engine, images and newer files were never committed there. Do NOT use git stash, reset --hard, clean or checkout -f.
+- Run git status and git fetch origin and show me what you see.
+- Create branch sync-v24 from the current branch, delete the unused theme.css and docs\architecture.md, commit everything else, then merge origin/main.
+- Expect no conflicts. If there are any, stop and show me.
+- Check that the game files are identical to origin/main, then fast-forward local main to sync-v24.
+- Do not push yet: the repo is public and this would publish docs, backups, sims and tools. List what would become public and ask me.
+
+Task 2: check that everything works.
+- Run node on each sims\*.test.js.
+- Run the browser tests in tools\tests (Python, needs playwright and its chromium): e2e.py story, e2e.py realistic, boot_test.py, stage12_test.py, skip_test.py, travel_test.py, dice_test.py. The AI is mocked, so no key is needed. In travel_test.py a "reply came back broken" message is expected, because the mock sends an empty reply.
+- Tell me the results before changing any game code.
+
+Then stop and wait. Next I will play with a real key and bring you reply times, errors and how the turn length feels.
+
+Rules:
+- Short, direct answers. Reports for me in HTML, never .md.
+- Subtract first: remove, and add back only if I ask.
+- AI reply fields live only in the schema in ai.js. Every AI request goes through net.js. Add-on files plug in through hooks.js and never replace another file's function.
+- The engine owns the rules and numbers; the AI only narrates and never receives the rulebook.
+- On every release, bump ?v=N in index.html and sw.js, and the cache name in sw.js, together.
+- Never commit an API key. Ask me before every push.
+- If you say something can't be done or improved, show the measurement that proves it.
+- When something is finished or decided, give me the exact Roadmap/Decisions rows to add: the master tracker is the online Claude Sheet and the .xlsx is a copy.</pre>
+
+<h2>Where things stand</h2>
+<table><tbody>
+<tr><th>Live game</th><td><a href="https://miauneiro.github.io/antique-dals-inn/">miauneiro.github.io/antique-dals-inn</a>, serving v24. Does not need the PC.</td></tr>
+<tr><th>GitHub</th><td><code>main</code>, commit e0bf5c8: game files only. Docs, sims, tools and backups are not there.</td></tr>
+<tr><th>PC</th><td>Same v24 game files, but git is on <code>docs/game-design-v0.1</code> with most files uncommitted. Task 1 of the prompt fixes this. It was rehearsed on a copy and merged with no conflicts.</td></tr>
+<tr><th>Tested</th><td>Browser tests with a mocked AI: turns, fights in both modes, travel, dice, start menu, saves. Engine tests pass.</td></tr>
+<tr><th>Not tested</th><td>Anything with a real model since v22: reply time, the 4-step fallback for "invalid argument", the new turn lengths, the <code>[gender; role; age]</code> portrait tags. The neural voice has never been tested.</td></tr>
+</tbody></table>
+
+<h2>Where everything is</h2>
+<table><thead><tr><th>Path in the project folder</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>docs\tracker\DalsInn tracker.xlsx</code></td><td>Copy of the tracker from 26 Dec: Roadmap, Decisions D01 to D31, Pacing, Growth rules, Threat tiers. The master is the <a href="https://claude.ai/artifact/XdCHcPijpaC2sedcgZfKhp">online Sheet</a>; changes in one do not reach the other.</td></tr>
+<tr><td><code>docs\game-design\</code></td><td>Design docs: principles, characters, four powers, combat, world, AI and engine</td></tr>
+<tr><td><code>docs\architecture.html</code></td><td>Which file owns what, and the 6 rules</td></tr>
+<tr><td><code>docs\audits\</code></td><td>UI audits for v23 and v24</td></tr>
+<tr><td><code>engine\</code>, <code>sims\</code></td><td>Rules engine and its Node tests</td></tr>
+<tr><td><code>tools\tests\</code></td><td>Browser tests, new in this handoff</td></tr>
+<tr><td><code>tools\audit\</code></td><td>UI audit scripts</td></tr>
+<tr><td><code>backups\v21-before-refactor\</code></td><td>Files from before the refactor</td></tr>
+<tr><td><code>theme.css</code>, <code>docs\architecture.md</code></td><td>Unused, safe to delete</td></tr>
+</tbody></table>
+
+<h2>What changed, v18 to v24</h2>
+<table><tbody>
+<tr><th>v18 to v20</th><td>Visual overhaul: art, emblem gauges, main menu, choice cards with odds, 3D d20, portraits by tags, get-key links, optional neural voice</td></tr>
+<tr><th>v19 to v21</th><td>World map, travel time, in-game clock, quest deadlines, new atlas header</td></tr>
+<tr><th>v22</th><td>Refactor: silent save failure fixed, timeouts on every request, readable errors, one reply schema, hooks instead of overrides</td></tr>
+<tr><th>v23</th><td>Always opens on the main menu; Continue loads the campaign</td></tr>
+<tr><th>v24</th><td>One stylesheet, 2 fonts, 13 font sizes (was 25), 6 radii (was 14), faster and skippable dice, clearer icons, turn length by situation</td></tr>
+</tbody></table>
+
+<h2>Next steps</h2>
+<ol>
+<li>Paste the prompt in Claude Code: git sync and tests.</li>
+<li>Install on the phone from the live address. Export the campaign in Settings on the PC, import it on the phone, and enter the key there.</li>
+<li>Play a real session and note seconds per reply, any error text, and whether the turn length feels right.</li>
+<li>Then the roadmap: missing scenes, HP-only level-ups, character creation with attributes, group combat, powers in the engine. Use Opus for the last two.</li>
+</ol>
+<script>document.getElementById('c').onclick=function(){var b=this,r=document.createRange();r.selectNodeContents(document.getElementById('p'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent=document.execCommand('copy')?'Copied':'Selected, press Ctrl+C'}</script>
+</main></body></html>

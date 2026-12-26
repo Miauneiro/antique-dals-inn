@@ -273,7 +273,12 @@
     });
   }
   let iconifyQueued = false;
-  function queueIconify() { if (iconifyQueued) return; iconifyQueued = true; requestAnimationFrame(() => { iconifyQueued = false; try { iconify(document.body); } catch (e) { /* cosmetic */ } }); }
+  const touched = new Set(); // only the parts that changed: walking a long story on every change was slow
+  function queueIconify(records) {
+    if (records) records.forEach((r) => { if (r.addedNodes.length) touched.add(r.target); }); else touched.add(document.body);
+    if (iconifyQueued) return; iconifyQueued = true;
+    requestAnimationFrame(() => { iconifyQueued = false; const roots = Array.from(touched); touched.clear(); try { roots.forEach((n) => { if (n.isConnected) iconify(n); }); } catch (e) { /* cosmetic */ } });
+  }
 
   // --------------------------------------------------------------------------
   // Backdrop, time of day, ambient particles
@@ -288,7 +293,7 @@
   const todOf = (s) => /night|midnight|late|witching/i.test(s || '') ? 'night' : /dusk|evening|twilight|sunset/i.test(s || '') ? 'dusk' : /dawn|sunrise|early|first light/i.test(s || '') ? 'dawn' : 'day';
 
   const fx = { mode: '', parts: [], ctx: null, w: 0, h: 0, last: 0 };
-  function fxResize() { const c = $('fx-canvas'); if (!c) return; const d = Math.min(window.devicePixelRatio || 1, 1.5); fx.w = c.width = innerWidth * d; fx.h = c.height = innerHeight * d; fx.d = d; }
+  function fxResize() { const c = $('fx-canvas'); if (!c) return; const d = innerWidth < 1000 ? 0.5 : 1; /* soft glows: more pixels cost CPU, not looks */ fx.w = c.width = innerWidth * d; fx.h = c.height = innerHeight * d; fx.d = d; }
   function fxSet(mode) {
     if (mode === fx.mode) return; fx.mode = mode; const R = Math.random; const n = innerWidth < 700 ? 0.6 : 1; fx.parts = [];
     const W = fx.w, H = fx.h, d = fx.d || 1;
@@ -301,7 +306,8 @@
   function fxFrame(t) {
     requestAnimationFrame(fxFrame);
     if (document.hidden || !fx.ctx || !fx.mode) return;
-    if (t - fx.last < 33) return; const dt = Math.min(.1, (t - fx.last) / 1000); fx.last = t;
+    if (t - fx.last < 50) return;
+    if (document.querySelector('body.menu-open, .modal-backdrop.open')) return; /* covered: nothing to see */ const dt = Math.min(.1, (t - fx.last) / 1000); fx.last = t;
     const g = fx.ctx, W = fx.w, H = fx.h; g.clearRect(0, 0, W, H); const s = t / 1000;
     for (const p of fx.parts) {
       if (fx.mode === 'embers') {
@@ -375,12 +381,10 @@
     return `<svg class="doll" viewBox="0 0 44 92" aria-hidden="true"><circle data-z="head"${a('head')} cx="22" cy="9" r="7"/><rect data-z="torso"${a('torso')} x="12" y="18" width="20" height="30" rx="6"/><rect data-z="arms"${a('arms')} x="3" y="19" width="7" height="28" rx="3.5"/><rect data-z="arms"${a('arms')} x="34" y="19" width="7" height="28" rx="3.5"/><rect data-z="legs"${a('legs')} x="12.5" y="50" width="8.2" height="38" rx="4"/><rect data-z="legs"${a('legs')} x="23.3" y="50" width="8.2" height="38" rx="4"/></svg>`;
   }
   const TIER_LABEL = { trivial: 'Trivial', fair: 'Fair fight', dangerous: 'Dangerous', deadly: 'Deadly' };
-  let last = { camp: null, hero: null, foe: null };
-  function floatDmg(face, n) { if (!face || !(n > 0)) return; face.classList.remove('hit'); void face.offsetWidth; face.classList.add('hit'); const f = document.createElement('div'); f.className = 'dmg-float'; f.textContent = `−${n}`; face.parentElement.appendChild(f); setTimeout(() => f.remove(), 1400); }
   function renderDuel(camp) {
     const box = $('duel-board'); if (!box) return;
     const c = camp.combat; const active = !!(c && c.active && c.enemyHp > 0);
-    if (!active) { box.classList.remove('active'); box.innerHTML = ''; last = { camp: camp.id, hero: camp.hero.hp, foe: null }; return; }
+    if (!active) { box.classList.remove('active'); box.innerHTML = ''; return; }
     const h = camp.hero; const artOK = artOn(camp);
     const foeArt = artOK ? `${IMG}enemy_${(() => { const k = beastKey(`${c.enemyName || ''} ${c.enemyType || ''}`); return k === 'unknown' ? (c.enemyType || 'unknown') : k; })()}.webp` : null;
     const rank = c.enemyRank || 'common'; const tier = (c.threat || {}).tier;
@@ -390,13 +394,11 @@
       <div class="side foe rank-${rank}"><div class="face" id="duel-foe-face"></div><div class="meta"><div class="nm"></div>${tier ? `<span class="tier ${tier}">${TIER_LABEL[tier]}</span>` : ''}<div class="bar-track"><div class="bar-fill hp" style="width:${foeHp}%"></div></div><div class="hp">${c.enemyHp} / ${c.enemyMaxHp}</div></div>${dollSvg(foeInj)}</div>
       <div class="vs">vs</div>
       <div class="side you"><div class="face" id="duel-hero-face"></div><div class="meta"><div class="nm"></div><span class="tier fair" style="visibility:hidden">·</span><div class="bar-track"><div class="bar-fill hp" style="width:${heroHp}%"></div></div><div class="hp">${h.hp} / ${h.maxHp}</div></div>${dollSvg(heroInj)}</div>
-    </div>${c.threatDistance ? `<div class="dist" style="text-align:center;margin-top:6px;font-size:13px;color:var(--ember-hi);letter-spacing:.08em">${icon('warn')} ${String(c.threatDistance).replace(/</g, '&lt;')}</div>` : ''}`;
+    </div>${c.threatDistance ? `<div class="dist">${icon('warn')} ${String(c.threatDistance).replace(/</g, '&lt;')}</div>` : ''}`;
     box.querySelector('.foe .nm').textContent = c.enemyName; box.querySelector('.you .nm').textContent = h.name;
     const ff = $('duel-foe-face'), hf = $('duel-hero-face');
     ff.style.backgroundImage = foeArt ? `url(${foeArt})` : 'linear-gradient(160deg,#2a1d18,#0f0b09)'; hf.style.backgroundImage = `url("${/^data:image\/svg/.test(camp.avatar || '') && artOK ? heroArt(camp) : camp.avatar}")`;
     box.classList.add('active');
-    if (last.camp === camp.id) { if (last.foe != null && c.enemyHp < last.foe) floatDmg(ff, last.foe - c.enemyHp); if (last.hero != null && h.hp < last.hero) floatDmg(hf, last.hero - h.hp); }
-    last = { camp: camp.id, hero: h.hp, foe: c.enemyHp };
   }
 
   // --------------------------------------------------------------------------
@@ -452,7 +454,7 @@
       const res = crit ? 'crit' : fumble ? 'fumble' : success ? 'success' : 'fail';
       try { if (typeof playDiceSound === 'function') setTimeout(() => playDiceSound(false), 120); } catch (e) { /* audio is optional */ }
       const finish = () => {
-        math.textContent = `d20 ${nat} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} = ${total}  vs  ${dc}`;
+        math.textContent = `${nat} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} = ${total}, needs ${dc}`;
         modal.setAttribute('data-result', res);
         verdict.textContent = crit ? 'Natural 20' : fumble ? 'Natural 1' : success ? 'Success' : 'Failure';
         verdict.style.color = crit ? 'var(--gold-hi)' : fumble || !success ? 'var(--red)' : 'var(--emerald)';
@@ -466,7 +468,7 @@
       const onSkip = (e) => { if (e.type === 'keydown') { e.preventDefault(); e.stopPropagation(); } if (finished && finish.close) finish.close(); else { skipped = true; finishOnce(); } };
       modal.addEventListener('pointerdown', onSkip); document.addEventListener('keydown', onSkip, true);
       let finished = false; const finishOnce = () => { if (finished) return; finished = true; finish(); };
-      if (cv) { try { requestAnimationFrame(() => { try { DalsDice.roll(cv, nat, { result: () => res, speed: quick ? 0.55 : 1, skip: () => skipped }).then(finishOnce, finishOnce); } catch (e) { finishOnce(); } }); } catch (e) { finishOnce(); } setTimeout(finishOnce, quick ? 1800 : 2800); }
+      if (cv) { try { requestAnimationFrame(() => { try { DalsDice.roll(cv, nat, { result: () => res, speed: quick ? 0.55 : 1, skip: () => skipped || matchMedia('(prefers-reduced-motion: reduce)').matches }).then(finishOnce, finishOnce); } catch (e) { finishOnce(); } }); } catch (e) { finishOnce(); } setTimeout(finishOnce, quick ? 1800 : 2800); }
       else { shape.textContent = nat; setTimeout(finish, 600); }
     });
   });
@@ -520,7 +522,7 @@
     const set = (id, v) => { const el = $(id); if (el) el.style.width = v + '%'; }; set('rail-hp-bar', hpP); set('rail-xp-bar', xpP);
     const t = (id, v) => { const el = $(id); if (el) el.textContent = v; }; t('rail-hp-text', `${h.hp} / ${h.maxHp}`); t('rail-xp-text', `${h.xp} / ${h.maxXp}`);
     const dollEl = $('rail-doll'); if (dollEl) { const labels = (window.DalsEngine && DalsEngine.bridge.injuryLabels) ? DalsEngine.bridge.injuryLabels(camp) : []; dollEl.innerHTML = dollSvg(h.health && h.health.injuries) + `<div class="legend">${labels.length ? labels.map((l) => l.replace(/</g, '&lt;')).join('<br>') : 'Unharmed'}</div>`; }
-    const q = (camp.quests || []).find((x) => (x.status || 'active') === 'active'); const qe = $('rail-quest'); if (qe) qe.innerHTML = q ? `<b></b><span></span>` : 'No active quest.'; if (q && qe) { qe.querySelector('b').textContent = q.title; qe.querySelector('span').textContent = (q.desc || '').slice(0, 140) + ((q.desc || '').length > 140 ? '…' : ''); }
+    const q = (camp.quests || []).find((x) => (x.status || 'active') === 'active'); const qe = $('rail-quest'); if (qe) qe.innerHTML = q ? `<b></b><span></span>` : 'No active quest.'; if (q && qe) { qe.querySelector('b').textContent = q.title; qe.querySelector('span').textContent = (q.desc || '').match(/^[\s\S]{0,220}?[.!?](\s|$)/)?.[0] || q.desc || ''; }
 
     // default (generated SVG) avatars -> painted hero portrait
     if (art && /^data:image\/svg/.test(camp.avatar || '')) { const src = heroArt(camp); ['header-avatar', 'sheet-avatar', 'side-avatar'].forEach((id) => { const el = $(id); if (el && el.getAttribute('src') !== src) el.src = src; }); }
@@ -595,6 +597,6 @@
     try { window.renderAll(); } catch (e) { console.error(e); }
     queueIconify();
   }
-  window.DalsVisuals = { tagsOf, PORTRAITS, npcArt, beastArt, sceneOfText, icon, iconify, artOn };
+  window.DalsVisuals = { tagsOf, PORTRAITS, npcArt, beastArt, sceneOfText, sceneOfEntry, icon, iconify, artOn };
   boot();
 })();
