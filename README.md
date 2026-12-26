@@ -26,8 +26,9 @@ Free game · no account · phone and desktop · bring your own AI key ([how to, 
 
 A new tale starts with a tone and a name. Leave the name empty and the AI invents your hero, the world and the first trouble.
 
+Every kind of place has its own light.
+
 <img src="docs/readme/places.webp" alt="Animation: a forest, a harbour, a castle, a mountain pass, ruins and a tavern, each with its own painting and colours" width="500">
-<br><sub>Every kind of place has its own light.</sub>
 
 <br clear="both">
 
@@ -92,16 +93,13 @@ They do not yet have their own rules in the combat engine. That is on the [list 
 <br>
 
 ```mermaid
-flowchart LR
+flowchart TB
     You([You choose]) --> Q{In a fight?}
-    Q -- yes --> E[Combat engine<br/>hit, armour, wounds]
+    Q -- yes --> E[Combat engine:<br/>hit, armour, wounds]
     Q -- no --> D[d20 + skill<br/>against a difficulty]
-    E --> R[Result, already final]
-    D --> R
-    R --> A[AI narrator<br/>writes the scene]
-    A --> C[Reply checked<br/>and cleaned]
-    C --> S[(Saved on<br/>your device)]
-    S --> You
+    E --> A[AI narrator<br/>writes the scene]
+    D --> A
+    A --> S[(Checked, then saved<br/>on your device)]
 ```
 
 In a fight the AI receives the finished blows and cannot change them. It still runs the story: it picks who you meet from the engine's list, sets how hard a skill check is, and can have an enemy flee or surrender. It also hands out coins, XP and quests and, outside fights, can hurt or heal you.
@@ -109,20 +107,11 @@ In a fight the AI receives the finished blows and cannot change them. It still r
 It is plain HTML, CSS and JavaScript: no framework, no build step, no server of its own.
 
 ```mermaid
-flowchart TB
-    subgraph Rules
-        engine["engine/<br/>combat, health, growth"]
-    end
-    subgraph Story
-        ai["ai.js<br/>prompts and turns"] --> net["net.js<br/>every AI request"]
-    end
-    subgraph Screen
-        ui["ui.js<br/>core screens"]
-        addons["world, dice3d, visuals, menu,<br/>feel, rest, screens"]
-    end
-    ai --> engine
-    ui --> ai
-    addons -- "hooks.js" --> ui
+flowchart LR
+    addons["Add-ons<br/>world, dice, art,<br/>menu, feel, rest"] -- hooks.js --> ui["ui.js<br/>screens"]
+    ui --> ai["ai.js<br/>prompts, turns"]
+    ai --> engine["engine/<br/>rules"]
+    ai --> net["net.js<br/>AI requests"]
     ai --> state[("state.js<br/>saves")]
 ```
 
