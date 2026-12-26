@@ -11,7 +11,7 @@
     });
   }
 
-  let atlasView = { x: 0, y: 0, w: 520, h: 185 };
+  let atlasView = { x: 0, y: 0, w: 520, h: 250 };
   let atlasPanBound = false;
 
   function applyAtlasViewBox() {
@@ -23,16 +23,17 @@
     const cx = atlasView.x + atlasView.w / 2;
     const cy = atlasView.y + atlasView.h / 2;
     atlasView.w = Math.max(240, Math.min(1100, Math.round(atlasView.w * factor)));
-    atlasView.h = Math.max(95, Math.min(420, Math.round(atlasView.h * factor)));
+    atlasView.h = Math.max(95, Math.min(560, Math.round(atlasView.h * factor)));
     atlasView.x = Math.round(cx - atlasView.w / 2);
     atlasView.y = Math.round(cy - atlasView.h / 2);
     applyAtlasViewBox();
   }
 
-  function resetAtlasView() {
+  function resetAtlasView() { return DalsHooks.use('atlasReset', resetAtlasViewCore); }
+  function resetAtlasViewCore() {
     const camp = getActiveCampaign();
     const count = Math.max(1, (camp.locations || []).length);
-    atlasView = { x: Math.max(0, (count - 4) * 115), y: 0, w: 520, h: 185 };
+    atlasView = { x: Math.max(0, (count - 4) * 108), y: 0, w: 520, h: 250 };
     applyAtlasViewBox();
   }
 
@@ -79,7 +80,8 @@
     showToast(`📍 Pinned "${val}" to Atlas!`);
   }
 
-  function renderWorldMap(camp) {
+  function renderWorldMap(camp) { return DalsHooks.use('worldMap', renderWorldMapCore, camp); }
+  function renderWorldMapCore(camp) {
     bindAtlasPanEvents();
     const svg = document.getElementById('world-map-svg');
     const locs = camp.locations && camp.locations.length > 0
@@ -122,7 +124,7 @@
       return `
         <div class="loc-chip ${isCur ? 'current' : ''}">
           <span>${isCur ? '📍' : l.isPin ? '📌' : '🧭'} ${l.name}</span>
-          ${!isCur ? `<button class="mini-btn" style="padding:2px 6px;font-size:10px;" onclick="quickTravelTo('${l.name.replace(/'/g, "\\'")}')">Travel</button>` : ''}
+          ${!isCur ? `<button class="mini-btn" style="padding:2px 6px;font-size:11px;" onclick="quickTravelTo('${l.name.replace(/'/g, "\\'")}')">Travel</button>` : ''}
         </div>`;
     }).join('');
 
@@ -148,7 +150,8 @@
     }
   }
 
-  function quickTravelTo(locName) {
+  function quickTravelTo(locName) { return DalsHooks.use('travel', quickTravelToCore, locName); }
+  function quickTravelToCore(locName) {
     switchTab('story');
     prepareAndExecuteTurn(`Travel back along known paths toward ${locName}.`, 'No Roll', 'No Roll', 0, null);
   }
@@ -158,20 +161,20 @@
     const beastsDiv = document.getElementById('beastpedia-list');
     const beasts = camp.beastpedia || [];
     if (beasts.length === 0) {
-      beastsDiv.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">No beasts or monsters documented yet. Explore the wilds to uncover entries.</div>`;
+      beastsDiv.innerHTML = `<div style="font-size:13px;color:var(--muted);">No beasts or monsters documented yet. Explore the wilds to uncover entries.</div>`;
     } else {
       beastsDiv.innerHTML = beasts.map((b, idx) => {
         const tier = b.tier || 1;
         const tierLabel = tier >= 3 ? 'Tier III · Mastered' : tier === 2 ? 'Tier II · Studied' : 'Tier I · Sighting';
         const tierCls = tier >= 3 ? 't3' : tier === 1 ? 't1' : '';
-        const thumb = b.imageUrl || makeAvatarSvg(b.name.slice(0, 6), '#2a1618', '#0d090a', '#f87171');
+        const thumb = b.imageUrl || (window.DalsVisuals && DalsVisuals.artOn(camp) && DalsVisuals.beastArt(b.name, `${b.summary || ''} ${b.visualPrompt || ''}`)) || makeAvatarSvg(b.name.slice(0, 6), '#2a1618', '#0d090a', '#f87171');
         return `
           <div class="codex-card ${tier >= 3 ? 'tier-3' : ''}">
             <div class="codex-top">
               <img src="${thumb}" class="codex-thumb" alt="${b.name}" />
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-                  <strong style="font-family:var(--font-medieval);font-size:14px;color:var(--text);">${b.name}</strong>
+                  <strong style="font-family:var(--font-medieval);font-size:14.5px;color:var(--text);">${b.name}</strong>
                   <span class="tier-pill ${tierCls}">${tierLabel}</span>
                 </div>
                 <div style="font-size:11px;color:var(--gold);margin-top:2px;">📍 ${b.habitat || 'Unknown Habitat'}</div>
@@ -182,7 +185,7 @@
               ? `<div class="codex-stats-box"><strong>Weaknesses & Traits:</strong> ${b.weaknesses || '???'}<br/><strong>Combat Profile:</strong> ${tier >= 3 ? (b.stats || 'Documented') : '??? (Defeat or study further)'}</div>`
               : `<div class="codex-locked">🔒 Weaknesses & Stats: ??? (Encounter or study this creature to unlock)</div>`}
             <div style="margin-top:7px;display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;color:var(--muted);">Art prompt saved</span>
+              <span style="font-size:11px;color:var(--muted);">Art prompt saved</span>
               <button class="mini-btn" style="border-color:var(--purple);color:var(--purple);" onclick="paintCodexEntry('beast', ${idx})">🎨 Paint Beast</button>
             </div>
           </div>`;
@@ -193,7 +196,7 @@
     const charsDiv = document.getElementById('characterpedia-list');
     const chars = camp.characterpedia || [];
     if (chars.length === 0) {
-      charsDiv.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">No characters chronicled yet.</div>`;
+      charsDiv.innerHTML = `<div style="font-size:13px;color:var(--muted);">No characters chronicled yet.</div>`;
     } else {
       charsDiv.innerHTML = chars.map((ch, idx) => {
         const tier = ch.tier || 1;
@@ -201,7 +204,7 @@
         const isPartner = !!ch.isPartner || att.includes('partner') || att.includes('significant');
         const attCls = isPartner ? 'att-partner' : att.includes('invest') || att.includes('devot') ? 'att-invested' : att.includes('warm') ? 'att-warming' : att.includes('hostil') ? 'att-hostile' : att.includes('curio') ? 'att-curious' : 'att-neutral';
         const attText = isPartner ? '❤️ Significant Other' : `${ch.attitude || 'Neutral'} (${ch.trust ?? 50}%)`;
-        const thumb = ch.imageUrl || makeAvatarSvg(ch.name.slice(0, 6), '#1f1633', '#0c0914', '#c084fc');
+        const thumb = ch.imageUrl || (window.DalsVisuals && DalsVisuals.artOn(camp) && DalsVisuals.npcArt(ch.name, ch.summary || '', ch.visualPrompt || '')) || makeAvatarSvg(ch.name.slice(0, 6), '#1f1633', '#0c0914', '#c084fc');
         const canRomance = (ch.trust ?? 50) >= 80 && !isPartner;
 
         return `
@@ -210,7 +213,7 @@
               <img src="${thumb}" class="codex-thumb" alt="${ch.name}" />
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-                  <strong style="font-family:var(--font-medieval);font-size:14px;color:var(--text);">${ch.name}</strong>
+                  <strong style="font-family:var(--font-medieval);font-size:14.5px;color:var(--text);">${ch.name}</strong>
                   <span class="att-badge ${attCls}">${attText}</span>
                 </div>
                 <div style="font-size:11px;color:var(--emerald);margin-top:2px;">📍 Met at: ${ch.locationFound || camp.worldName} · Tier ${tier}/3</div>
@@ -250,7 +253,8 @@
     showToast(`❤️ ${ch.name} is now ${camp.hero.name}'s Significant Other!`);
   }
 
-  function buildEntryHtml(entry, idx, camp) {
+  function buildEntryHtml(entry, idx, camp) { return DalsHooks.filter('entryHtml', buildEntryHtmlCore(entry, idx, camp), entry, idx, camp); }
+  function buildEntryHtmlCore(entry, idx, camp) {
     const h = camp.hero;
     if (entry.isMilestone) {
       return `
@@ -276,7 +280,7 @@
             <span style="color:var(--emerald);">${h.name}</span>
             <span class="${badgeCls}">${entry.action.badge}</span>
           </div>
-          <div style="font-size:13.5px;">${highlightText(entry.action.text, camp)}</div>
+          <div style="font-size:13px;">${highlightText(entry.action.text, camp)}</div>
         </div>`;
     }
     let powerHtml = '';
@@ -292,9 +296,9 @@
     const paras = entry.narrative.map(p => `<p>${highlightText(p, camp)}</p>`).join('');
     const btnsHtml = `
       <div class="scene-actions">
-        <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="paintScene(${idx})" title="Paint Scene">🎨</button>
-        <button class="mini-btn" style="padding:2px 6px;font-size:10.5px;" onclick="speakEntry(${idx})" title="Read Aloud">🔊</button>
-        ${idx < camp.entries.length - 1 ? `<button class="mini-btn" style="padding:2px 6px;font-size:10.5px;color:var(--gold);" onclick="forkTimeline(${idx})" title="Fork Alternate Timeline Here">⑂ Fork</button>` : ''}
+        <button class="mini-btn" style="padding:2px 6px;font-size:11px;" onclick="paintScene(${idx})" title="Paint Scene">🎨</button>
+        <button class="mini-btn" style="padding:2px 6px;font-size:11px;" onclick="speakEntry(${idx})" title="Read Aloud">🔊</button>
+        ${idx < camp.entries.length - 1 ? `<button class="mini-btn" style="padding:2px 6px;font-size:11px;color:var(--gold);" onclick="forkTimeline(${idx})" title="Fork Alternate Timeline Here">⑂ Fork</button>` : ''}
       </div>`;
 
     return `
@@ -309,7 +313,9 @@
   }
 
 
-  function renderAll() {
+  // the add-on files hook in through DalsHooks (see hooks.js) instead of replacing these functions
+  function renderAll() { const r = renderAllCore(); DalsHooks.run('afterRender', getActiveCampaign()); return r; }
+  function renderAllCore() {
     const camp = getActiveCampaign();
     const h = camp.hero;
     h.skillXp = h.skillXp || {};
@@ -333,7 +339,7 @@
       if (sideTracks && Array.isArray(h.tracks)) {
         sideTracks.innerHTML = h.tracks.map(t => `
           <div class="bar-wrap" style="margin-top:6px;">
-            <div class="bar-label" style="font-size:10px;"><span>${t.label.replace(' Resonance', '')}</span><span>${formatPct(t.val)}%</span></div>
+            <div class="bar-label" style="font-size:11px;"><span>${t.label.replace(' Resonance', '')}</span><span>${formatPct(t.val)}%</span></div>
             <div class="bar-track" style="height:6px;"><div class="bar-fill ${t.color || ''}" style="width:${Math.min(100, t.val)}%"></div></div>
           </div>`).join('');
       }
@@ -486,33 +492,33 @@
             <div style="padding:8px 0;border-bottom:1px solid var(--border);">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <div>
-                  <strong style="font-family:var(--font-medieval);font-size:15px;color:var(--emerald);">${c.name} · Lvl ${cLvl}</strong>
-                  <span style="font-size:10.5px;color:var(--brass);margin-left:5px;">[${c.gender || 'Unspecified'}]</span>
+                  <strong style="font-family:var(--font-medieval);font-size:14.5px;color:var(--emerald);">${c.name} · Lvl ${cLvl}</strong>
+                  <span style="font-size:11px;color:var(--brass);margin-left:5px;">[${c.gender || 'Unspecified'}]</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:5px;">
                   <span style="font-size:11px;color:var(--gold);">${c.role || 'Companion'}</span>
-                  <button type="button" class="mini-btn" style="padding:2px 6px;font-size:9.5px;border-color:var(--brass);color:#f3d28e;" onclick="toggleCompanionEditor(${ci})">✏️ Edit</button>
+                  <button type="button" class="mini-btn" style="padding:2px 6px;font-size:11px;border-color:var(--brass);color:#f3d28e;" onclick="toggleCompanionEditor(${ci})">✏️ Edit</button>
                 </div>
               </div>
               <p id="comp-desc-view-${ci}" style="font-size:14.5px;color:#dfd5c5;line-height:1.45;margin:4px 0;">${c.desc}</p>
-              <div id="comp-edit-wrap-${ci}" style="display:none;margin:6px 0;padding:8px;background:#090806;border:1px solid var(--brass);border-radius:7px;">
+              <div id="comp-edit-wrap-${ci}" style="display:none;margin:6px 0;padding:8px;background:#090806;border:1px solid var(--brass);border-radius:8px;">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
                   <div>
-                    <label style="font-family:var(--font-medieval);font-size:9.5px;color:var(--brass);display:block;margin-bottom:2px;">Name</label>
-                    <input type="text" id="comp-edit-name-${ci}" value="${String(c.name || '').replace(/"/g, '&quot;')}" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:5px;font-size:13px;" />
+                    <label style="font-family:var(--font-medieval);font-size:11px;color:var(--brass);display:block;margin-bottom:2px;">Name</label>
+                    <input type="text" id="comp-edit-name-${ci}" value="${String(c.name || '').replace(/"/g, '&quot;')}" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:4px;font-size:13px;" />
                   </div>
                   <div>
-                    <label style="font-family:var(--font-medieval);font-size:9.5px;color:var(--brass);display:block;margin-bottom:2px;">Gender / Pronouns</label>
-                    <input type="text" id="comp-edit-gender-${ci}" value="${String(c.gender || '').replace(/"/g, '&quot;')}" placeholder="Male (he/him)" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:5px;font-size:13px;" />
+                    <label style="font-family:var(--font-medieval);font-size:11px;color:var(--brass);display:block;margin-bottom:2px;">Gender / Pronouns</label>
+                    <input type="text" id="comp-edit-gender-${ci}" value="${String(c.gender || '').replace(/"/g, '&quot;')}" placeholder="Male (he/him)" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:4px;font-size:13px;" />
                   </div>
                 </div>
                 <div style="margin-bottom:6px;">
-                  <label style="font-family:var(--font-medieval);font-size:9.5px;color:var(--brass);display:block;margin-bottom:2px;">Role / Title</label>
-                  <input type="text" id="comp-edit-role-${ci}" value="${String(c.role || '').replace(/"/g, '&quot;')}" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:5px;font-size:13px;" />
+                  <label style="font-family:var(--font-medieval);font-size:11px;color:var(--brass);display:block;margin-bottom:2px;">Role / Title</label>
+                  <input type="text" id="comp-edit-role-${ci}" value="${String(c.role || '').replace(/"/g, '&quot;')}" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:4px;font-size:13px;" />
                 </div>
                 <div style="margin-bottom:6px;">
-                  <label style="font-family:var(--font-medieval);font-size:9.5px;color:var(--brass);display:block;margin-bottom:2px;">Description &amp; Personality</label>
-                  <textarea id="comp-edit-desc-${ci}" rows="3" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:6px;border-radius:5px;font-family:var(--font-chronicle);font-size:14.5px;">${c.desc || ''}</textarea>
+                  <label style="font-family:var(--font-medieval);font-size:11px;color:var(--brass);display:block;margin-bottom:2px;">Description &amp; Personality</label>
+                  <textarea id="comp-edit-desc-${ci}" rows="3" style="width:100%;background:#12100d;border:1px solid var(--border);color:var(--text);padding:6px;border-radius:4px;font-family:var(--font-chronicle);font-size:14.5px;">${c.desc || ''}</textarea>
                 </div>
                 <div style="display:flex;justify-content:flex-end;gap:6px;">
                   <button type="button" class="mini-btn" onclick="toggleCompanionEditor(${ci}, false)">Cancel</button>
@@ -640,7 +646,7 @@
       const stCls = st === 'completed' ? 'qb-completed' : st === 'failed' ? 'qb-failed' : 'qb-active';
       return `
         <div style="margin-bottom:10px;">
-          <div style="font-weight:700;color:var(--gold);font-size:13.5px;">
+          <div style="font-weight:700;color:var(--gold);font-size:13px;">
             ${q.title}<span class="quest-badge ${stCls}" onclick="cycleQuestStatus(${qi})">${st}</span>
           </div>
           <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px;">${q.desc}</p>
@@ -663,7 +669,9 @@
     const combatHud = document.getElementById('combat-hud');
     if (camp.combat && camp.combat.active && camp.combat.enemyHp > 0) {
       combatHud.classList.add('active');
-      document.getElementById('enemy-name-label').textContent = `⚔️ ${camp.combat.enemyName}`;
+      const tier = (camp.combat.threat || {}).tier;
+      const tierLabel = { trivial: 'Trivial', fair: 'Fair fight', dangerous: 'Dangerous', deadly: 'Deadly' }[tier];
+      document.getElementById('enemy-name-label').textContent = `⚔️ ${camp.combat.enemyName}${tierLabel ? ' · ' + tierLabel : ''}`;
       const distEl = document.getElementById('enemy-dist-label');
       if (camp.combat.threatDistance) {
         distEl.style.display = 'inline-block';
@@ -693,7 +701,8 @@
 
     // Status Condition Badges
     const statusStrip = document.getElementById('status-strip');
-    statusStrip.innerHTML = (h.conditions || []).map(c => `<span class="cond-pill">⚡ ${c}</span>`).join('');
+    const injuryPills = DalsEngine.bridge.injuryLabels(camp).map(c => `<span class="cond-pill" style="border-color:var(--red);color:var(--red);">🩸 ${c}</span>`);
+    statusStrip.innerHTML = (h.conditions || []).map(c => `<span class="cond-pill">⚡ ${c}</span>`).concat(injuryPills).join('');
 
     // Choices Dock
     document.getElementById('round-label').textContent = `Round ${camp.round} · Day ${camp.worldClock.day} ${camp.worldClock.timeOfDay}`;
@@ -713,9 +722,15 @@
       else if (ch.front === 'Silver Tongue') tagCls = 'tag-silver';
       else if (ch.front === 'Spirit & Holy') tagCls = 'tag-sacred';
 
-      const tagLabel = isNoRoll
-        ? (ch.presetNat ? 'Queued Nat 20 · No Roll' : 'No Roll · Direct Action')
-        : `${ch.front} · ${cleanSkill} (${sign}) · DC ${ch.dc}`;
+      const isAttack = ch.combatAction === 'attack' || ch.combatAction === 'attack_gap';
+      const hit = isAttack ? DalsEngine.bridge.heroHitChance(camp, ch.combatAction === 'attack_gap') : null;
+      const tagLabel = hit !== null
+        ? `⚔️ ${ch.combatAction === 'attack_gap' ? 'Aimed Strike' : 'Attack'} · ${Math.round(hit * 100)}% to hit`
+        : ch.combatAction === 'auto_resolve'
+          ? '⚡ Quick finish · trivial fight'
+          : isNoRoll
+          ? (ch.presetNat ? 'Queued Nat 20 · No Roll' : 'No Roll · Direct Action')
+            : `${ch.front} · ${cleanSkill} (${sign}) · DC ${ch.dc}`;
 
       grid.innerHTML += `
         <button class="choice-btn" onclick="selectChoice(${idx})">
@@ -731,8 +746,8 @@
     document.getElementById('image-provider-select').value = appState.imageProvider || 'horde';
     syncProviderUi(false);
     document.getElementById('gm-persona-select').value = appState.gmPersona || 'tavernkeeper';
+    document.getElementById('trivial-fights-select').value = appState.trivialFights || 'auto';
     document.getElementById('toggle-custom-bar').checked = !!appState.showCustomBar;
-    document.getElementById('toggle-main-menu-boot').checked = !!appState.openMenuOnBoot;
     document.getElementById('toggle-ambient-setting').checked = !!appState.ambientOn;
     document.getElementById('toggle-tts-setting').checked = !!appState.ttsOn;
     document.getElementById('custom-row').classList.toggle('visible', !!appState.showCustomBar);
@@ -847,7 +862,7 @@
     container.innerHTML = currentLevelBoons.map((b, i) => `
       <button type="button" class="perk-card ${i === 0 ? 'picked' : ''}" id="lvlboon-${i}" onclick="selectLevelBoon(${i})">
         <div style="font-weight:700;color:${b.color};">${b.title}</div>
-        <div style="font-size:11.5px;color:var(--muted);">${b.desc}</div>
+        <div style="font-size:12px;color:var(--muted);">${b.desc}</div>
       </button>
     `).join('');
 
@@ -944,7 +959,7 @@
     document.getElementById('comp-perks-container').innerHTML = currentCompPerks.map((p, i) => `
       <button type="button" class="perk-card ${i === 0 ? 'picked' : ''}" id="compboon-${i}" onclick="selectCompBoon(${i})">
         <div style="font-weight:700;color:var(--emerald);">${p.title}</div>
-        <div style="font-size:11.5px;color:var(--muted);">${p.desc}</div>
+        <div style="font-size:12px;color:var(--muted);">${p.desc}</div>
       </button>
     `).join('');
 
@@ -1036,6 +1051,12 @@
 
   function triggerDeathSaveModal() {
     const camp = getActiveCampaign();
+    const hh = DalsEngine.bridge.heroHealth(camp);
+    const desc = document.getElementById('death-desc');
+    if (hh.status === 'dead') { showHeroDeath(camp, 'a mortal wound'); return; }
+    desc.textContent = hh.status === 'dying'
+      ? `You are bleeding out. Each roll is one round: succeed (DC 12) to stabilise. ${3 - hh.dyingRounds} round(s) left.`
+      : 'Darkness closes in around the edges of your vision. Roll a d20 Death Save (DC 12) to cling to consciousness—or be dragged back to safety at a bitter price.';
     document.getElementById('death-heading').textContent = `${camp.hero.name} Has Fallen!`;
     document.getElementById('death-roll-result').textContent = '';
     const btn = document.getElementById('death-roll-btn');
@@ -1057,6 +1078,23 @@
     const saved = nat === 20 || (nat !== 1 && total >= 12);
 
     playDiceSound(saved);
+
+    // Realistic mode: dying is a countdown of stabilisation rolls.
+    if (DalsEngine.bridge.heroHealth(camp).status === 'dying') {
+      const att = DalsEngine.bridge.dyingAttempt(camp, saved);
+      if (att.status === 'dead') {
+        resDiv.style.color = 'var(--red)';
+        resDiv.textContent = `Rolled ${nat} + ${regenMod} = ${total}. The bleeding will not stop...`;
+        setTimeout(() => showHeroDeath(camp, 'blood loss'), 1400);
+        return;
+      }
+      if (att.status === 'dying') {
+        resDiv.style.color = 'var(--red)';
+        resDiv.textContent = `Rolled ${nat} + ${regenMod} = ${total} (Failed). ${att.roundsLeft} round(s) left.`;
+        btn.disabled = false;
+        return;
+      }
+    }
 
     if (saved) {
       const recoverHp = Math.max(4, Math.round(h.maxHp * 0.25));
@@ -1099,6 +1137,25 @@
     }, 1700);
   }
 
+  // Realistic mode: permanent death (Rewind can still undo the last turn)
+  function showHeroDeath(camp, cause) {
+    const h = camp.hero;
+    camp.heroDead = true;
+    camp.choices = [];
+    camp.combat = DalsEngine.bridge.emptyCombat();
+    camp.entries.push({
+      location: (camp.currentLocation || camp.worldName).toUpperCase(),
+      title: `The End of ${h.name}`,
+      action: { isNoRoll: true, success: false, badge: 'Fallen', text: `Succumb to ${cause}.` },
+      narrative: [`${h.name} dies of ${cause}. The chronicle of this hero ends here. You may rewind the last turn or begin a new tale.`]
+    });
+    document.getElementById('death-modal').classList.remove('open');
+    saveAppState();
+    renderAll();
+    const main = document.getElementById('main-scroll');
+    main.scrollTop = main.scrollHeight;
+  }
+
   // Shareable Campaign Seed & Illustrated Hero Card PNG
   function copyShareSeed() {
     const camp = getActiveCampaign();
@@ -1138,7 +1195,7 @@
       const newCamp = hydrateCampaignDefaults({
         id: 'camp_seed_' + Date.now(),
         worldName: s.worldName || 'Shared Realm',
-        genre: s.genre || 'Gritty Dark Fantasy',
+        genre: s.genre || 'Classic Fantasy (a varied world)',
         worldLore: s.worldLore || '',
         worldClock: { day: 1, timeOfDay: 'Morning', weather: 'Overcast' },
         currentLocation: s.opening?.title || s.worldName,
@@ -1250,12 +1307,14 @@
 
   // Interactive Gear, Merchant, Quests & Timeline Forking
 
-  function openWorldsModal() {
+  function openWorldsModal() { return DalsHooks.use('worldsOpen', openWorldsModalCore); }
+  function openWorldsModalCore() {
     renderCampaignList();
     document.getElementById('worlds-modal').classList.add('open');
   }
 
-  function closeWorldsModal() {
+  function closeWorldsModal() { closeWorldsModalCore(); DalsHooks.run('worldsClosed'); }
+  function closeWorldsModalCore() {
     document.getElementById('worlds-modal').classList.remove('open');
     scrollToLatestStory();
   }
@@ -1276,7 +1335,7 @@
           <div class="camp-header-row">
             <img src="${c.avatar}" class="camp-thumb" alt="${c.hero.name}" />
             <div style="flex:1;min-width:0;">
-              <div style="font-family:var(--font-medieval);font-weight:800;font-size:15.5px;color:var(--text);">${c.hero.name}</div>
+              <div style="font-family:var(--font-medieval);font-weight:700;font-size:16px;color:var(--text);">${c.hero.name}</div>
               <div style="font-size:12px;color:var(--emerald);font-weight:600;">${c.hero.archetype} · Level ${c.hero.level}</div>
               <div style="font-size:11px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.worldName} · Round ${c.round} · ♥ ${c.hero.hp}/${c.hero.maxHp}</div>
             </div>
@@ -1316,16 +1375,7 @@
     renderAll();
   }
 
-  const CHOICE_ITEM_SCHEMA = {
-    type: "OBJECT",
-    properties: {
-      front: { type: "STRING", enum: ["No Roll", "Brute", "Thief", "Magician", "Silver Tongue", "Spirit & Holy"] },
-      skill: { type: "STRING", enum: ["No Roll", ...VALID_SKILLS] },
-      dc: { type: "INTEGER" },
-      text: { type: "STRING" }
-    },
-    required: ["front", "skill", "dc", "text"]
-  };
+  // CHOICE_ITEM_SCHEMA moved to ai.js (must exist before ai.js builds its schemas)
 
 
   function syncProviderUi(resetModelToPreset = false) {
@@ -1394,7 +1444,8 @@
     }
   }
 
-  function onProviderChange() {
+  function onProviderChange() { const r = onProviderChangeCore(); DalsHooks.run('providerChanged'); return r; }
+  function onProviderChangeCore() {
     syncProviderUi(true);
   }
 
@@ -1446,6 +1497,12 @@
     appState.ttsVoiceUri = document.getElementById('tts-voice-select').value;
     saveAppState();
     showToast('Narrator preferences updated');
+  }
+
+  function saveTrivialFights() {
+    appState.trivialFights = document.getElementById('trivial-fights-select').value;
+    saveAppState();
+    showToast('Trivial fights setting saved');
   }
 
   function toggleCustomBar() {
@@ -1566,22 +1623,25 @@
     document.getElementById('onboarding-modal').classList.remove('open');
   }
 
-  resetAtlasView();
-  renderAll();
-  scrollToLatestStory();
-  if (!appState.onboardingSeen && !appState.apiKey) {
-    document.getElementById('onboarding-modal').classList.add('open');
-  } else if (appState.openMenuOnBoot) {
+  // start the game once every script has loaded, so all hooks are registered first
+  // Start: the main menu appears at once; the campaign loads behind it.
+  // DalsReady resolves when the newest save is loaded and drawn; Continue waits for it.
+  let markReady;
+  window.DalsReady = new Promise((r) => { markReady = r; });
+  function bootGame() {
     openWorldsModal();
-  }
-  idbLoad().then(idbState => {
-    if (idbState && Array.isArray(idbState.campaigns) && idbState.campaigns.length > 0) {
-      appState = normalizeAppState(idbState);
-      entryHtmlCache.clear();
+    if (!appState.onboardingSeen && !appState.apiKey) document.getElementById('onboarding-modal').classList.add('open', 'over-menu');
+    idbLoad().then((idbState) => {
+      // use the database copy only if it is at least as new as the quick copy (an old copy has no savedAt)
+      if (idbState && Array.isArray(idbState.campaigns) && idbState.campaigns.length > 0 && idbState.savedAt && idbState.savedAt >= (appState.savedAt || 0)) {
+        appState = normalizeAppState(idbState);
+        entryHtmlCache.clear();
+      }
+    }).catch(() => { /* the quick copy is already loaded */ }).then(() => {
+      resetAtlasView();
       renderAll();
       scrollToLatestStory();
-      if (appState.openMenuOnBoot) {
-        openWorldsModal();
-      }
-    }
-  });
+      markReady();
+    });
+  }
+  window.addEventListener('DOMContentLoaded', bootGame);

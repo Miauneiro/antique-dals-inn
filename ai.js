@@ -14,7 +14,7 @@
     document.getElementById('ooc-modal').classList.remove('open');
   }
 
-  const OOC_RESPONSE_SCHEMA = {
+  const OOC_RESPONSE_SCHEMA = DalsSchema.withRequired({
     type: "OBJECT",
     properties: {
       gmReply: { type: "STRING" },
@@ -25,16 +25,15 @@
           properties: {
             skillName: { type: "STRING" },
             delta: { type: "INTEGER" }
-          },
-          required: ["skillName", "delta"]
+          }
         }
       },
       hpDelta: { type: "INTEGER" },
       currencyDelta: { type: "INTEGER" },
       updatedMemoryLedger: { type: "STRING" }
-    },
-    required: ["gmReply", "skillAdjustments", "hpDelta", "currencyDelta", "updatedMemoryLedger"]
-  };
+    }
+  });
+
 
   async function submitOocQuery() {
     if (!appState.apiKey) {
@@ -60,22 +59,7 @@ PLAYER OOC MESSAGE: "${q}"
 Answer concisely in "gmReply". If the player requested a valid skill respec or tweak, populate "skillAdjustments" using ONLY valid skills (${VALID_SKILLS.join(', ')}).`;
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: OOC_RESPONSE_SCHEMA,
-            temperature: 0.5
-          }
-        })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || 'API error');
-      const res = JSON.parse(data.candidates[0].content.parts[0].text);
+      const res = await callUnifiedJsonLlm('', prompt, 0.5, OOC_RESPONSE_SCHEMA);
 
       if (Array.isArray(res.skillAdjustments)) {
         res.skillAdjustments.forEach(adj => {
@@ -105,7 +89,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
       saveAppState();
       renderAll();
     } catch (err) {
-      showToast(`OOC Error: ${err.message}`);
+      showToast(`OOC Error: ${DalsNet.friendly(err)}`);
     } finally {
       btn.disabled = false;
       btn.textContent = 'Send to GM';
@@ -115,7 +99,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
   // Death Save & Inn Respawn Loop (0 HP Consequence)
 
   async function generateViaAiHorde(promptText, width, height) {
-    const submitRes = await fetch('https://aihorde.net/api/v2/generate/async', {
+    const submitRes = await DalsNet.fetchT('https://aihorde.net/api/v2/generate/async', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -144,10 +128,10 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
     const jobId = submitData.id;
     for (let attempt = 0; attempt < 24; attempt++) {
       await new Promise(r => setTimeout(r, 3000));
-      const checkRes = await fetch(`https://aihorde.net/api/v2/generate/check/${jobId}`);
+      const checkRes = await DalsNet.fetchT(`https://aihorde.net/api/v2/generate/check/${jobId}`);
       const checkData = await checkRes.json();
       if (checkData.done) {
-        const statusRes = await fetch(`https://aihorde.net/api/v2/generate/status/${jobId}`);
+        const statusRes = await DalsNet.fetchT(`https://aihorde.net/api/v2/generate/status/${jobId}`);
         const statusData = await statusRes.json();
         const gen = statusData.generations && statusData.generations[0];
         if (gen && gen.img) return gen.img;
@@ -164,7 +148,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
     if (imgProv === 'gemini') {
       if (!appState.apiKey) throw new Error('Enter your Gemini API key in Settings first');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-      const response = await fetch(url, {
+      const response = await DalsNet.fetchT(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -187,7 +171,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
 
     if (imgProv === 'openai') {
       if (!appState.apiKey) throw new Error('Enter your OpenAI API key in Settings first');
-      const response = await fetch('https://api.openai.com/v1/images/generations', {
+      const response = await DalsNet.fetchT('https://api.openai.com/v1/images/generations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -245,7 +229,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
       renderAll();
       showToast(`Painted portrait for ${h.name}!`);
     } catch (err) {
-      showToast(`Portrait Error: ${err.message}`);
+      showToast(`Portrait Error: ${DalsNet.friendly(err)}`);
     } finally {
       btn.disabled = false;
       btn.textContent = '🎨 Paint AI Portrait';
@@ -266,7 +250,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
       renderAll();
       showToast('Scene painted!');
     } catch (err) {
-      showToast(`Scene Paint Error: ${err.message}`);
+      showToast(`Scene Paint Error: ${DalsNet.friendly(err)}`);
     }
   }
 
@@ -284,7 +268,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
       renderAll();
       showToast(`Painted ${item.name}!`);
     } catch (err) {
-      showToast(`Art Error: ${err.message}`);
+      showToast(`Art Error: ${DalsNet.friendly(err)}`);
     }
   }
 
@@ -293,20 +277,35 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
   let ambientMasterGain = null;
 
 
+  // --- Narrator voice: rank what the device offers, so the default is the best one, not the first ---
+  const BAD_VOICE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred\b|junior|kathy|ralph|espeak|hysterical|deranged|pipe|princess|grandma|grandpa|rocko|shelley|flo\b|eddy|reed\b|sandy/i;
+  const NARRATOR_NAMES = /ryan|thomas|george|arthur|oliver|guy|davis|daniel|brian|christopher|eric|roger|aaron|james|alex\b|jason/i;
+  function rankVoice(v) {
+    const n = `${v.name} ${v.voiceURI}`; let s = 0;
+    if (/natural|neural|online/i.test(n)) s += 120; if (/premium|enhanced|siri|studio|wavenet|journey/i.test(n)) s += 70; if (/google/i.test(n)) s += 45;
+    if (/^en/i.test(v.lang)) s += 40; if (/en-(gb|ie|au)/i.test(v.lang)) s += 6; if (NARRATOR_NAMES.test(v.name)) s += 12;
+    if (BAD_VOICE.test(n)) s -= 300; if (/compact/i.test(n)) s -= 40; if (/microsoft (david|zira|mark|hazel) /i.test(n) && !/online|natural/i.test(n)) s -= 10;
+    if (v.localService === false && !/google/i.test(n)) s += 8;
+    return s;
+  }
+  function bestVoice() { const vs = (window.speechSynthesis.getVoices() || []).filter(v => !BAD_VOICE.test(v.name)); return vs.sort((a, b) => rankVoice(b) - rankVoice(a))[0] || null; }
   function populateTtsVoices() {
     if (!('speechSynthesis' in window)) return;
     const sel = document.getElementById('tts-voice-select');
     const voices = window.speechSynthesis.getVoices();
-    if (!voices || voices.length === 0) return;
+    if (!sel || !voices || voices.length === 0) return;
     const cur = appState.ttsVoiceUri || '';
-    sel.innerHTML = '<option value="">System Default Voice</option>';
-    voices.forEach(v => {
+    const ranked = voices.filter(v => rankVoice(v) > -100).sort((a, b) => rankVoice(b) - rankVoice(a));
+    const top = ranked[0];
+    sel.innerHTML = `<option value="">Automatic (best on this device${top ? ': ' + top.name : ''})</option>`;
+    ranked.forEach(v => {
       const opt = document.createElement('option');
       opt.value = v.voiceURI;
-      opt.textContent = `${v.name} (${v.lang})`;
+      opt.textContent = `${/natural|neural|online|premium|enhanced|google/i.test(v.name) ? '★ ' : ''}${v.name} (${v.lang})`;
       if (v.voiceURI === cur) opt.selected = true;
       sel.appendChild(opt);
     });
+    const r = document.getElementById('tts-rate'); if (r) r.value = String(appState.ttsRate || 0.95);
   }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = populateTtsVoices;
@@ -416,40 +415,104 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
     renderAll();
   }
 
+  let ttsSession = 0, ttsIdx = -1, ttsPaused = false;
+  function ttsBar(show) {
+    let bar = document.getElementById('tts-bar');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'tts-bar';
+      bar.innerHTML = '<span class="tts-dot"></span><span id="tts-bar-label">Reading aloud</span><button type="button" id="tts-pause" onclick="pauseTts()">Pause</button><button type="button" onclick="stopTts()">Stop</button>';
+      document.body.appendChild(bar);
+    }
+    bar.classList.toggle('show', !!show);
+  }
+  function stopTts() {
+    ttsSession++; ttsIdx = -1; ttsPaused = false;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (window.DalsVoice) DalsVoice.stop();
+    ttsBar(false);
+    const b = document.getElementById('tts-btn'); if (b) b.classList.remove('speaking');
+  }
+  function pauseTts() {
+    if (!('speechSynthesis' in window)) return;
+    ttsPaused = !ttsPaused;
+    if (appState.ttsEngine === 'neural' && window.DalsVoice) DalsVoice.pause();
+    else if (ttsPaused) window.speechSynthesis.pause(); else window.speechSynthesis.resume();
+    const p = document.getElementById('tts-pause'); if (p) p.textContent = ttsPaused ? 'Resume' : 'Pause';
+  }
   function toggleTtsNarration(forceVal) {
+    // The header button now means "stop reading right now" while something is being read; otherwise it flips auto-narration.
+    if (typeof forceVal !== 'boolean' && ttsIdx >= 0) { stopTts(); return; }
     appState.ttsOn = (typeof forceVal === 'boolean') ? forceVal : !appState.ttsOn;
-    if (!appState.ttsOn && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    } else if (appState.ttsOn) {
+    if (!appState.ttsOn) {
+      stopTts();
+    } else {
       const camp = getActiveCampaign();
       speakEntry(camp.entries.length - 1);
     }
     saveAppState();
     renderAll();
   }
-
+  function setTtsRate(v) { appState.ttsRate = Math.max(0.6, Math.min(1.4, parseFloat(v) || 0.95)); saveAppState(); }
+  // Sentences are queued one at a time: browsers cut long utterances short, and a stop then takes effect at once.
+  function ttsChunks(text) {
+    const parts = String(text).replace(/\s+/g, ' ').match(/[^.!?…;:]+[.!?…;:]*["')\]]*\s*/g) || [text];
+    const out = []; let cur = '';
+    parts.forEach(p => { if ((cur + p).length > 190 && cur) { out.push(cur.trim()); cur = p; } else cur += p; });
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
   function speakEntry(idx) {
     if (!('speechSynthesis' in window)) {
       showToast('Speech narration not supported on this browser');
       return;
     }
+    if (ttsIdx === idx) { stopTts(); return; }   // tapping the same entry again stops it
     const camp = getActiveCampaign();
     const entry = camp.entries[idx];
     if (!entry) return;
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(`${entry.title}. ${entry.narrative.join(' ')}`);
-    if (appState.ttsVoiceUri) {
-      const v = window.speechSynthesis.getVoices().find(x => x.voiceURI === appState.ttsVoiceUri);
-      if (v) utter.voice = v;
+    const my = ++ttsSession; ttsIdx = idx; ttsPaused = false;
+    const synth = window.speechSynthesis;
+    let voice = null;
+    if (appState.ttsVoiceUri) voice = synth.getVoices().find(x => x.voiceURI === appState.ttsVoiceUri) || null;
+    if (!voice) voice = bestVoice();
+    const lines = [`${entry.title}.`, ...(entry.narrative || [])];
+    const queue = []; lines.forEach((l, i) => ttsChunks(l).forEach((c, j, arr) => queue.push({ t: c, gap: j === arr.length - 1 ? (i === 0 ? 450 : 320) : 90 })));
+    if (appState.ttsEngine === 'neural' && window.DalsVoice) {
+      ttsBar(true); const bn = document.getElementById('tts-btn'); if (bn) bn.classList.add('speaking');
+      DalsVoice.speak(queue, { onEnd: () => { if (my === ttsSession) { ttsIdx = -1; ttsBar(false); } } }).catch(() => { appState.ttsEngine = 'system'; saveAppState(); showToast('Neural voice unavailable, using the system voice'); ttsIdx = -1; speakEntry(idx); });
+      return;
     }
-    utter.rate = 0.96;
-    utter.pitch = 0.90;
-    window.speechSynthesis.speak(utter);
+    let n = 0;
+    const next = () => {
+      if (my !== ttsSession) return;
+      if (n >= queue.length) { ttsIdx = -1; ttsBar(false); return; }
+      const q = queue[n++]; const u = new SpeechSynthesisUtterance(q.t);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      u.rate = appState.ttsRate || 0.95; u.pitch = voice && /natural|neural|online|google|premium|enhanced/i.test(voice.name) ? 0.96 : 0.88;
+      u.onend = () => { setTimeout(next, q.gap); };
+      u.onerror = (e) => { if (e.error === 'interrupted' || e.error === 'canceled') return; setTimeout(next, 0); };
+      synth.speak(u);
+    };
+    ttsBar(true); const b = document.getElementById('tts-btn'); if (b) b.classList.add('speaking');
+    const p = document.getElementById('tts-pause'); if (p) p.textContent = 'Pause';
+    next();
   }
 
   // Worlds & Character Creator Modal
 
-  const NEW_CAMPAIGN_SCHEMA = {
+  const CHOICE_ITEM_SCHEMA = DalsSchema.withRequired({
+    type: "OBJECT",
+    properties: {
+      front: { type: "STRING", enum: ["No Roll", "Brute", "Thief", "Magician", "Silver Tongue", "Spirit & Holy"] },
+      skill: { type: "STRING", enum: ["No Roll", ...VALID_SKILLS] },
+      dc: { type: "INTEGER" },
+      text: { type: "STRING" },
+      combatAction: { type: "STRING", enum: ["none", "attack", "attack_gap"] }
+    }
+  });
+
+  const NEW_CAMPAIGN_SCHEMA = DalsSchema.withRequired({
     type: "OBJECT",
     properties: {
       worldName: { type: "STRING" },
@@ -473,34 +536,28 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
             label: { type: "STRING" },
             val: { type: "INTEGER" },
             color: { type: "STRING", enum: ["hp", "purple", "blue", "gold"] }
-          },
-          required: ["key", "label", "val", "color"]
+          }
         }
       },
       bruteSkills: {
         type: "OBJECT",
-        properties: { "Ranged": { type: "INTEGER" }, "One Handed": { type: "INTEGER" }, "Two Handed": { type: "INTEGER" } },
-        required: ["Ranged", "One Handed", "Two Handed"]
+        properties: { "Ranged": { type: "INTEGER" }, "One Handed": { type: "INTEGER" }, "Two Handed": { type: "INTEGER" } }
       },
       thiefSkills: {
         type: "OBJECT",
-        properties: { "Acrobatics": { type: "INTEGER" }, "Sleight Of Hand": { type: "INTEGER" }, "Stealth": { type: "INTEGER" }, "Lockpicking": { type: "INTEGER" } },
-        required: ["Acrobatics", "Sleight Of Hand", "Stealth", "Lockpicking"]
+        properties: { "Acrobatics": { type: "INTEGER" }, "Sleight Of Hand": { type: "INTEGER" }, "Stealth": { type: "INTEGER" }, "Lockpicking": { type: "INTEGER" } }
       },
       magicianSkills: {
         type: "OBJECT",
-        properties: { "Destruction": { type: "INTEGER" }, "Regeneration": { type: "INTEGER" }, "Necromancy": { type: "INTEGER" }, "Alteration": { type: "INTEGER" }, "Bloodmancy": { type: "INTEGER" }, "Illusion": { type: "INTEGER" } },
-        required: ["Destruction", "Regeneration", "Necromancy", "Alteration", "Bloodmancy", "Illusion"]
+        properties: { "Destruction": { type: "INTEGER" }, "Regeneration": { type: "INTEGER" }, "Necromancy": { type: "INTEGER" }, "Alteration": { type: "INTEGER" }, "Bloodmancy": { type: "INTEGER" }, "Illusion": { type: "INTEGER" } }
       },
       silverSkills: {
         type: "OBJECT",
-        properties: { "Deception": { type: "INTEGER" }, "Persuasion": { type: "INTEGER" }, "Performance": { type: "INTEGER" }, "Intimidation": { type: "INTEGER" }, "Seduction": { type: "INTEGER" }, "Bartering": { type: "INTEGER" } },
-        required: ["Deception", "Persuasion", "Performance", "Intimidation", "Seduction", "Bartering"]
+        properties: { "Deception": { type: "INTEGER" }, "Persuasion": { type: "INTEGER" }, "Performance": { type: "INTEGER" }, "Intimidation": { type: "INTEGER" }, "Seduction": { type: "INTEGER" }, "Bartering": { type: "INTEGER" } }
       },
       sacredSkills: {
         type: "OBJECT",
-        properties: { "Aura Mastery": { type: "INTEGER" }, "Spirit Power": { type: "INTEGER" }, "Holy Power": { type: "INTEGER" }, "Sanctification": { type: "INTEGER" } },
-        required: ["Aura Mastery", "Spirit Power", "Holy Power", "Sanctification"]
+        properties: { "Aura Mastery": { type: "INTEGER" }, "Spirit Power": { type: "INTEGER" }, "Holy Power": { type: "INTEGER" }, "Sanctification": { type: "INTEGER" } }
       },
       equipped: {
         type: "ARRAY",
@@ -513,8 +570,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
             acBonus: { type: "INTEGER" },
             bonusSkill: { type: "STRING" },
             bonusVal: { type: "INTEGER" }
-          },
-          required: ["name", "sub", "stat", "acBonus", "bonusSkill", "bonusVal"]
+          }
         }
       },
       spells: {
@@ -526,8 +582,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
             desc: { type: "STRING" },
             healDice: { type: "INTEGER" },
             skillBonus: { type: "STRING" }
-          },
-          required: ["name", "desc", "healDice", "skillBonus"]
+          }
         }
       },
       inventory: {
@@ -539,8 +594,7 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
             desc: { type: "STRING" },
             qty: { type: "INTEGER" },
             healPct: { type: "NUMBER" }
-          },
-          required: ["name", "desc", "qty", "healPct"]
+          }
         }
       },
       companionName: { type: "STRING" },
@@ -554,9 +608,8 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
       openingTitle: { type: "STRING" },
       openingNarrative: { type: "ARRAY", items: { type: "STRING" } },
       choices: { type: "ARRAY", items: CHOICE_ITEM_SCHEMA }
-    },
-    required: ["worldName", "worldLore", "startingLocation", "startingWeather", "memoryLedger", "heroName", "archetype", "bio", "maxHp", "currencyName", "currency", "ambitionTitle", "tracks", "bruteSkills", "thiefSkills", "magicianSkills", "silverSkills", "sacredSkills", "equipped", "spells", "inventory", "companionName", "companionRole", "companionDesc", "questTitle", "questDesc", "npcName", "npcDesc", "openingLocation", "openingTitle", "openingNarrative", "choices"]
-  };
+    }
+  });
 
   async function generateNewCampaign() {
     if (!appState.apiKey) {
@@ -569,13 +622,14 @@ Answer concisely in "gmReply". If the player requested a valid skill respec or t
     const nameInput = document.getElementById('new-char-name').value.trim();
     const classInput = document.getElementById('new-char-class').value.trim();
     const conceptInput = document.getElementById('new-char-concept').value.trim();
+    const modeInput = (document.getElementById('new-campaign-mode') || {}).value === 'realistic' ? 'realistic' : 'story';
     const btn = document.getElementById('create-world-btn');
 
     btn.disabled = true;
     btn.textContent = '⏳ Forging World & Character...';
 
     const targetChoiceCount = Math.random() < 0.5 ? 3 : 4;
-    const prompt = `Create a brand-new, richly detailed solo RPG campaign in the "${selectedGenre}" genre for The Antique Dal's Inn rules.
+    const prompt = `Create a brand-new, richly detailed solo RPG campaign in the "${selectedGenre}" genre for The Antique Dal's Inn rules.${/Classic Fantasy/i.test(selectedGenre) ? ' The world should feel like a whole Earth in miniature: coasts and farmland, bustling towns, deserts, mountains, forests and marshes, with cheerful, sad, comic and dangerous places side by side. Do not make everything grim.' : ''}
 USER INPUTS:
 - Name: ${nameInput || "Invent a memorable fitting name"}
 - Archetype/Class: ${classInput || "Invent an evocative original class/archetype"}
@@ -583,7 +637,7 @@ USER INPUTS:
 Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choices[0] MUST have front="No Roll" and skill="No Roll", and choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} distinct fronts.`;
 
     try {
-      const gen = await callUnifiedJsonLlm('', prompt + '\nReturn JSON with keys: worldName, worldLore, startingLocation, startingWeather, memoryLedger, heroName, archetype, bio, maxHp, currencyName, currency, ambitionTitle, tracks, bruteSkills, thiefSkills, magicianSkills, silverSkills, sacredSkills, equipped, spells, inventory, companionName, companionRole, companionDesc, questTitle, questDesc, npcName, npcDesc, openingLocation, openingTitle, openingNarrative, choices.', 0.9);
+      const gen = await callUnifiedJsonLlm('', prompt, 0.9);
       const colors = [
         ["#1e1b4b", "#090d16", "#c084fc"],
         ["#3b1d14", "#120907", "#f59e0b"],
@@ -603,7 +657,8 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
         memoryLedger: gen.memoryLedger,
         avatar: makeAvatarSvg(gen.heroName, pal[0], pal[1], pal[2]),
         round: 1,
-        combat: { active: false, enemyName: "", enemyHp: 0, enemyMaxHp: 0, threatDistance: "" },
+        mode: modeInput,
+        combat: DalsEngine.bridge.emptyCombat(),
         merchant: null,
         hero: {
           name: gen.heroName,
@@ -682,7 +737,7 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
       showToast(`Created ${newCamp.hero.name} in ${newCamp.worldName}!`);
       if (appState.ttsOn) speakEntry(0);
     } catch (err) {
-      showToast(`Generation Error: ${err.message}`);
+      showToast(`Generation Error: ${DalsNet.friendly(err)}`);
     } finally {
       btn.disabled = false;
       btn.textContent = '🎲 Generate Character & World (Round 1)';
@@ -708,7 +763,9 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     } catch (e) {}
   }
 
-  function runDiceAnimation(skillName, mod, dc, presetNat) {
+  // the 3D dice in visuals.js is used when available; this text version is the fallback
+  function runDiceAnimation(skillName, mod, dc, presetNat) { return DalsHooks.use('rollDice', runDiceAnimationBasic, skillName, mod, dc, presetNat); }
+  function runDiceAnimationBasic(skillName, mod, dc, presetNat) {
     return new Promise((resolve) => {
       const modal = document.getElementById('dice-modal');
       const shape = document.getElementById('d20-shape');
@@ -767,7 +824,7 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     const camp = getActiveCampaign();
     const ch = camp.choices[index];
     if (!ch) return;
-    await prepareAndExecuteTurn(ch.text, ch.front, ch.skill, ch.dc || 12, ch.presetNat || null);
+    await prepareAndExecuteTurn(ch.text, ch.front, ch.skill, ch.dc || 12, ch.presetNat || null, ch.combatAction || 'none');
   }
 
   async function submitCustomAction() {
@@ -781,7 +838,7 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     await prepareAndExecuteTurn(text, skill === 'No Roll' ? 'No Roll' : 'Custom', skill, dcVal, null);
   }
 
-  async function prepareAndExecuteTurn(actionText, front, skillName, dc, presetNat) {
+  async function prepareAndExecuteTurn(actionText, front, skillName, dc, presetNat, combatAction = 'none') {
     if (!appState.apiKey) {
       showToast('Paste your API key in Settings first!');
       switchTab('settings');
@@ -796,8 +853,39 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     let skillXpAwarded = 0;
     let isCritSuccess = false;
     let isFail = false;
+    if (camp.heroDead) { showToast('This hero has fallen. Rewind or start a new tale.'); return; }
+    const bridge = DalsEngine.bridge;
+    bridge.useCampaign(camp);
+    const inFight = bridge.inCombat(camp);
+    const isAttack = inFight && (combatAction === 'attack' || combatAction === 'attack_gap');
+    const preEngine = inFight ? JSON.stringify({ hero: camp.hero, combat: camp.combat }) : null;
+    let engineResult = null;
 
-    if (!isNoRoll) {
+    if (inFight && combatAction === 'auto_resolve') {
+      engineResult = bridge.resolveFight(camp);
+      isFail = engineResult.outcome !== 'victory';
+      rollSummary = `Quick fight resolved by the rules engine (see ENGINE COMBAT RESULT).`;
+      actionMeta = {
+        text: actionText,
+        isNoRoll: true,
+        success: !isFail,
+        badge: isFail ? 'Went wrong' : `Done · ${engineResult.rounds} exchanges`
+      };
+    } else if (isAttack) {
+      engineResult = bridge.resolveRound(camp, combatAction);
+      const pa = engineResult.playerAttack;
+      const label = combatAction === 'attack_gap' && pa.action.targeted ? 'Aimed Strike' : 'Attack';
+      await runDiceAnimation(label, pa.ratings.attack, pa.rolls.defender + pa.ratings.defence + 1, pa.rolls.attacker);
+      isCritSuccess = pa.critical === 'success';
+      isFail = !pa.hit;
+      rollSummary = `Attack resolved by the rules engine (see ENGINE COMBAT RESULT).`;
+      actionMeta = {
+        text: actionText,
+        isNoRoll: false,
+        success: pa.hit,
+        badge: pa.hit ? `Hit · ${pa.damage} dmg` : 'Miss'
+      };
+    } else if (!isNoRoll) {
       const mod = getTotalSkillModifier(camp, cleanSkill);
       const res = await runDiceAnimation(cleanSkill, mod, dc, presetNat);
       isCritSuccess = res.isCritSuccess;
@@ -812,6 +900,13 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
       skillXpAwarded = res.isCritSuccess ? 3 : res.success ? 2 : 1;
     }
 
+    // In a fight, the enemy acts every turn, whatever the hero did.
+    if (inFight && !engineResult) engineResult = bridge.resolveRound(camp, 'none');
+    if (engineResult && engineResult.gains) {
+      const g = bridge.describeGains(engineResult.gains);
+      if (g) setTimeout(() => showToast(`📈 ${g}`), 400);
+    }
+
     pendingTurnPayload = {
       campaignId: camp.id,
       actionText,
@@ -820,9 +915,13 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
       actionMeta,
       skillXpAwarded,
       isCritSuccess,
-      isFail
+      isFail,
+      engineText: engineResult ? engineResult.promptText : '',
+      engineOutcome: engineResult ? engineResult.outcome : null,
+      preEngine
     };
 
+    saveAppState();
     await dispatchTurnRequest();
   }
 
@@ -838,14 +937,19 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
         return "GM VOICE: Epic, mythic, and emotionally resonant high-fantasy narrator.";
       case 'eldritch':
         return "GM VOICE: Unsettling cosmic-horror narrator. Emphasize sensory dread and uncanny details.";
+      case 'storyteller':
+        return STORYTELLER_VOICE;
       case 'noir':
         return "GM VOICE: Hardboiled, cynical noir narrator. Short punchy prose and dry wit.";
-      default:
+      case 'tavernkeeper':
         return "GM VOICE (OGT TAVERNKEEPER): Weathered, sharp-tongued, pragmatic dark-fantasy narrator. NPCs are self-interested until earned; Nat 1s bring blunt consequences; Nat 20s feel visceral.";
+      default:
+        return STORYTELLER_VOICE;
     }
   }
 
-  const TURN_RESPONSE_SCHEMA = {
+  const STORYTELLER_VOICE = "GM VOICE (STORYTELLER): Warm, vivid, fluid prose with a clear sense of place. The world is like Earth in miniature: sunlit farmland, bustling ports, markets, quiet villages, deserts, snowy passes, festivals and dull rainy days sit next to ruins and danger. Tone follows the place and the moment (humour, wonder, tenderness, tension); darkness is one colour among many, never the default. NPCs have their own goals, are often kind or funny, and not everyone is a threat.";
+  const TURN_RESPONSE_SCHEMA = DalsSchema.withRequired({
     type: "OBJECT",
     properties: {
       location: { type: "STRING" },
@@ -866,17 +970,15 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
           power: { type: "STRING", enum: ["none", "aura", "magic", "spirits", "holy"] },
           sourceTier: { type: "STRING", enum: ["none", "minor", "major"] },
           callout: { type: "STRING" }
-        },
-        required: ["power", "sourceTier", "callout"]
+        }
       },
       conditions: { type: "ARRAY", items: { type: "STRING" } },
       combatActive: { type: "BOOLEAN" },
       enemyName: { type: "STRING" },
-      enemyHp: { type: "INTEGER" },
-      enemyMaxHp: { type: "INTEGER" },
+      enemyType: { type: "STRING", enum: DalsEngine.bestiary.KEYS },
+      enemyRank: { type: "STRING", enum: DalsEngine.bestiary.RANK_KEYS },
       threatDistance: { type: "STRING" },
       turnSummaryBullet: { type: "STRING" },
-      factionUpdate: { type: "OBJECT", properties: { name: { type: "STRING" }, delta: { type: "INTEGER" }, note: { type: "STRING" } }, required: ["name", "delta", "note"] },
       questUpdateTitle: { type: "STRING" },
       questUpdateStatus: { type: "STRING", enum: ["none", "active", "completed", "failed"] },
       questUpdateDesc: { type: "STRING" },
@@ -902,8 +1004,7 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
             weaknesses: { type: "STRING" },
             stats: { type: "STRING" },
             visualPrompt: { type: "STRING" }
-          },
-          required: ["kind", "name", "tier", "attitude", "trustDelta", "joinedParty", "summary", "weaknesses", "stats", "visualPrompt"]
+          }
         }
       },
       merchantShopName: { type: "STRING" },
@@ -920,14 +1021,12 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
             acBonus: { type: "INTEGER" },
             bonusSkill: { type: "STRING" },
             bonusVal: { type: "INTEGER" }
-          },
-          required: ["name", "desc", "price", "healPct", "equipStat", "acBonus", "bonusSkill", "bonusVal"]
+          }
         }
       },
       choices: { type: "ARRAY", items: CHOICE_ITEM_SCHEMA }
-    },
-    required: ["location", "title", "discoveredPlaceName", "discoveredPlaceNote", "dayNumber", "timeOfDay", "weather", "narrative", "hpDelta", "xpDelta", "currencyDelta", "companionXpDelta", "powerGain", "conditions", "combatActive", "enemyName", "enemyHp", "enemyMaxHp", "threatDistance", "turnSummaryBullet", "factionUpdate", "questUpdateTitle", "questUpdateStatus", "questUpdateDesc", "newItemName", "newItemDesc", "newItemHealPct", "newItemEquipStat", "newItemAcBonus", "newItemBonusSkill", "newItemBonusVal", "codexDelta", "merchantShopName", "merchantItems", "choices"]
-  };
+    }
+  });
 
   function getOpenAiCompatibleEndpoint() {
     const prov = appState.provider || 'gemini';
@@ -937,137 +1036,24 @@ Customize skill modifiers (-2 to +6). Provide ${targetChoiceCount} choices: choi
     return (appState.customBaseUrl || '').trim() || 'https://api.openai.com/v1/chat/completions';
   }
 
-  function safeJsonParse(rawStr) {
-    if (!rawStr || typeof rawStr !== 'string') throw new Error('Empty response');
-    let cleaned = rawStr.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+  const safeJsonParse = (raw) => DalsSchema.parse(raw);
+  // what the schema alone cannot say
+  const TURN_HINTS = { narrative: 'array of 2-3 paragraphs: about 80-120 words in fights and quick actions, 180-250 words for new places and discoveries' };
+  const providerOpts = (extra) => Object.assign({ provider: appState.provider || 'gemini', apiKey: appState.apiKey, model: appState.model, endpoint: getOpenAiCompatibleEndpoint() }, extra);
+
+  async function callUnifiedJsonLlm(systemInstruction, userPrompt, temperature = 0.85, schema = NEW_CAMPAIGN_SCHEMA) {
+    return DalsNet.requestJson(providerOpts({ system: systemInstruction, user: userPrompt, schema, temperature, timeout: 90000 }));
+  }
+
+
+  async function fetchTurnStream(modelId, systemInstruction, userPrompt) {
+    const slow = setTimeout(() => { try { showToast('Still waiting for the model…'); } catch (e) { /* toast is optional */ } }, 15000);
     try {
-      return JSON.parse(cleaned);
-    } catch (e1) {
-      try {
-        const fixed = cleaned.replace(/,\s*([\}\]])/g, '$1');
-        return JSON.parse(fixed);
-      } catch (e2) {
-        const firstBrace = cleaned.indexOf('{');
-        const lastBrace = cleaned.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-        }
-        throw e1;
-      }
-    }
-  }
-
-  async function callUnifiedJsonLlm(systemInstruction, userPrompt, temperature = 0.85) {
-    const prov = appState.provider || 'gemini';
-    if (prov === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(appState.model)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-      const bodyObj = {
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: NEW_CAMPAIGN_SCHEMA,
-          temperature,
-          thinkingConfig: { thinkingBudget: 0 }
-        }
-      };
-      if (systemInstruction) bodyObj.systemInstruction = { parts: [{ text: systemInstruction }] };
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyObj)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || 'Gemini API error');
-      return safeJsonParse(data.candidates[0].content.parts[0].text);
-    } else {
-      const endpoint = getOpenAiCompatibleEndpoint();
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${appState.apiKey}`
-        },
-        body: JSON.stringify({
-          model: appState.model,
-          messages: [
-            ...(systemInstruction ? [{ role: 'system', content: systemInstruction }] : []),
-            { role: 'user', content: userPrompt + '\n\nReturn ONLY a single valid JSON object matching the requested schema.' }
-          ],
-          response_format: { type: 'json_object' },
-          temperature
-        })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
-      return safeJsonParse(data.choices[0].message.content);
-    }
-  }
-
-  async function fetchTurnStream(modelId, systemInstruction, userPrompt, useThinkingZero = true) {
-    const prov = appState.provider || 'gemini';
-    if (prov === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(appState.apiKey)}`;
-      const genCfg = {
-        responseMimeType: 'application/json',
-        responseSchema: TURN_RESPONSE_SCHEMA,
-        temperature: 0.85
-      };
-      if (useThinkingZero) {
-        genCfg.thinkingConfig = { thinkingBudget: 0 };
-      }
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: genCfg
-        })
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        const msg = errData.error?.message || `HTTP ${response.status}`;
-        if (response.status === 400 && useThinkingZero && msg.toLowerCase().includes('thinking')) {
-          return await fetchTurnStream(modelId, systemInstruction, userPrompt, false);
-        }
-        if (response.status === 429 && modelId !== 'gemini-3.5-flash-lite') {
-          appState.model = 'gemini-3.5-flash-lite';
-          saveAppState();
-          showToast('⚡ Switched to Gemini 3.5 Flash-Lite (500/day free quota)...');
-          return await fetchTurnStream('gemini-3.5-flash-lite', systemInstruction, userPrompt, true);
-        }
-        throw new Error(msg);
-      }
-      return { response, format: 'gemini' };
-    } else {
-      const endpoint = getOpenAiCompatibleEndpoint();
-      const schemaGuide = `
-OUTPUT JSON KEYS REQUIRED: location, title, discoveredPlaceName, discoveredPlaceNote, dayNumber, timeOfDay, weather, narrative (array of 2-3 strings), hpDelta, xpDelta, currencyDelta, companionXpDelta, powerGain ({power: "none"|"aura"|"magic"|"spirits"|"holy", sourceTier: "none"|"minor"|"major", callout}), conditions (string[]), combatActive (bool), enemyName, enemyHp, enemyMaxHp, threatDistance, turnSummaryBullet, questUpdateTitle, questUpdateStatus ("none"|"active"|"completed"|"failed"), questUpdateDesc, newItemName, newItemDesc, newItemHealPct, newItemEquipStat, newItemAcBonus, newItemBonusSkill, newItemBonusVal, codexDelta (array), merchantShopName, merchantItems (array), choices (array of {front, skill, dc, text}).`;
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${appState.apiKey}`
-        },
-        body: JSON.stringify({
-          model: modelId,
-          stream: true,
-          messages: [
-            { role: 'system', content: systemInstruction + schemaGuide },
-            { role: 'user', content: userPrompt + '
-Respond ONLY with valid raw JSON.' }
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.85
-        })
-      });
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `HTTP ${response.status}`);
-      }
-      return { response, format: 'openai' };
-    }
+      return await DalsNet.request(providerOpts({
+        model: modelId, system: systemInstruction, user: userPrompt, schema: TURN_RESPONSE_SCHEMA, hints: TURN_HINTS, stream: true,
+        onQuota: (fast) => { appState.model = fast; saveAppState(); showToast(`Quota reached: switched to ${fast}.`); }
+      }));
+    } finally { clearTimeout(slow); }
   }
 
   function renderLiveStreamingNarrative(fullJsonText, streamLoc, streamTitle, streamBody, camp, main) {
@@ -1079,18 +1065,18 @@ Respond ONLY with valid raw JSON.' }
     if (narrMatch) {
       const rawSlice = narrMatch[1].split(/\]\s*,/)[0];
       const paras = [];
-      const strRegex = /"((?:\.|[^"\])*)"/g;
+      const strRegex = /"((?:\\.|[^"\\])*)"/g;
       let m;
       let lastEnd = 0;
       while ((m = strRegex.exec(rawSlice)) !== null) {
-        paras.push(m[1].replace(/\n/g, ' ').replace(/\"/g, '"'));
+        paras.push(m[1].replace(/\\n/g, ' ').replace(/\\"/g, '"'));
         lastEnd = strRegex.lastIndex;
       }
       // Also capture in-progress paragraph words before the closing quote arrives!
       const tail = rawSlice.slice(lastEnd);
       const openQuoteIdx = tail.indexOf('"');
       if (openQuoteIdx !== -1) {
-        const partial = tail.slice(openQuoteIdx + 1).replace(/\n/g, ' ').replace(/\"/g, '"').replace(/\$/, '');
+        const partial = tail.slice(openQuoteIdx + 1).replace(/\\n/g, ' ').replace(/\\"/g, '"').replace(/\\$/, '');
         if (partial.length > 2) paras.push(partial + ' ▌');
       }
       if (paras.length > 0) {
@@ -1124,19 +1110,24 @@ Respond ONLY with valid raw JSON.' }
     main.scrollTop = main.scrollHeight;
 
     // Token-optimized compact context with full companion gender & description
-    const recentContext = camp.entries.filter(e => !e.isOoc && !e.isMilestone).slice(-2).map(e => e.narrative.join('
-')).join('
----
-');
+    const recentContext = camp.entries.filter(e => !e.isOoc && !e.isMilestone).slice(-2).map(e => e.narrative.join('\n')).join('\n---\n');
     const companionsTxt = (camp.companions || []).map(c => `${c.name} [${c.gender || 'Unspecified'}] (Lvl ${c.level || 1}, ${c.role || 'Ally'}): ${c.desc}`).join('; ') || 'None';
     const questsTxt = (camp.quests || []).filter(q => q.status === 'active').map(q => `${q.title}: ${q.desc}`).join('; ') || 'Open exploration';
     const localCodex = [
       ...(camp.characterpedia || []).slice(0, 4).map(c => `${c.name} [${c.isPartner ? 'Significant Other' : c.attitude}, ${c.trust ?? 50}%]`),
       ...(camp.beastpedia || []).slice(0, 3).map(b => `${b.name} [Tier ${b.tier}]`)
     ].join('; ');
-    const combatTxt = (camp.combat && camp.combat.active)
-      ? `ACTIVE COMBAT vs ${camp.combat.enemyName} (${camp.combat.enemyHp}/${camp.combat.enemyMaxHp} HP${camp.combat.threatDistance ? ', Distance: ' + camp.combat.threatDistance : ''})`
+    const bridge = DalsEngine.bridge;
+    const gameMode = bridge.useCampaign(camp);
+    const injuryTxt = bridge.injuryLabels(camp).join(', ') || 'none';
+    const combatTxt = bridge.inCombat(camp)
+      ? `ACTIVE COMBAT vs ${camp.combat.enemyName} [${camp.combat.enemyType}, threat: ${(camp.combat.threat || {}).tier || 'unknown'}] (${camp.combat.enemyHp}/${camp.combat.enemyMaxHp} HP${camp.combat.threatDistance ? ', Distance: ' + camp.combat.threatDistance : ''})`
       : 'Not in combat';
+    // Which enemy templates are a real challenge for this hero right now (engine-simulated).
+    const encounterGuide = bridge.inCombat(camp) ? '' : bridge.encounterGuide(camp);
+    const modeTxt = gameMode === 'realistic'
+      ? 'REALISTIC MODE: injuries hamper the hero, wounds bleed and death is possible. Always make bleeding and dying explicit to the player.'
+      : 'STORY MODE: the hero is never killed. Losing a fight means being knocked out, captured, robbed or rescued. Describe injuries without numbers.';
 
     const targetChoiceCount = Math.random() < 0.5 ? 3 : 4;
     const systemInstruction = `You are the AI Game Master for The Antique Dal's Inn ("${camp.genre}" in "${camp.worldName}").
@@ -1145,75 +1136,56 @@ LORE: ${camp.worldLore}
 CLOCK & PLACE: Day ${camp.worldClock.day}, ${camp.worldClock.timeOfDay}, ${camp.worldClock.weather} @ ${camp.currentLocation || camp.worldName}
 MEMORY LEDGER:
 ${camp.memoryLedger || 'Beginning of campaign.'}
-HERO: ${h.name} (${h.archetype} Lvl ${h.level}, HP ${h.hp}/${h.maxHp}, AC ${h.ac}, ${h.currency} ${h.currencyName}).
+${modeTxt}
+HERO: ${h.name} (${h.archetype} Lvl ${h.level}, HP ${h.hp}/${h.maxHp}, AC ${h.ac}, ${h.currency} ${h.currencyName}). INJURIES: ${injuryTxt}.
 PARTY & COMPANIONS (Strictly respect their exact gender/pronouns): ${companionsTxt}
 CODEX: ${localCodex || 'None'}
-ACTIVE QUESTS: ${questsTxt} | COMBAT: ${combatTxt}
+ACTIVE QUESTS: ${questsTxt}${window.DalsWorld ? DalsWorld.promptFacts(camp) : ''}
+COMBAT: ${combatTxt}${encounterGuide ? `\nENCOUNTER GUIDE (threat of each enemy type for this hero now): ${encounterGuide}` : ''}
 STRICT RULES:
-1. Write 2-3 vivid paragraphs in "narrative".
-2. FAILED ROLL CONSEQUENCES & THREAT ESCALATION: Never grant a free, consequence-free retry when a roll fails against enemies or hazards. On a failed check, escalate the threat tangibly: close the enemy's distance in "threatDistance" (e.g. from "10 paces away" to "5 paces — lunging in" to "In melee reach!"), deal grazing HP damage, inflict a condition (Off-Balance, Cornered, Bleeding), or ruin the failed approach so the next round's choices are harder/different.
+1. "narrative" length follows the moment. Fight rounds and quick actions: 2 short paragraphs, about 80-120 words. Arriving somewhere new, a discovery or an important conversation: 3 paragraphs, about 180-250 words. Concrete, plain prose: what happens, what is seen and heard, what others do. No stacked adjectives, no restating moods, never a single sentence.
+2. FAILED ROLL CONSEQUENCES & THREAT ESCALATION: Never grant a free, consequence-free retry when a roll fails against enemies or hazards. On a failed check, escalate the threat tangibly: close the enemy's distance in "threatDistance" (e.g. from "10 paces away" to "5 paces — lunging in" to "In melee reach!"), deal grazing HP damage (outside combat only), inflict a condition (Off-Balance, Cornered, Bleeding), or ruin the failed approach so the next round's choices are harder/different.
 3. PACING & XP: Keep "xpDelta" small for a long campaign: 1 for travel/talk, 2-3 for fights/discoveries, 4-6 ONLY for completing a major quest.
 4. 4 POWERS ("powerGain"): Routine combat or travel should have power="none", sourceTier="none", callout="". To advance the Four Powers, reward players who seek out ancient ruins, martial masters, arcane libraries, spirit-haunted rivers/forests/graveyards, or churches/acts of mercy:
    - Set sourceTier="major" when studying with a martial master, deciphering ancient ruins/runes ("aura"), researching in a library/grimoire/ley-line ("magic"), communing at deep rivers/forests/graveyards ("spirits"), or praying in a church / saving innocents ("holy" with a callout like "The holy light shines upon you...").
    - Set sourceTier="minor" for brief ambient resonance in the field. Periodically include leads or choices toward nearby ruins, libraries, shrines, or masters.
-5. CODEX & PARTY ("codexDelta"): Emit ONLY creatures ("beast") or NPCs ("char") newly encountered or updated this turn (empty [] otherwise). Set joinedParty=true if an NPC joins the party. Award "companionXpDelta" (0..2) when companions assist.
+5. CODEX & PARTY ("codexDelta"): For every "char", visualPrompt MUST begin with a tag block in square brackets: [male|female; role; age], e.g. "[female; herbalist; adult] wiry woman with ash-blond braid..." or "[male; innkeeper; old] stout bald man...". Role is the person's own trade or station (one or two words), never someone they mention. Emit ONLY creatures ("beast") or NPCs ("char") newly encountered or updated this turn (empty [] otherwise). Set joinedParty=true if an NPC joins the party. Award "companionXpDelta" (0..2) when companions assist.
 6. SITUATIONAL PARABOLA CHOICES: Provide ${targetChoiceCount} choices. choices[0] MUST be front="No Roll", skill="No Roll". choices[1..${targetChoiceCount - 1}] MUST use ${targetChoiceCount - 1} DIFFERENT fronts and ONLY valid skills (${VALID_SKILLS.join(', ')}), spreading DCs along a situational bell-curve: 1 safe low-risk option (DC 7–9), 1–2 standard situational options (DC 11–14), and 1 high-risk heroic gambit (DC 16–19).
-7. FACTIONS ("factionUpdate"): Set name="", delta=0, note="" unless the action meaningfully shifts regional faction reputation (-15 to +15).`;
+8. COMBAT IS RESOLVED BY THE RULES ENGINE, NOT BY YOU. To start a fight set combatActive=true, enemyName, enemyType = the closest template (${DalsEngine.bestiary.KEYS.join(', ')}) and enemyRank = common, veteran or elite (e.g. an ordinary bandit, a veteran bandit, the bandit chief); the engine creates the enemy and its HP. Ranks never change: a common bandit is always a common bandit, so a stronger hero meets stronger foes by meeting veterans and elites, not by enemies growing. During a fight, narrate EXACTLY the "ENGINE COMBAT RESULT" in the user message (who hit, where, how badly, who fell); never invent other damage, never contradict it, and set hpDelta=0. Set combatActive=false only if the enemy flees or surrenders, or the hero escapes. Every choice has "combatAction": while fighting, include at least one choice with combatAction="attack"${gameMode === 'realistic' ? ' and, against armoured foes, one with combatAction="attack_gap" (aiming for a gap in the armour)' : ''}; all other choices use "none". Use the ENCOUNTER GUIDE: real fights should be "fair" or "dangerous"; "trivial" foes (e.g. common thugs the hero now outclasses) are dealt with in a line of narration without starting combat; "deadly" foes must be telegraphed so the player can avoid, flee or prepare.`;
 
-    const failTag = payload.isFail ? '
-IMPORTANT: The player FAILED this check—escalate enemy proximity/danger or inflict a real setback!' : '';
+    // In a fight the engine already applied the consequences of a miss.
+    const failTag = payload.isFail && !payload.engineText ? '\nIMPORTANT: The player FAILED this check—escalate enemy proximity/danger or inflict a real setback!' : '';
+    const engineTag = payload.engineText ? `\nENGINE COMBAT RESULT (authoritative, narrate exactly):\n${payload.engineText}` : '';
     const userPrompt = `RECENT:
 ${recentContext}
 
 ACTION: ${payload.actionText}
-ROLL: ${payload.rollSummary}${failTag}`;
+ROLL: ${payload.rollSummary}${failTag}${engineTag}`;
 
     try {
-      const { response, format } = await fetchTurnStream(appState.model, systemInstruction, userPrompt, true);
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder('utf-8');
-      let fullJsonText = '';
-      let sseBuffer = '';
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        sseBuffer += decoder.decode(value, { stream: true });
-        const lines = sseBuffer.split('
-');
-        sseBuffer = lines.pop();
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          const jsonStr = line.slice(6).trim();
-          if (!jsonStr || jsonStr === '[DONE]') continue;
-          try {
-            const chunk = JSON.parse(jsonStr);
-            const partText = format === 'gemini'
-              ? (chunk.candidates?.[0]?.content?.parts?.[0]?.text || '')
-              : (chunk.choices?.[0]?.delta?.content || '');
-            fullJsonText += partText;
-            renderLiveStreamingNarrative(fullJsonText, streamLoc, streamTitle, streamBody, camp, main);
-          } catch (e) {}
-        }
-      }
-
-      const cleanJson = fullJsonText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-      const parsed = safeJsonParse(cleanJson);
+      const { response, format } = await fetchTurnStream(appState.model, systemInstruction, userPrompt);
+      const fullJsonText = await DalsNet.readStream(response, format, (txt) => {
+        try { renderLiveStreamingNarrative(txt, streamLoc, streamTitle, streamBody, camp, main); } catch (e) { /* live preview only */ }
+      });
+      const raw = safeJsonParse(fullJsonText);
+      const parsed = DalsSchema.normalize(TURN_RESPONSE_SCHEMA, raw);
+      // a key the model left out means "no change", not "false"
+      if (raw.combatActive === undefined) parsed.combatActive = bridge.inCombat(camp);
+      if (!parsed.narrative.length) throw new Error('The model sent an empty reply.');
 
       // O(1) lightweight undo snapshot
       camp.historySnapshots = camp.historySnapshots || [];
+      const preEngine = payload.preEngine ? JSON.parse(payload.preEngine) : null;
       camp.historySnapshots.push(JSON.stringify({
         round: camp.round,
-        hero: camp.hero,
+        hero: preEngine ? preEngine.hero : camp.hero,
         equipped: camp.equipped,
         inventory: camp.inventory,
         companions: camp.companions,
         quests: camp.quests,
         beastpedia: camp.beastpedia,
         characterpedia: camp.characterpedia,
-        combat: camp.combat,
+        combat: preEngine ? preEngine.combat : camp.combat,
         merchant: camp.merchant,
         worldClock: camp.worldClock,
         currentLocation: camp.currentLocation,
@@ -1225,7 +1197,9 @@ ROLL: ${payload.rollSummary}${failTag}`;
       if (camp.historySnapshots.length > 15) camp.historySnapshots.shift();
 
       camp.round += 1;
-      const hpChange = Number(parsed.hpDelta || 0);
+      // Fights are the engine's: no AI damage while fighting or on the turn a fight starts.
+      const engineTurn = !!payload.engineText || bridge.inCombat(camp) || !!parsed.combatActive;
+      const hpChange = engineTurn ? 0 : Number(parsed.hpDelta || 0);
       const coinChange = Number(parsed.currencyDelta || 0);
       h.hp = Math.max(0, Math.min(h.maxHp, h.hp + hpChange));
       h.currency = Math.max(0, h.currency + coinChange);
@@ -1294,29 +1268,42 @@ ROLL: ${payload.rollSummary}${failTag}`;
       }
 
       // World Clock & Fog-of-War Locations
+      const dayBefore = camp.worldClock.day;
+      const hourKeep = camp.worldClock.hour;
+      const prevLocName = camp.currentLocation || '';
       camp.worldClock = {
+        hour: hourKeep,
         day: Math.max(camp.worldClock.day, parsed.dayNumber || camp.worldClock.day),
         timeOfDay: parsed.timeOfDay || camp.worldClock.timeOfDay,
         weather: parsed.weather || camp.worldClock.weather
       };
+      const healed = bridge.dailyRecovery(camp, camp.worldClock.day - dayBefore);
+      if (healed.length) showToast(`🩹 ${healed.length} wound(s) healed`);
       if (parsed.discoveredPlaceName) {
         camp.currentLocation = parsed.discoveredPlaceName;
         camp.locations = camp.locations || [];
         if (!camp.locations.some(l => l.name.toLowerCase() === parsed.discoveredPlaceName.toLowerCase())) {
-          camp.locations.push({ name: parsed.discoveredPlaceName, note: parsed.discoveredPlaceNote || '' });
+          camp.locations.push({ name: parsed.discoveredPlaceName, note: parsed.discoveredPlaceNote || '', hint: { from: prevLocName } });
           addUniqueHighlight(camp, 'lore', parsed.discoveredPlaceName);
           showToast(`🧭 Discovered: ${parsed.discoveredPlaceName}`);
         }
       }
 
       // Combat & Threat Proximity State Machine
-      camp.combat = {
-        active: !!parsed.combatActive && (parsed.enemyHp || 0) > 0,
-        enemyName: parsed.enemyName || '',
-        enemyHp: Math.max(0, parsed.enemyHp || 0),
-        enemyMaxHp: Math.max(1, parsed.enemyMaxHp || parsed.enemyHp || 1),
-        threatDistance: parsed.threatDistance || ''
-      };
+      if (payload.engineOutcome && payload.engineOutcome !== 'ongoing') {
+        // The engine ended the fight this turn; ignore the AI's combat flags.
+      } else if (bridge.inCombat(camp)) {
+        if (parsed.combatActive === false) {
+          const g = bridge.describeGains(bridge.endCombat(camp, 'fled'));
+          if (g) showToast(`📈 ${g}`);
+        }
+        else if (parsed.threatDistance) camp.combat.threatDistance = parsed.threatDistance;
+      } else if (parsed.combatActive && h.hp > 0) {
+        bridge.startCombat(camp, { enemyType: parsed.enemyType, enemyName: parsed.enemyName, enemyRank: parsed.enemyRank, threatDistance: parsed.threatDistance });
+        showToast(`⚔️ ${camp.combat.enemyName} · ${(camp.combat.threat || {}).tier || ''}`);
+      } else if (!bridge.inCombat(camp)) {
+        camp.combat = bridge.emptyCombat();
+      }
 
       // Merchant State
       if (parsed.merchantShopName && Array.isArray(parsed.merchantItems) && parsed.merchantItems.length > 0) {
@@ -1326,11 +1313,9 @@ ROLL: ${payload.rollSummary}${failTag}`;
 
       if (parsed.turnSummaryBullet) {
         const bullet = `• R${camp.round}: ${parsed.turnSummaryBullet.replace(/^[•\-*\s]+/, '')}`;
-        const existingLines = (camp.memoryLedger || '').split('
-').filter(Boolean);
+        const existingLines = (camp.memoryLedger || '').split('\n').filter(Boolean);
         existingLines.push(bullet);
-        camp.memoryLedger = existingLines.slice(-12).join('
-').slice(0, 1500);
+        camp.memoryLedger = existingLines.slice(-12).join('\n').slice(0, 1500);
       }
 
       if (parsed.questUpdateStatus !== 'none' && parsed.questUpdateTitle) {
@@ -1349,6 +1334,8 @@ ROLL: ${payload.rollSummary}${failTag}`;
           });
         }
       }
+
+      if (window.DalsWorld) DalsWorld.afterTurn(camp, parsed);
 
       if (parsed.newItemName) {
         camp.inventory = camp.inventory || [];
@@ -1456,10 +1443,30 @@ ROLL: ${payload.rollSummary}${failTag}`;
       });
 
       if (Array.isArray(parsed.choices) && parsed.choices.length >= 2) {
+        const fighting = bridge.inCombat(camp);
         camp.choices = parsed.choices.slice(0, targetChoiceCount).map(c => ({
           ...c,
-          skill: c.front === 'No Roll' ? 'No Roll' : normalizeSkillName(c.skill)
+          skill: c.front === 'No Roll' ? 'No Roll' : normalizeSkillName(c.skill),
+          combatAction: fighting && bridge.COMBAT_ACTIONS.includes(c.combatAction) ? c.combatAction : 'none'
         }));
+        // Safety net: a fight always offers an attack, even if the AI forgot.
+        if (fighting && !camp.choices.some(c => c.combatAction === 'attack')) {
+          camp.choices.push({ front: 'Brute', skill: 'No Roll', dc: 0, text: `Attack ${camp.combat.enemyName}`, combatAction: 'attack' });
+        }
+      }
+
+      // Trivial fights (engine-assessed), per the player's setting: resolve now, offer a quick finish, or fight.
+      if (bridge.inCombat(camp) && camp.combat.round === 0 && (camp.combat.threat || {}).tier === 'trivial') {
+        const pref = appState.trivialFights || 'auto';
+        if (pref === 'auto') {
+          const quick = bridge.resolveFight(camp);
+          camp.entries[camp.entries.length - 1].narrative.push(quick.summary);
+          camp.choices = camp.choices.filter(c => c.combatAction === 'none');
+          if (camp.choices.length < 2) camp.choices.push({ front: 'No Roll', skill: 'No Roll', dc: 0, text: 'Move on', combatAction: 'none' });
+          showToast(`⚔️ ${quick.summary}`);
+        } else if (pref === 'ask') {
+          camp.choices.unshift({ front: 'No Roll', skill: 'No Roll', dc: 0, text: `Dispatch ${camp.combat.enemyName} quickly`, combatAction: 'auto_resolve' });
+        }
       }
 
       pendingTurnPayload = null;
@@ -1479,7 +1486,7 @@ ROLL: ${payload.rollSummary}${failTag}`;
       }
     } catch (err) {
       streamBox.style.display = 'none';
-      document.getElementById('retry-msg').textContent = `Connection failed (${err.message}). Your roll is preserved.`;
+      document.getElementById('retry-msg').textContent = `${DalsNet.friendly(err)} Your roll is preserved.`;
       document.getElementById('retry-banner').classList.add('show');
     } finally {
       document.querySelectorAll('.choice-btn, .send-btn').forEach(b => b.disabled = false);

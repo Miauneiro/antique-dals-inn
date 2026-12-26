@@ -3,17 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#080706" />
+  <meta name="theme-color" content="#0b0907" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=MedievalSharp&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=14" />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=24" />
   <title>The Antique Dal's Inn — AI RPG Engine</title>
 </head>
 
+
+  <div id="scene-backdrop"><div class="bd"></div><div class="bd"></div></div>
+  <div id="scene-scrim"></div>
+  <div id="tod-tint"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div id="vignette"></div>
 
   <header>
     <div class="brand-group">
@@ -41,26 +49,26 @@
 
   <!-- DESKTOP / TABLET PERSISTENT HERO SIDEBAR (Visible >= 920px) -->
   <aside id="desktop-sidebar" style="display:none;">
-    <div class="card hero-dossier-card" style="margin-bottom:0;">
-      <div class="hero-crest-row">
-        <div class="portrait-reliquary" style="width:68px;height:68px;">
-          <img id="side-avatar" class="hero-portrait" alt="Hero" />
-          <div class="level-crest-badge" id="side-lvl">LVL 2</div>
-        </div>
-        <div class="hero-identity-col">
-          <div class="hero-title-name" style="font-size:18px;" id="side-name">Dal</div>
-          <div class="hero-title-sub" id="side-sub">Holy Spiritblade</div>
-          <div class="hero-realm-sub" id="side-loc">North Fen Road</div>
-        </div>
-      </div>
-      <div id="side-tracks" style="margin-top:8px;"></div>
-      <div id="side-companion" style="margin-top:10px;font-size:13px;color:var(--muted);"></div>
+    <div class="rail-portrait">
+      <img id="side-avatar" class="hero-portrait" alt="Hero" />
+      <div class="rail-lvl" id="side-lvl">LVL 1</div>
+      <div class="cap"><div class="rail-name" id="side-name">Dal</div><div class="rail-sub" id="side-sub">Holy Spiritblade</div></div>
     </div>
+    <div class="rail-loc"><svg class="ic"><use href="#i-pin"/></svg><span id="side-loc">North Fen Road</span></div>
+    <div class="rail-vitals">
+      <div class="bar-wrap gx-row" data-k="hp"><img class="gx-emb" src="./img/emblem_health.webp" alt="" /><div class="gx-col"><div class="bar-label"><span>Health</span><span id="rail-hp-text">0 / 0</span></div><div class="bar-track"><div id="rail-hp-bar" class="bar-fill hp" style="width:100%"></div></div></div></div>
+      <div class="bar-wrap gx-row" data-k="xp"><img class="gx-emb" src="./img/emblem_xp.webp" alt="" /><div class="gx-col"><div class="bar-label"><span>Experience</span><span id="rail-xp-text">0 / 0</span></div><div class="bar-track"><div id="rail-xp-bar" class="bar-fill gold" style="width:2%"></div></div></div></div>
+    </div>
+    <div><div class="rail-sec">Body</div><div class="rail-doll-row" id="rail-doll"></div></div>
+    <div><div class="rail-sec">Current quest</div><div class="rail-quest" id="rail-quest"></div></div>
+    <div id="side-tracks-wrap"><div class="rail-sec">Powers</div><div id="side-tracks"></div></div>
+    <div id="side-companion" style="font-size:14.5px;color:var(--muted);"></div>
   </aside>
 
   <main id="main-scroll">
     <!-- TAB 1: STORY -->
     <section id="tab-story" class="tab-panel active">
+      <div id="duel-board"></div>
       <div id="story-feed"></div>
       <div id="streaming-box" class="story-entry" style="display:none;">
         <div class="scene-header"><span id="stream-location">WEAVING FATE...</span></div>
@@ -92,11 +100,11 @@
         <div class="hero-chronicle-box">
           <div class="hero-chronicle-header">
             <span>📜 Character Chronicle &amp; Oath</span>
-            <button type="button" class="mini-btn" style="padding:2px 6px;font-size:9.5px;border-color:var(--brass);color:#f3d28e;" onclick="toggleHeroBioEditor()">✏️ Edit Bio</button>
+            <button type="button" class="mini-btn" style="padding:2px 6px;font-size:11px;border-color:var(--brass);color:#f3d28e;" onclick="toggleHeroBioEditor()">✏️ Edit Bio</button>
           </div>
           <p class="hero-bio-scroll" id="hero-bio"></p>
           <div id="hero-bio-edit-wrap" style="display:none;margin-top:6px;">
-            <textarea id="hero-bio-input" rows="3" style="width:100%;background:#080706;border:1px solid var(--brass);color:var(--text);padding:7px;border-radius:6px;font-family:var(--font-chronicle);font-size:15px;"></textarea>
+            <textarea id="hero-bio-input" rows="3" style="width:100%;background:#080706;border:1px solid var(--brass);color:var(--text);padding:7px;border-radius:8px;font-family:var(--font-chronicle);font-size:14.5px;"></textarea>
             <div style="display:flex;gap:6px;margin-top:5px;justify-content:flex-end;">
               <button type="button" class="mini-btn" onclick="toggleHeroBioEditor(false)">Cancel</button>
               <button type="button" class="mini-btn" style="border-color:var(--emerald);color:var(--emerald);" onclick="saveHeroBio()">Save Bio</button>
@@ -111,31 +119,14 @@
           <button id="recalibrate-btn" class="sigil-btn" style="border-color:rgba(234,179,8,0.45);color:#fde047;" onclick="recalibrateLongCampaignStats()" title="Normalize fast leveling to long-campaign pace">⚖️ Tune Pace</button>
         </div>
 
-        <div class="bar-wrap">
-          <div class="bar-label"><span style="color:#fca5a5;">♥ Vitality · Health (HP)</span><span id="sheet-hp-text" style="color:#fca5a5;">28 / 28</span></div>
-          <div class="hp-ornate-shell">
-            <div class="bar-track"><div id="sheet-hp-bar" class="bar-fill hp" style="width:100%"></div></div>
-          </div>
-        </div>
-
-        <div class="bar-wrap">
-          <div class="bar-label"><span style="color:#5eead4;">✦ Astral Experience (XP)</span><span id="sheet-xp-text" style="color:#fde047;">18 / 113</span></div>
-          <div class="xp-ornate-shell">
-            <div class="bar-track">
-              <div class="xp-track-inner">
-                <div id="sheet-xp-bar" class="bar-fill xp-astral" style="width:16%"></div>
-                <div class="xp-motes"></div>
-              </div>
-              <div id="sheet-xp-orb" class="xp-tip-orb" style="left:16%"></div>
-            </div>
-          </div>
-        </div>
+        <div class="bar-wrap gx-row gx-big" data-k="hp"><img class="gx-emb" src="./img/emblem_health.webp" alt="" /><div class="gx-col"><div class="bar-label"><span>Health</span><span id="sheet-hp-text">28 / 28</span></div><div class="bar-track"><div id="sheet-hp-bar" class="bar-fill hp" style="width:100%"></div></div></div></div>
+        <div class="bar-wrap gx-row gx-big" data-k="xp"><img class="gx-emb" src="./img/emblem_xp.webp" alt="" /><div class="gx-col"><div class="bar-label"><span>Experience</span><span id="sheet-xp-text">18 / 113</span></div><div class="bar-track"><div id="sheet-xp-bar" class="bar-fill xp-astral" style="width:16%"></div></div></div></div>
       </div>
 
       <div class="card" id="ambition-card">
         <h3 id="ambition-title">Core Ambition & Progression</h3>
         <div id="ambition-bars"></div>
-        <p style="font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45;">
+        <p style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.45;">
           Powers advance independently by <strong style="color:#f3d28e;">0.0%–1.0%</strong> (rarer as mastery climbs, up to <strong style="color:var(--gold);">+2.0%</strong> on a Natural 20). Seek out <strong style="color:var(--text);">ancient ruins, martial masters, arcane libraries, spirit-haunted wilds, and sacred churches</strong> for true breakthroughs.
         </p>
       </div>
@@ -181,7 +172,7 @@
 
       <div class="card">
         <h3>Alchemical Forge &amp; Rune Etching</h3>
-        <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.4;">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.4;">
           Refine rare monster trophies (bile sacs, galls) into lethal blade oils or permanent stat enchantments.
         </p>
         <div id="crafting-workbench-list"></div>
@@ -206,7 +197,7 @@
           <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="world-weather-display">Cold Marsh Mist</div>
           <div class="atlas-viewport" id="atlas-viewport">
             <span class="atlas-hint">✥ Drag to pan · Pinch or +/- to zoom</span>
-            <svg id="world-map-svg" width="100%" height="185" viewBox="0 0 520 185"></svg>
+            <svg id="world-map-svg" width="100%" height="250" viewBox="0 0 520 250"></svg>
             <div class="atlas-controls">
               <button type="button" class="mini-btn" onclick="zoomAtlas(0.82)">＋</button>
               <button type="button" class="mini-btn" onclick="zoomAtlas(1.22)">－</button>
@@ -214,7 +205,7 @@
             </div>
           </div>
           <div style="display:flex;gap:5px;margin-bottom:8px;">
-            <input type="text" id="custom-pin-input" placeholder="Pin a rumor, ruin, or landmark..." style="flex:1;background:#0a0907;border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font-size:13px;" />
+            <input type="text" id="custom-pin-input" placeholder="Pin a rumor, ruin, or landmark..." style="flex:1;background:#0a0907;border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:8px;font-size:13px;" />
             <button type="button" class="mini-btn" style="border-color:var(--brass);color:#f3d28e;" onclick="addCustomMapPin()">📍 Pin</button>
           </div>
           <div class="loc-chips" id="discovered-locations-list"></div>
@@ -227,7 +218,7 @@
 
         <div class="card">
           <h3>World Setting & Lore</h3>
-          <div style="font-weight:700;color:var(--gold);font-size:15px;margin-bottom:4px;" id="world-name-display"></div>
+          <div style="font-weight:700;color:var(--gold);font-size:14.5px;margin-bottom:4px;" id="world-name-display"></div>
           <p style="font-size:13px;color:var(--muted);line-height:1.5;" id="world-lore-display"></p>
         </div>
 
@@ -237,14 +228,14 @@
             <button class="mini-btn" style="color:var(--emerald);border-color:var(--emerald);" onclick="saveEditedMemory()">Save Notes</button>
           </h3>
           <div class="field" style="margin-bottom:0;">
-            <textarea id="memory-ledger-editor" rows="5" style="font-size:12.5px;line-height:1.5;"></textarea>
+            <textarea id="memory-ledger-editor" rows="5" style="font-size:13px;line-height:1.5;"></textarea>
           </div>
         </div>
 
         <div class="card">
           <h3>
             <span>Quests & Leads</span>
-            <span style="font-size:10px;color:var(--muted);">Tap badge to cycle status</span>
+            <span style="font-size:11px;color:var(--muted);">Tap badge to cycle status</span>
           </h3>
           <div id="quests-list"></div>
         </div>
@@ -260,7 +251,7 @@
               <button class="mini-btn" onclick="exportCodexJson()" title="Export Codex JSON">💾 JSON</button>
             </div>
           </h3>
-          <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
             Entries unlock progressively from first sighting (<strong style="color:var(--text);">???</strong>) to full anatomy, weaknesses, and visual art prompts as you survive encounters.
           </p>
           <div id="beastpedia-list"></div>
@@ -278,7 +269,7 @@
               <input type="file" id="codex-import-file" accept=".json" style="display:none;" onchange="importCodexJson(event)" />
             </div>
           </h3>
-          <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
             Recruiting NPCs into your party unlocks their full stats; deepening trust unlocks <strong style="color:var(--pink);">Devoted</strong> & <strong style="color:var(--pink);">Significant Other</strong> bonds.
           </p>
           <div id="characterpedia-list"></div>
@@ -306,7 +297,7 @@
         </div>
         <div class="field">
           <label id="api-key-label">API Key (Stored Strictly on This Device)</label>
-          <input type="password" id="api-key-input" placeholder="AIzaSy... or sk-..." />
+          <div style="display:flex;gap:8px;align-items:center;"><input type="password" id="api-key-input" placeholder="AIzaSy... or sk-..." style="flex:1;min-width:0;" /><a class="key-link" id="settings-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a key</a></div>
         </div>
         <div class="field">
           <label>Story GM Model</label>
@@ -338,10 +329,19 @@
         <div class="field">
           <label>AI Game Master Persona & Tone</label>
           <select id="gm-persona-select" onchange="savePersonaAndVoice()">
-            <option value="tavernkeeper">Weathered Tavernkeeper (OGT Grit & Cynical Edge)</option>
+            <option value="storyteller">Storyteller (warm, varied, vivid)</option>
+            <option value="tavernkeeper">Weathered Tavernkeeper (gritty, cynical)</option>
             <option value="heroic">Heroic High Fantasy (Mythic & Dramatic)</option>
             <option value="eldritch">Eldritch Dread (Unsettling & Atmospheric)</option>
             <option value="noir">Hardboiled Noir (Sharp, Dry & Wry)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Trivial Fights (foes you clearly outclass)</label>
+          <select id="trivial-fights-select" onchange="saveTrivialFights()">
+            <option value="auto">Resolve automatically in one line</option>
+            <option value="ask">Ask me: offer a quick finish</option>
+            <option value="always">Always fight them round by round</option>
           </select>
         </div>
         <div class="field">
@@ -350,30 +350,39 @@
             <option value="">System Default Voice</option>
           </select>
         </div>
-        <div class="toggle-row">
-          <div>
-            <div style="font-size:14px;font-weight:600;">Open Main Menu on Launch</div>
-            <div style="font-size:12px;color:var(--muted);">Start at the Tavern Character Menu when opening the app</div>
+        <div class="field">
+          <label>Narrator engine</label>
+          <select id="tts-engine-select" onchange="appState.ttsEngine=this.value; saveAppState(); if (this.value==='neural') DalsVoice.load();">
+            <option value="system">System voice (instant, quality depends on your device)</option>
+            <option value="neural">Neural voice (much more natural; downloads ~90 MB once)</option>
+          </select>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+            <select id="neural-voice-select" style="flex:1;min-width:0;" onchange="appState.neuralVoice=this.value; saveAppState();"></select>
+            <button type="button" class="mini-btn" onclick="appState.ttsEngine='neural'; document.getElementById('tts-engine-select').value='neural'; saveAppState(); DalsVoice.preview();">Preview</button>
           </div>
-          <input type="checkbox" id="toggle-main-menu-boot" onchange="toggleMainMenuBoot()" style="width:20px;height:20px;accent-color:var(--emerald);" />
+          <div id="neural-voice-status" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
+        </div>
+        <div class="field">
+          <label>Narration speed</label>
+          <input type="range" id="tts-rate" min="0.7" max="1.3" step="0.05" value="0.95" oninput="setTtsRate(this.value)" />
         </div>
         <div class="toggle-row">
           <div>
-            <div style="font-size:14px;font-weight:600;">Show Custom Action Bar</div>
+            <div style="font-size:14.5px;font-weight:600;">Show Custom Action Bar</div>
             <div style="font-size:12px;color:var(--muted);">Off by default to keep focus on the predefined choices</div>
           </div>
           <input type="checkbox" id="toggle-custom-bar" onchange="toggleCustomBar()" style="width:20px;height:20px;accent-color:var(--emerald);" />
         </div>
         <div class="toggle-row">
           <div>
-            <div style="font-size:14px;font-weight:600;">Ambient Web Audio Soundscape</div>
+            <div style="font-size:14.5px;font-weight:600;">Ambient Web Audio Soundscape</div>
             <div style="font-size:12px;color:var(--muted);">Procedural tavern hearth, marsh wind, or combat tension</div>
           </div>
           <input type="checkbox" id="toggle-ambient-setting" onchange="toggleAmbientAudio(this.checked)" style="width:20px;height:20px;accent-color:var(--emerald);" />
         </div>
         <div class="toggle-row">
           <div>
-            <div style="font-size:14px;font-weight:600;">Auto-Read Narrative (Voice TTS)</div>
+            <div style="font-size:14.5px;font-weight:600;">Auto-Read Narrative (Voice TTS)</div>
             <div style="font-size:12px;color:var(--muted);">Speaks new story turns aloud using your selected voice</div>
           </div>
           <input type="checkbox" id="toggle-tts-setting" onchange="toggleTtsNarration(this.checked)" style="width:20px;height:20px;accent-color:var(--emerald);" />
@@ -382,7 +391,7 @@
 
       <div class="card">
         <h3>Current Character Portrait</h3>
-        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
           Upload a portrait/screenshot for <strong id="portrait-hero-label">Dal</strong>, or generate one with AI on the Hero tab.
         </p>
         <input type="file" id="portrait-upload" accept="image/*" onchange="handlePortraitUpload(event)" style="font-size:13px;color:var(--text);" />
@@ -408,7 +417,7 @@
     <div id="combat-hud" class="combat-hud">
       <div class="combat-top">
         <span style="color:var(--red);" id="enemy-name-label">⚔️ Enemy</span>
-        <span id="enemy-dist-label" style="font-size:10px;color:#fde68a;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.35);padding:1px 6px;border-radius:4px;display:none;">10 paces</span>
+        <span id="enemy-dist-label" style="font-size:11px;color:#fde68a;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.35);padding:1px 6px;border-radius:4px;display:none;">10 paces</span>
         <span id="enemy-hp-label">20 / 20 HP</span>
       </div>
       <div class="enemy-bar-track">
@@ -473,8 +482,8 @@
   <nav>
     <button class="nav-btn active" data-tab="story" onclick="switchTab('story')"><span class="nav-icon">📖</span>Story</button>
     <button class="nav-btn" data-tab="hero" onclick="switchTab('hero')"><span class="nav-icon">⚔️</span>Hero</button>
-    <button class="nav-btn" data-tab="gear" onclick="switchTab('gear')"><span class="nav-icon">🎒</span>Gear</button>
-    <button class="nav-btn" data-tab="journal" onclick="switchTab('journal')"><span class="nav-icon">📜</span>World</button>
+    <button class="nav-btn" data-tab="gear" onclick="switchTab('gear')"><span class="nav-icon">🎒</span>Pack</button>
+    <button class="nav-btn" data-tab="journal" onclick="switchTab('journal')"><span class="nav-icon">📜</span>Journal</button>
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span>Settings</button>
   </nav>
 
@@ -506,16 +515,15 @@
     <div class="modal-box" style="max-width:480px;">
       <div class="menu-hero-banner">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:10px;letter-spacing:1.8px;color:var(--gold);font-weight:700;">MAIN MENU · CHRONICLES</span>
-          <button class="mini-btn" onclick="closeWorldsModal()">✕ Resume</button>
+          <span style="font-size:11px;letter-spacing:1.8px;color:var(--gold);font-weight:700;">Chronicles</span>
+          <button class="mini-btn" onclick="DalsMenu.back()">Back</button>
         </div>
         <h2 class="menu-title-medieval">The Antique Dal's Inn</h2>
         <p style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4;">
-          Each device keeps its own local chronicles &amp; API key. Choose a hero below or forge a new soul.
+          Your chronicles and API key stay on this device. Continue a tale or begin another.
         </p>
         <div style="margin-top:9px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="mini-btn" style="border-color:var(--brass);color:#f3d28e;" onclick="shareAppWithFriends()">🔗 Share App With Friends</button>
-          <button type="button" class="mini-btn" style="border-color:var(--emerald);color:var(--emerald);" onclick="document.getElementById('new-char-name').focus()">✨ New Hero Below</button>
+          <button type="button" class="mini-btn" style="border-color:var(--brass);color:#f3d28e;" onclick="shareAppWithFriends()">🔗 Share</button>
         </div>
       </div>
 
@@ -523,16 +531,15 @@
 
       <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
 
-      <h3 style="font-size:14px;color:var(--gold);margin-bottom:8px;">✨ Create New Character & AI World</h3>
+      <h3 style="font-size:14.5px;color:var(--gold);margin-bottom:8px;">Begin a new tale</h3>
       <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;">
-        Pick a genre and describe your hero (or leave blank for a surprise)—Gemini builds your world, skills, starting gear, companion, quests, and Round 1!
+        Choose a tone and describe your hero, or leave it blank for a surprise. Any world you describe below is respected.
       </p>
 
       <div class="genre-chips" id="genre-chips">
-        <button type="button" class="chip selected" onclick="selectGenre(this, 'Gritty Dark Fantasy')">Gritty Dark Fantasy</button>
+        <button type="button" class="chip selected" onclick="selectGenre(this, 'Classic Fantasy (a varied world)')">Classic Fantasy</button>
+        <button type="button" class="chip" onclick="selectGenre(this, 'Gritty Dark Fantasy')">Dark &amp; Gritty</button>
         <button type="button" class="chip" onclick="selectGenre(this, 'High Magic & Spirits')">High Magic & Spirits</button>
-        <button type="button" class="chip" onclick="selectGenre(this, 'Cyberpunk Noir')">Cyberpunk Noir</button>
-        <button type="button" class="chip" onclick="selectGenre(this, 'Post-Apocalyptic Survival')">Post-Apocalyptic</button>
         <button type="button" class="chip" onclick="selectGenre(this, 'Mythic Cultivation / Wuxia')">Cultivation / Aura</button>
         <button type="button" class="chip" onclick="selectGenre(this, 'Eldritch Cosmic Horror')">Eldritch Horror</button>
       </div>
@@ -544,16 +551,24 @@
 
       <div class="field">
         <label>Archetype / Class Concept</label>
-        <input type="text" id="new-char-class" placeholder="e.g., Shadow Ronin, Blood Alchemist, Rogue Netrunner..." />
+        <input type="text" id="new-char-class" placeholder="e.g., Shadow Ronin, Blood Alchemist, Wandering Knight..." />
       </div>
 
       <div class="field">
         <label>Backstory, Powers & World Seed (Optional)</label>
-        <textarea id="new-char-concept" placeholder="Describe their appearance, personality, special powers, companion, or the kind of world/conflict you want to wake up in..."></textarea>
+        <textarea id="new-char-concept" placeholder="Describe their appearance, personality, special powers, companion, or any kind of world or conflict you want to wake up in..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Game Mode (locked for this campaign)</label>
+        <select id="new-campaign-mode">
+          <option value="story" selected>Story: same odds, injuries are only described, you are never killed</option>
+          <option value="realistic">Realistic: injuries weaken you, wounds bleed, death is possible</option>
+        </select>
       </div>
 
       <button id="create-world-btn" class="btn-primary" onclick="generateNewCampaign()">
-        🎲 Generate Character & World (Round 1)
+        🎲 Begin the tale
       </button>
     </div>
   </div>
@@ -563,8 +578,8 @@
     <div class="dice-box">
       <div id="dice-skill-title" style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Checking Skill</div>
       <div id="d20-shape" class="d20-shape">20</div>
-      <div id="dice-math" style="font-size:14px;font-weight:600;margin-bottom:4px;">Rolling...</div>
-      <div id="dice-verdict" style="font-size:16px;font-weight:800;color:var(--emerald);"></div>
+      <div id="dice-math" style="font-size:14.5px;font-weight:600;margin-bottom:4px;">Rolling...</div>
+      <div id="dice-verdict" style="font-size:16px;font-weight:700;color:var(--emerald);"></div>
     </div>
   </div>
 
@@ -572,10 +587,10 @@
   <div id="camp-modal" class="modal-backdrop">
     <div class="modal-box" style="border-color:var(--brass);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="font-family:var(--font-medieval);font-size:18px;color:#f3d28e;">🏕️ Setting Up Camp</h2>
+        <h2 style="font-family:var(--font-medieval);font-size:17px;color:#f3d28e;">🏕️ Make camp</h2>
         <button class="mini-btn" onclick="closeCampModal()">✕ Close</button>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.45;">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.45;">
         Resting restores vitality and advances the world clock. Beware of wilderness ambushes in dangerous territories!
       </p>
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -593,8 +608,8 @@
   <div id="levelup-modal" class="modal-backdrop">
     <div class="lvlup-box">
       <div style="text-align:center;margin-bottom:14px;">
-        <div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800;">MILESTONE REACHED</div>
-        <h2 style="font-family:var(--font-medieval);font-size:21px;color:var(--text);margin:4px 0;" id="lvlup-heading">Level 3 Achieved!</h2>
+        <div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;">MILESTONE REACHED</div>
+        <h2 style="font-family:var(--font-medieval);font-size:19.5px;color:var(--text);margin:4px 0;" id="lvlup-heading">Level 3 Achieved!</h2>
         <p style="font-size:12px;color:var(--muted);" id="lvlup-context-note">Shaped by your recent deeds in the field.</p>
       </div>
 
@@ -618,8 +633,8 @@
   <div id="comp-levelup-modal" class="modal-backdrop">
     <div class="lvlup-box" style="border-color:var(--emerald);">
       <div style="text-align:center;margin-bottom:14px;">
-        <div style="font-size:11px;letter-spacing:2px;color:var(--emerald);font-weight:800;">COMPANION BOND EVOLVED</div>
-        <h2 style="font-family:var(--font-medieval);font-size:20px;color:var(--text);margin:4px 0;" id="comp-lvlup-heading">Crystal Reached Level 2!</h2>
+        <div style="font-size:11px;letter-spacing:2px;color:var(--emerald);font-weight:700;">COMPANION BOND EVOLVED</div>
+        <h2 style="font-family:var(--font-medieval);font-size:19.5px;color:var(--text);margin:4px 0;" id="comp-lvlup-heading">Crystal Reached Level 2!</h2>
         <p style="font-size:12px;color:var(--muted);">Choose a new instinct or bond trait earned alongside you.</p>
       </div>
       <div id="comp-perks-container"></div>
@@ -630,12 +645,12 @@
   <!-- DEATH SAVE & INN RESPAWN MODAL -->
   <div id="death-modal" class="modal-backdrop">
     <div class="death-box">
-      <div style="font-size:11px;letter-spacing:2px;color:var(--red);font-weight:800;">0 HP · MORTAL PERIL</div>
-      <h2 style="font-family:var(--font-medieval);font-size:21px;color:var(--text);margin:6px 0;" id="death-heading">Dal Has Fallen!</h2>
+      <div style="font-size:11px;letter-spacing:2px;color:var(--red);font-weight:700;">0 HP · MORTAL PERIL</div>
+      <h2 style="font-family:var(--font-medieval);font-size:19.5px;color:var(--text);margin:6px 0;" id="death-heading">Dal Has Fallen!</h2>
       <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px;" id="death-desc">
         Darkness closes in around the edges of your vision. Roll a d20 Death Save (DC 12) to cling to consciousness—or be dragged back to safety at a bitter price.
       </p>
-      <div id="death-roll-result" style="font-size:15px;font-weight:700;margin-bottom:12px;min-height:22px;"></div>
+      <div id="death-roll-result" style="font-size:14.5px;font-weight:700;margin-bottom:12px;min-height:22px;"></div>
       <button id="death-roll-btn" class="btn-primary" style="background:var(--red);color:#1f0708;" onclick="rollDeathSave()">
         🎲 Roll Death Save (DC 12)
       </button>
@@ -647,28 +662,29 @@
   <div id="onboarding-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:450px;border-color:var(--gold);">
       <div style="text-align:center;margin-bottom:12px;">
-        <div style="font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800;">WELCOME TRAVELER</div>
+        <div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;">WELCOME TRAVELER</div>
         <h2 class="menu-title-medieval" style="margin-top:3px;">First Time at Dal's Inn?</h2>
-        <p style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+        <p style="font-size:13px;color:var(--muted);margin-top:4px;">
           Zero subscriptions. Your heroes, worlds, and API key stay 100% private on your own phone.
         </p>
       </div>
 
       <div class="onboard-step">
         <strong>1. Get a Free AI Key (30 Seconds)</strong>
-        Visit <b>aistudio.google.com/apikey</b> (free Gemini key, 500 turns/day on <code>gemini-3.5-flash-lite</code>) or <b>console.groq.com</b> / <b>openrouter.ai</b>.
+        A free Google Gemini key is enough to play. Sign in, press "Create API key", copy it.
+        <a class="key-link" id="onboard-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a>
       </div>
 
       <div class="onboard-step">
         <strong>2. Paste Your Key Below</strong>
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <select id="onboard-provider" style="background:#0a0907;border:1px solid var(--border);color:var(--text);padding:7px;border-radius:6px;font-size:12px;">
+          <select id="onboard-provider" onchange="DalsKeys.sync()" style="background:#0a0907;border:1px solid var(--border);color:var(--text);padding:7px;border-radius:8px;font-size:12px;">
             <option value="gemini">Gemini (Free)</option>
             <option value="groq">Groq (Free)</option>
             <option value="openrouter">OpenRouter</option>
             <option value="openai">OpenAI</option>
           </select>
-          <input type="password" id="onboard-key" placeholder="Paste API key..." style="flex:1;min-width:0;background:#0a0907;border:1px solid var(--brass);color:var(--text);padding:7px 9px;border-radius:6px;font-size:13px;" />
+          <input type="password" id="onboard-key" placeholder="Paste API key..." style="flex:1;min-width:0;background:#0a0907;border:1px solid var(--brass);color:var(--text);padding:7px 9px;border-radius:8px;font-size:13px;" />
         </div>
       </div>
 
@@ -684,9 +700,24 @@
     </div>
   </div>
 
-  <script src="./state.js?v=14"></script>
-  <script src="./ai.js?v=14"></script>
-  <script src="./ui.js?v=14"></script>
+  <script src="./engine/combat.js?v=24"></script>
+  <script src="./engine/health.js?v=24"></script>
+  <script src="./engine/modes.js?v=24"></script>
+  <script src="./engine/bestiary.js?v=24"></script>
+  <script src="./engine/threat.js?v=24"></script>
+  <script src="./engine/growth.js?v=24"></script>
+  <script src="./engine/bridge.js?v=24"></script>
+  <script src="./hooks.js?v=24"></script>
+  <script src="./aischema.js?v=24"></script>
+  <script src="./net.js?v=24"></script>
+  <script src="./state.js?v=24"></script>
+  <script src="./voice.js?v=24"></script>
+  <script src="./ai.js?v=24"></script>
+  <script src="./ui.js?v=24"></script>
+  <script src="./world.js?v=24"></script>
+  <script src="./dice3d.js?v=24"></script>
+  <script src="./visuals.js?v=24"></script>
+  <script src="./menu.js?v=24"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

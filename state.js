@@ -82,39 +82,23 @@
   }
 
 
+  // Saves and images share one database (version 2). Opening it with an older
+  // version number fails, which is what silently broke saves before v22.
   function idbSave(data) {
-    try {
-      const req = indexedDB.open(IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-          req.result.createObjectStore(IDB_STORE);
-        }
-      };
-      req.onsuccess = () => {
-        const tx = req.result.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(data, APP_STORAGE_KEY);
-      };
-    } catch (e) {}
+    return openAppDb().then((db) => new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(data, APP_STORAGE_KEY);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = tx.onabort = () => { console.warn('save failed', tx.error); resolve(false); };
+    })).catch((e) => { console.warn('save failed', e); return false; });
   }
 
   function idbLoad() {
-    return new Promise((resolve) => {
-      try {
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-            req.result.createObjectStore(IDB_STORE);
-          }
-        };
-        req.onsuccess = () => {
-          const tx = req.result.transaction(IDB_STORE, 'readonly');
-          const getReq = tx.objectStore(IDB_STORE).get(APP_STORAGE_KEY);
-          getReq.onsuccess = () => resolve(getReq.result || null);
-          getReq.onerror = () => resolve(null);
-        };
-        req.onerror = () => resolve(null);
-      } catch (e) { resolve(null); }
-    });
+    return openAppDb().then((db) => new Promise((resolve) => {
+      const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(APP_STORAGE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    })).catch(() => null);
   }
 
   (function initManifest() {
@@ -157,7 +141,7 @@
   const DAL_CAMPAIGN = {
     id: 'camp_dal_default',
     worldName: "Crosshaven & The Northern Marshes",
-    genre: "Gritty Dark Fantasy",
+    genre: "Classic Fantasy (a varied world)",
     worldLore: "A bleak, rain-slicked realm where aura, arcane magic, restless spirits, and fading holy grace exist as fractured shards of an ancient Original Power.",
     worldClock: { day: 1, timeOfDay: "Morning", weather: "Cold Marsh Mist" },
     currentLocation: "North Fen Road",
@@ -318,7 +302,7 @@
   };
 
   let appState = loadLocalSync();
-  let selectedGenre = "Gritty Dark Fantasy";
+  let selectedGenre = "Classic Fantasy (a varied world)";
   let pendingTurnPayload = null;
   let currentLevelBoons = [];
   let selectedLevelBoonIdx = 0;
@@ -415,13 +399,18 @@
         apiKey: '',
         model: 'gemini-3.5-flash-lite',
         imageProvider: 'horde',
-        gmPersona: 'tavernkeeper',
+        gmPersona: 'storyteller',
         ttsVoiceUri: '',
+        ttsRate: 0.95,
+        ttsEngine: 'system',
+        neuralVoice: 'am_fenrir',
         onboardingSeen: false,
-        openMenuOnBoot: true,
+        openMenuOnBoot: false,
+        menuBootV21: true,
         showCustomBar: false,
         ambientOn: false,
         ttsOn: false,
+        trivialFights: 'auto',
         activeCampaignId: DAL_CAMPAIGN.id,
         campaigns: [hydrateCampaignDefaults(JSON.parse(JSON.stringify(DAL_CAMPAIGN)))]
       };
@@ -432,13 +421,19 @@
       apiKey: parsed.apiKey || '',
       model: parsed.model === 'gemini-2.5-flash' ? 'gemini-3.5-flash-lite' : (parsed.model || 'gemini-3.5-flash-lite'),
       imageProvider: parsed.imageProvider || 'horde',
-      gmPersona: parsed.gmPersona || 'tavernkeeper',
+      gmPersona: parsed.gmPersona || 'storyteller',
       ttsVoiceUri: parsed.ttsVoiceUri || '',
+      ttsRate: parsed.ttsRate || 0.95,
+      ttsEngine: parsed.ttsEngine || 'system',
+      neuralVoice: parsed.neuralVoice || 'am_fenrir',
       onboardingSeen: parsed.onboardingSeen !== undefined ? !!parsed.onboardingSeen : !!parsed.apiKey,
-      openMenuOnBoot: parsed.openMenuOnBoot !== undefined ? !!parsed.openMenuOnBoot : true,
+      openMenuOnBoot: (parsed.menuBootV21 && parsed.openMenuOnBoot !== undefined) ? !!parsed.openMenuOnBoot : false,
+      menuBootV21: true,
+      savedAt: Number(parsed.savedAt) || 0,
       showCustomBar: !!parsed.showCustomBar,
       ambientOn: !!parsed.ambientOn,
       ttsOn: !!parsed.ttsOn,
+      trivialFights: ['auto', 'ask', 'always'].includes(parsed.trivialFights) ? parsed.trivialFights : 'auto',
       activeCampaignId: parsed.activeCampaignId || parsed.campaigns[0].id,
       campaigns: parsed.campaigns.map(hydrateCampaignDefaults)
     };
@@ -470,8 +465,12 @@
   }
 
 
+  let saveWarned = false;
   function saveAppState() {
-    idbSave(appState);
+    appState.savedAt = Date.now();
+    idbSave(appState).then((ok) => {
+      if (!ok && !saveWarned && typeof showToast === 'function') { saveWarned = true; showToast('Warning: the full save failed. Progress is kept in a smaller backup; export your campaign from Settings to be safe.'); }
+    });
     try {
       localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
     } catch (e) {
@@ -534,11 +533,6 @@
     saveAppState();
     renderAll();
     showToast('⚖️ Recalibrated to balanced long-campaign pace!');
-  }
-
-  function toggleMainMenuBoot() {
-    appState.openMenuOnBoot = document.getElementById('toggle-main-menu-boot').checked;
-    saveAppState();
   }
 
   function getCharacterStoryParagraph(camp) {
@@ -803,6 +797,7 @@
       camp.entries = prev.entries;
     }
     camp.choices = prev.choices;
+    delete camp.heroDead;
     pendingTurnPayload = null;
     entryHtmlCache.clear();
     document.getElementById('retry-banner').classList.remove('show');
@@ -848,17 +843,20 @@
 
   // Separate IndexedDB Store for Heavy Base64 Images (Keeps Saves Lean)
   const IDB_IMG_STORE = 'imageStore';
+  let appDbPromise = null;
   function openAppDb() {
-    return new Promise((resolve, reject) => {
+    if (appDbPromise) return appDbPromise;
+    appDbPromise = new Promise((resolve, reject) => {
       const req = indexedDB.open(IDB_NAME, 2);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
         if (!db.objectStoreNames.contains(IDB_IMG_STORE)) db.createObjectStore(IDB_IMG_STORE);
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      req.onsuccess = () => { const db = req.result; db.onversionchange = () => { db.close(); appDbPromise = null; }; resolve(db); };
+      req.onerror = () => { appDbPromise = null; reject(req.error); };
     });
+    return appDbPromise;
   }
 
   async function idbSaveImage(imgKey, dataUrl) {
